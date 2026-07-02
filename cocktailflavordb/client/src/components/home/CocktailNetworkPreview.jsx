@@ -53,8 +53,8 @@ export function CocktailNetworkPreview({ defaultCocktailId = '100003', onViewFul
       endpoint = `/network/ingredient/${encodeURIComponent(param)}`;
       setActiveTab('ingredient');
     } else if (prefix === 'f_') {
-      endpoint = `/network/flavour/${encodeURIComponent(param)}`;
-      setActiveTab('flavour');
+      endpoint = `/network/flavor/${encodeURIComponent(param)}`;
+      setActiveTab('flavor');
     }
 
     try {
@@ -93,7 +93,7 @@ export function CocktailNetworkPreview({ defaultCocktailId = '100003', onViewFul
       setFocalNodeId('c_100003');
     } else if (tab === 'ingredient') {
       setFocalNodeId('i_lime juice');
-    } else if (tab === 'flavour') {
+    } else if (tab === 'flavor') {
       setFocalNodeId('f_223118');
     }
   };
@@ -121,7 +121,7 @@ export function CocktailNetworkPreview({ defaultCocktailId = '100003', onViewFul
             id: `i_${item.Ingredient || item.name}`,
             name: item.Ingredient || item.name
           })));
-        } else if (activeTab === 'flavour') {
+        } else if (activeTab === 'flavor') {
           const res = await apiClient.get(`/flavors/search?q=${encodeURIComponent(searchQuery)}`);
           const list = Array.isArray(res) ? res : (res.payload || res.results || res.data || []);
           setSuggestions(list.slice(0, 5).map(item => ({
@@ -145,7 +145,7 @@ export function CocktailNetworkPreview({ defaultCocktailId = '100003', onViewFul
   const tabs = [
     { id: 'cocktail', label: 'Cocktails' },
     { id: 'ingredient', label: 'Ingredients' },
-    { id: 'flavour', label: 'Flavours' }
+    { id: 'flavor', label: 'Flavors' }
   ];
 
   return (

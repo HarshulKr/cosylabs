@@ -17,7 +17,7 @@ export function Hero({ onShowPlaceholder, onExploreCocktails }) {
       {/* Main Header Copy */}
       <div className="relative max-w-6xl w-full mx-auto px-6 md:px-12 flex flex-col gap-5 text-left text-white mt-12 animate-fade-in">
         <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.1] max-w-2xl drop-shadow-md">
-          Welcome to <span className="text-accent-coral">CocktailFlavourDB</span>
+          Welcome to <span className="text-accent-coral">CocktailFlavorDB</span>
         </h1>
 
         <p className="text-sm sm:text-base md:text-lg font-medium text-zinc-300 max-w-md drop-shadow-sm leading-relaxed">
