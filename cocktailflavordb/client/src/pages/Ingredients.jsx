@@ -43,7 +43,7 @@ export function Ingredients({ onViewIngredient, onShowPlaceholder }) {
     setCarouselLoading(true);
     setCarouselError(null);
     try {
-      const data = await apiClient.get(`/ingredients/frequency?page=${pageToLoad}&page_size=10`);
+      const data = await apiClient.get(`/ingredients/frequency?page=${pageToLoad}&page_size=10&has_image=true`);
       let list = [];
       if (data && typeof data === 'object') {
         list = data.results || data.payload || [];
@@ -101,7 +101,8 @@ export function Ingredients({ onViewIngredient, onShowPlaceholder }) {
           q: searchQuery,
           category: categoryOverride,
           page: targetPage,
-          pageSize: 10
+          pageSize: 10,
+          has_image: true
         },
         signal: controller.signal
       });

@@ -104,7 +104,12 @@ router.get('/frequency', cache(), async (req, res, next) => {
 
     if (!featureFlags.ingredientsByFrequency) {
       // Feature not supported upstream, use curated fallback list directly
-      const allIngredients = await readFallbackIngredients();
+      let allIngredients = await readFallbackIngredients();
+      
+      if (req.query.has_image === 'true') {
+        allIngredients = allIngredients.filter(ing => ing.Wikipedia_Img_Link);
+      }
+
       const startIndex = (page - 1) * pageSize;
       const paginated = allIngredients.slice(startIndex, startIndex + pageSize);
 
@@ -123,7 +128,12 @@ router.get('/frequency', cache(), async (req, res, next) => {
         suppress404Warning: true
       });
 
-      const list = normalizeIngredientList(responseData);
+      let list = normalizeIngredientList(responseData);
+      
+      if (req.query.has_image === 'true') {
+        list = list.filter(ing => ing.Wikipedia_Img_Link);
+      }
+
       const totalResults = responseData?.total_results || responseData?.total || list.length;
 
       return res.json(normalizedPage({
@@ -135,7 +145,11 @@ router.get('/frequency', cache(), async (req, res, next) => {
     } catch (err) {
       console.warn(`Upstream ingredientsByFrequency failed: ${err.message}. Using curated fallback list.`);
       
-      const allIngredients = await readFallbackIngredients();
+      let allIngredients = await readFallbackIngredients();
+      
+      if (req.query.has_image === 'true') {
+        allIngredients = allIngredients.filter(ing => ing.Wikipedia_Img_Link);
+      }
 
       // Paginate manually
       const startIndex = (page - 1) * pageSize;
@@ -189,6 +203,10 @@ router.get('/search', async (req, res, next) => {
     // Filter by Category locally
     if (category !== 'All') {
       list = list.filter((item) => matchesCategory(item, category));
+    }
+
+    if (req.query.has_image === 'true') {
+      list = list.filter((item) => item.Wikipedia_Img_Link);
     }
 
     // Paginate filtered results

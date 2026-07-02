@@ -232,7 +232,7 @@ export function Cocktails({ onViewCocktail }) {
             <div className="flex-grow relative">
               <input
                 type="text"
-                placeholder="Search cocktail by name (e.g. Mojito, Blueberry Tea, Margarita)..."
+                placeholder="Search cocktail by name (e.g. Blueberry Tea)..."
                 value={searchQuery}
                 onChange={(event) => {
                   setSearchQuery(event.target.value);
