@@ -287,7 +287,7 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
               <div className="flex-grow relative">
                 <input
                   type="text"
-                  placeholder="e.g. Martini"
+                  placeholder="e.g. Blueberry Tea"
                   value={titleQuery}
                   onChange={(e) => {
                     setTitleQuery(e.target.value);
@@ -418,7 +418,7 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
             <div className="flex flex-col md:flex-row gap-3">
               <input
                 type="text"
-                placeholder="e.g. Ethanol"
+                placeholder="e.g. Limonene"
                 value={flavorQuery}
                 onChange={(e) => setFlavorQuery(e.target.value)}
                 className="flex-grow px-5 py-3 rounded-2xl bg-white/50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-accent-coral/30 text-sm font-medium text-ink dark:text-zinc-200"

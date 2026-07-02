@@ -221,7 +221,7 @@ export function Ingredients({ onViewIngredient, onShowPlaceholder }) {
             <div className="flex-grow relative">
               <input
                 type="text"
-                placeholder="Search ingredient by name (e.g. Vodka, Mint, Lime)..."
+                placeholder="Search ingredient by name (e.g. Vodka, Mint, Lemon Juice)..."
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);

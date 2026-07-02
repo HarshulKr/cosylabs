@@ -184,7 +184,7 @@ function FlavorRadarChart({ data }) {
 export function IngredientDetail({ ingredientId, onBack, onViewCocktail, onViewFlavor, onViewIngredient }) {
   
   const fetchDetail = useCallback(() => {
-    if (!ingredientId) {
+    if (ingredientId === null || ingredientId === undefined || ingredientId === '') {
       return Promise.reject(new Error('No ingredient selected.'));
     }
     return apiClient.get(`/ingredients/${ingredientId}`);

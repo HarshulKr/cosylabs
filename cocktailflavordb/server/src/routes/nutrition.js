@@ -32,27 +32,25 @@ router.post('/nutrition-all', async (req, res, next) => {
   try {
     const { energy, carbohydrates, protein, fat, page = 1 } = req.body;
 
-    // Build payload using both naming patterns to guarantee upstream compatibility
     const payload = {
-      caloriesMin: energy?.min ?? 0,
-      caloriesMax: energy?.max ?? 2000,
-      carbohydratesMin: carbohydrates?.min ?? 0,
-      carbohydratesMax: carbohydrates?.max ?? 500,
-      proteinMin: protein?.min ?? 0,
-      proteinMax: protein?.max ?? 500,
-      fatMin: fat?.min ?? 0,
-      fatMax: fat?.max ?? 500,
-
-      // Alternative names:
-      minCalories: energy?.min ?? 0,
-      maxCalories: energy?.max ?? 2000,
-      minCarbohydrates: carbohydrates?.min ?? 0,
-      maxCarbohydrates: carbohydrates?.max ?? 500,
-      minProtein: protein?.min ?? 0,
-      maxProtein: protein?.max ?? 500,
-      minFat: fat?.min ?? 0,
-      maxFat: fat?.max ?? 500,
-
+      filters: {
+        Calories: {
+          min: energy?.min ?? 0,
+          max: energy?.max ?? 2000
+        },
+        Carbohydrates: {
+          min: carbohydrates?.min ?? 0,
+          max: carbohydrates?.max ?? 500
+        },
+        Protein: {
+          min: protein?.min ?? 0,
+          max: protein?.max ?? 500
+        },
+        Fat: {
+          min: fat?.min ?? 0,
+          max: fat?.max ?? 500
+        }
+      },
       page: parseInt(page, 10) || 1,
       page_size: 10
     };

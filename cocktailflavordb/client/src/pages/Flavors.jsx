@@ -174,7 +174,7 @@ export function Flavors({ onViewFlavor, onShowPlaceholder }) {
                 type="text"
                 value={searchQuery}
                 onChange={handleInputChange}
-                placeholder="Search"
+                placeholder="Search flavor compound (e.g. Limonene)..."
                 className="w-full pl-12 pr-6 py-4 bg-white/95 dark:bg-zinc-900/90 backdrop-blur-md border border-white/20 dark:border-zinc-800/80 rounded-full text-base font-medium text-ink dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-accent-coral/40 transition-all shadow-xl"
               />
               <Search size={20} className="absolute left-4.5 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500" />
