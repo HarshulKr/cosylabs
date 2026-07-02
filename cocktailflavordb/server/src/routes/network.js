@@ -285,8 +285,8 @@ router.get('/ingredient/:name', async (req, res, next) => {
   }
 });
 
-// GET /api/network/flavour/:nameOrId
-router.get('/flavour/:nameOrId', async (req, res, next) => {
+// GET /api/network/flavor/:nameOrId
+router.get('/flavor/:nameOrId', async (req, res, next) => {
   try {
     const { nameOrId } = req.params;
     const fallbackFlavors = await readFallbackFlavors();

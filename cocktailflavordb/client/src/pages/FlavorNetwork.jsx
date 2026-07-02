@@ -53,7 +53,7 @@ export function FlavorNetwork({ onBack, onViewCocktail, onViewIngredient, onView
       endpoint = `/network/ingredient/${encodeURIComponent(param)}`;
       setActiveTab('ingredient');
     } else if (prefix === 'f_') {
-      endpoint = `/network/flavour/${encodeURIComponent(param)}`;
+      endpoint = `/network/flavor/${encodeURIComponent(param)}`;
       setActiveTab('compound');
     }
 

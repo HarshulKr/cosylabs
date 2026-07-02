@@ -2,11 +2,12 @@ import axios from 'axios';
 import env from './env.js';
 
 let features = {
-  flavourCompoundSearch: true, // Enabled as documented in new API collection
+  flavorCompoundSearch: true, // Enabled as documented in new API collection
   nutritionSearch: true,
   ingredientSearch: true,
   pairingExplorer: true,
   cocktailNetwork: true,
+  ingredientsByFrequency: false, // Disabled by default, not supported in current upstream API
   version: '1.0.0'
 };
 
@@ -23,13 +24,14 @@ export async function initFeatureFlags() {
     features.version = version;
     
     // Parse version or specific flags
-    if (data.features) {
-      features = { ...features, ...data.features };
+    const payloadFeatures = data.features || (data.payload && data.payload.features);
+    if (payloadFeatures) {
+      features = { ...features, ...payloadFeatures };
     } else {
-      // Or infer features from version: version 2.0+ supports flavour compound search
+      // Or infer features from version: version 2.0+ supports flavor compound search
       const major = parseInt(version.split('.')[0], 10);
       if (major >= 2) {
-        features.flavourCompoundSearch = true;
+        features.flavorCompoundSearch = true;
       }
     }
     console.log('Loaded feature flags from upstream:', features);

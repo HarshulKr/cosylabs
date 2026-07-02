@@ -85,7 +85,7 @@ app.use('/api/cocktails/suggest', (req, res, next) => {
   searchRouter(req, res, next);
 });
 
-// 3. Search routing (/api/cocktails/search/title, /api/cocktails/search/ingredients, /api/cocktails/search/flavour-compound)
+// 3. Search routing (/api/cocktails/search/title, /api/cocktails/search/ingredients, /api/cocktails/search/flavor-compound)
 app.use('/api/cocktails/search', searchRouter);
 
 // 4. Nutrition routing (/api/cocktails/search/nutrition -> nutritionRouter's /)
@@ -97,7 +97,7 @@ app.use('/api/cocktails/search/nutrition-all', (req, res, next) => {
   nutritionRouter(req, res, next);
 });
 
-// 6. Network routing (/api/network/cocktail/:id, /api/network/ingredient/:name, /api/network/flavour/:name)
+// 6. Network routing (/api/network/cocktail/:id, /api/network/ingredient/:name, /api/network/flavor/:name)
 app.use('/api/network', networkRouter);
 
 // 7. Images proxy routing (/api/images/:imageId)

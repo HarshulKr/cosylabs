@@ -37,7 +37,7 @@ export function About() {
             CocktailFlavorDB bridges the worlds of mixology and flavor science.
           </p>
           <p className="text-xs md:text-sm text-ink-muted dark:text-zinc-500 leading-relaxed">
-            We combine CocktailFlavourDB and FlavorDB to help users discover hidden relationships between cocktails, ingredients and flavor compounds.
+            We combine CocktailFlavorDB and FlavorDB to help users discover hidden relationships between cocktails, ingredients and flavor compounds.
           </p>
 
           {/* Simple Process Flow Diagram */}
@@ -256,7 +256,7 @@ export function About() {
               </div>
               <div className="flex flex-col gap-1.5">
                 <h3 className="text-base md:text-lg font-extrabold text-ink dark:text-zinc-200 group-hover:text-accent-coral transition-colors duration-300">
-                  CocktailFlavourDB
+                  CocktailFlavorDB
                 </h3>
                 <p className="text-xs md:text-sm text-ink-muted dark:text-zinc-400 leading-relaxed">
                   Explore thousands of catalogued cocktail recipes, preparation methodologies, source information, classifications, and rating systems.

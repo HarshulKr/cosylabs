@@ -15,32 +15,32 @@ export function FAQs() {
 
   const faqData = [
     {
-      q: "What is CocktailFlavourDB?",
-      a: "CocktailFlavourDB is a structured cocktail recipe database that helps users easily discover drinks based on their preferences. It provides detailed ingredients, quantities, and step-by-step instructions, along with powerful search filters for title, category, included/excluded ingredients, and nutrition."
+      q: "What is CocktailFlavorDB?",
+      a: "CocktailFlavorDB is a structured cocktail recipe database that helps users easily discover drinks based on their preferences. It provides detailed ingredients, quantities, and step-by-step instructions, along with powerful search filters for title, category, included/excluded ingredients, and nutrition."
     },
     {
-      q: "What are the different concepts represented in CocktailFlavourDB, and how do they relate to each other?",
-      a: "CocktailFlavourDB represents each cocktail as a structured record containing its basic details, ingredients, preparation steps, timings, nutrition, and ratings. Every cocktail is linked to its ingredients, instructions, and nutritional profile through a unified schema, enabling organized browsing and powerful search queries."
+      q: "What are the different concepts represented in CocktailFlavorDB, and how do they relate to each other?",
+      a: "CocktailFlavorDB represents each cocktail as a structured record containing its basic details, ingredients, preparation steps, timings, nutrition, and ratings. Every cocktail is linked to its ingredients, instructions, and nutritional profile through a unified schema, enabling organized browsing and powerful search queries."
     },
     {
-      q: "What types of queries are processed by CocktailFlavourDB?",
-      a: "CocktailFlavourDB supports searches by title, category, ingredients (include/exclude), nutrition ranges, cooking processes, and utensils. All queries offer autocomplete and can be combined for precise results."
+      q: "What types of queries are processed by CocktailFlavorDB?",
+      a: "CocktailFlavorDB supports searches by title, category, ingredients (include/exclude), nutrition ranges, cooking processes, and utensils. All queries offer autocomplete and can be combined for precise results."
     },
     {
       q: "How do I use \"Cocktail Search\"?",
-      a: "CocktailFlavourDB provides four search tabs: Title (search by name/category with autocomplete), Ingredients (include or exclude ingredients), Nutrition (filter by calorie, carb, protein, and fat ranges), and Advanced (combine all filters plus cooking processes and utensils). Results appear in a table, and each cocktail opens to its detailed recipe page."
+      a: "CocktailFlavorDB provides four search tabs: Title (search by name/category with autocomplete), Ingredients (include or exclude ingredients), Nutrition (filter by calorie, carb, protein, and fat ranges), and Advanced (combine all filters plus cooking processes and utensils). Results appear in a table, and each cocktail opens to its detailed recipe page."
     },
     {
       q: "How do I use \"Advanced Search\"?",
       a: "The Advanced Search tab lets you combine multiple filters—category/title, included or excluded ingredients, nutrition ranges, cooking processes, and utensils. Each section offers autocomplete and can be used alone or together to build complex queries, helping you find cocktails that fit very specific requirements."
     },
     {
-      q: "What are CocktailFlavourDB Statistics?",
-      a: "CocktailFlavourDB aggregates several dataset statistics:\n\n• UniqueIngredient: Tracks every unique ingredient and how frequently it appears across cocktails.\n• UniqueUtensils: Stores all utensils used in preparation along with their usage frequency.\n• UniqueInstructions: Records preparation processes (e.g., shaking, stirring, blending) and how often each method occurs.\n• Nutrition Statistics: Computes nutritional distributions (mean/min/max/std) for calories, carbohydrates, protein, and fat.\n\nThese datasets power advanced search filters and provide insights into ingredient popularity, preparation trends, and nutritional patterns."
+      q: "What are CocktailFlavorDB Statistics?",
+      a: "CocktailFlavorDB aggregates several dataset statistics:\n\n• UniqueIngredient: Tracks every unique ingredient and how frequently it appears across cocktails.\n• UniqueUtensils: Stores all utensils used in preparation along with their usage frequency.\n• UniqueInstructions: Records preparation processes (e.g., shaking, stirring, blending) and how often each method occurs.\n• Nutrition Statistics: Computes nutritional distributions (mean/min/max/std) for calories, carbohydrates, protein, and fat.\n\nThese datasets power advanced search filters and provide insights into ingredient popularity, preparation trends, and nutritional patterns."
     },
     {
-      q: "What are the prerequisites required to use CocktailFlavourDB?",
-      a: "CocktailFlavourDB is a simple web-based app that works on any modern browser with JavaScript and an active internet connection. No downloads or plugins are needed. It is fully responsive and supports both light and dark modes."
+      q: "What are the prerequisites required to use CocktailFlavorDB?",
+      a: "CocktailFlavorDB is a simple web-based app that works on any modern browser with JavaScript and an active internet connection. No downloads or plugins are needed. It is fully responsive and supports both light and dark modes."
     },
     {
       q: "How are nutritional and alcohol content values calculated and sourced?",
@@ -51,44 +51,44 @@ export function FAQs() {
       a: "Ingredients are grouped into Base Spirits, Liqueurs, Mixers, Juices, Syrups, Garnishes, and Condiments. Each category is linked to its functional role within the drink."
     },
     {
-      q: "How does the integration of CocktailFlavourDB with FlavorDB work?",
-      a: "CocktailFlavourDB is interconnected with FlavorDB for ingredient flavor-compound data and shared ingredient networks, enabling flavor analysis and discovery."
+      q: "How does the integration of CocktailFlavorDB with FlavorDB work?",
+      a: "CocktailFlavorDB is interconnected with FlavorDB for ingredient flavor-compound data and shared ingredient networks, enabling flavor analysis and discovery."
     },
     {
-      q: "What browsers are supported by CocktailFlavourDB?",
+      q: "What browsers are supported by CocktailFlavorDB?",
       a: "Google Chrome (latest version recommended), Mozilla Firefox (latest version recommended), Microsoft Edge (latest version recommended), and Safari (latest version recommended on macOS and iOS)."
     },
     {
-      q: "What is the Tech Stack used to build CocktailFlavourDB?",
+      q: "What is the Tech Stack used to build CocktailFlavorDB?",
       a: "• Frontend: React.js 18, Vite, React Router, Tailwind CSS, Radix UI, and React Query.\n• Backend: Node.js with Express.js.\n• Database: MySQL with structured relational tables and indexes.\n• Machine Learning: spaCy and Hugging Face transformers for NER, mapping, and similarity."
     },
     {
-      q: "What are the sources of information for CocktailFlavourDB?",
-      a: "Data sources include The CocktailFlavourDB API, IBA cocktail lists, and verified open datasets of drinks and ingredients."
+      q: "What are the sources of information for CocktailFlavorDB?",
+      a: "Data sources include The CocktailFlavorDB API, IBA cocktail lists, and verified open datasets of drinks and ingredients."
     },
     {
-      q: "Does CocktailFlavourDB use cookies?",
-      a: "No. CocktailFlavourDB does not use cookies. We don’t track you, and no personal data is stored in your browser via cookies."
+      q: "Does CocktailFlavorDB use cookies?",
+      a: "No. CocktailFlavorDB does not use cookies. We don’t track you, and no personal data is stored in your browser via cookies."
     },
     {
-      q: "Can I access CocktailFlavourDB using my mobile phone?",
-      a: "Yes, CocktailFlavourDB is fully responsive and works smoothly on mobile devices. It supports all major mobile browsers and touch-friendly layouts."
+      q: "Can I access CocktailFlavorDB using my mobile phone?",
+      a: "Yes, CocktailFlavorDB is fully responsive and works smoothly on mobile devices. It supports all major mobile browsers and touch-friendly layouts."
     },
     {
-      q: "How do I contribute to the data in CocktailFlavourDB?",
+      q: "How do I contribute to the data in CocktailFlavorDB?",
       a: "You may contact us at bagler+cocktaildb@iiitd.ac.in for errata with relevant references. We will add a form soon."
     },
     {
-      q: "What is the license under which CocktailFlavourDB is available?",
-      a: "CocktailFlavourDB data is available under CC BY-NC-SA 3.0."
+      q: "What is the license under which CocktailFlavorDB is available?",
+      a: "CocktailFlavorDB data is available under CC BY-NC-SA 3.0."
     },
     {
-      q: "Who is the team behind CocktailFlavourDB?",
+      q: "Who is the team behind CocktailFlavorDB?",
       a: "Prof. Ganesh Bagler (bagler+cocktaildb@iiitd.ac.in) and the Complex Systems Lab (CoSyLab) research team at IIIT-Delhi."
     },
     {
-      q: "How should I cite CocktailFlavourDB?",
-      a: "Please cite as: IIIT-Delhi. CocktailFlavourDB. Available at: https://cosylab.iiitd.edu.in/cocktaildb."
+      q: "How should I cite CocktailFlavorDB?",
+      a: "Please cite as: IIIT-Delhi. CocktailFlavorDB. Available at: https://cosylab.iiitd.edu.in/cocktaildb."
     }
   ];
 
@@ -105,7 +105,7 @@ export function FAQs() {
           <span>FAQs</span>
         </h1>
         <p className="text-xs md:text-sm text-ink-muted dark:text-zinc-400 max-w-lg mx-auto mt-3 leading-relaxed font-semibold">
-          Quick answers about CocktailFlavourDB, search features, data sources, and usage.
+          Quick answers about CocktailFlavorDB, search features, data sources, and usage.
         </p>
         <div className="h-1 w-12 bg-accent-coral mx-auto mt-4 rounded-full" />
       </div>

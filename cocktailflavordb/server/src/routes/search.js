@@ -53,8 +53,8 @@ router.post('/ingredients', async (req, res, next) => {
   }
 });
 
-// GET /api/cocktails/search/flavour-compound?q=
-router.get('/flavour-compound', async (req, res, next) => {
+// GET /api/cocktails/search/flavor-compound?q=
+router.get('/flavor-compound', async (req, res, next) => {
   try {
     const q = req.query.q || '';
     if (!q.trim()) {

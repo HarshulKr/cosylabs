@@ -4,6 +4,7 @@ import cache from '../middleware/cache.js';
 import { promises as fs } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { getFeatureFlags } from '../config/featureFlags.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -99,10 +100,27 @@ router.get('/frequency', cache(), async (req, res, next) => {
     const page = parseInt(req.query.page, 10) || 1;
     const pageSize = parseInt(req.query.page_size, 10) || 10;
 
+    const featureFlags = getFeatureFlags();
+
+    if (!featureFlags.ingredientsByFrequency) {
+      // Feature not supported upstream, use curated fallback list directly
+      const allIngredients = await readFallbackIngredients();
+      const startIndex = (page - 1) * pageSize;
+      const paginated = allIngredients.slice(startIndex, startIndex + pageSize);
+
+      return res.json(normalizedPage({
+        page,
+        pageSize,
+        totalResults: allIngredients.length,
+        list: paginated
+      }));
+    }
+
     try {
       // Try upstream API
       const responseData = await cocktaildbClient.get('/cocktailRecipe-search/ingredientsByFrequency', {
-        params: { page, page_size: pageSize }
+        params: { page, page_size: pageSize },
+        suppress404Warning: true
       });
 
       const list = normalizeIngredientList(responseData);

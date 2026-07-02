@@ -105,7 +105,8 @@ router.get('/search', cache(), async (req, res, next) => {
             'molecule-name': q,
             page,
             page_size: pageSize
-          }
+          },
+          suppress404Warning: true
         });
         
         let list = [];
@@ -201,13 +202,16 @@ router.get('/:pubchemId', cache(), async (req, res, next) => {
 
     const [cocktailsResult, ingredientsResult, similarResult] = await Promise.allSettled([
       cocktaildbClient.get(`/cocktailRecipe-search/flavors/${pubchemId}/cocktails`, {
-        params: { page: 1, page_size: 50 }
+        params: { page: 1, page_size: 50 },
+        suppress404Warning: true
       }),
       cocktaildbClient.get(`/cocktailRecipe-search/flavors/${pubchemId}/ingredients`, {
-        params: { page: 1, page_size: 50 }
+        params: { page: 1, page_size: 50 },
+        suppress404Warning: true
       }),
       cocktaildbClient.get(`/cocktailRecipe-search/flavors/${pubchemId}/similar`, {
-        params: { page: 1, page_size: 8 }
+        params: { page: 1, page_size: 8 },
+        suppress404Warning: true
       })
     ]);
 
@@ -267,7 +271,8 @@ router.get('/:pubchemId/cocktails', cache(), async (req, res, next) => {
 
     try {
       const upstreamData = await cocktaildbClient.get(`/cocktailRecipe-search/flavors/${pubchemId}/cocktails`, {
-        params: { page, page_size: pageSize }
+        params: { page, page_size: pageSize },
+        suppress404Warning: true
       });
       
       let list = [];
@@ -322,7 +327,8 @@ router.get('/:pubchemId/ingredients', cache(), async (req, res, next) => {
 
     try {
       const upstreamData = await cocktaildbClient.get(`/cocktailRecipe-search/flavors/${pubchemId}/ingredients`, {
-        params: { page, page_size: pageSize }
+        params: { page, page_size: pageSize },
+        suppress404Warning: true
       });
       
       let list = [];

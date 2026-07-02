@@ -24,7 +24,7 @@ export function Navbar({ currentPage, onNavigate, onShowPlaceholder }) {
     { label: 'Home', href: '#' },
     { label: 'Cocktails', href: '#cocktails' },
     { label: 'Ingredients', href: '#ingredients' },
-    { label: 'Flavour compounds', href: '#flavour' },
+    { label: 'Flavor compounds', href: '#flavor' },
     { label: 'Pairing explorer', href: '#pairing' },
     { label: 'Flavor network', href: '#network' },
     { label: 'About', href: '#about' },
@@ -39,7 +39,7 @@ export function Navbar({ currentPage, onNavigate, onShowPlaceholder }) {
     if (labelLower === 'faqs') return currentPage === 'faqs';
     if (labelLower === 'cocktails') return currentPage === 'cocktails';
     if (labelLower === 'ingredients') return currentPage === 'ingredients';
-    if (labelLower === 'flavour compounds') return currentPage === 'flavors';
+    if (labelLower === 'flavor compounds') return currentPage === 'flavors';
     if (labelLower === 'pairing explorer' || labelLower === 'paring explorer') return currentPage === 'pairing-explorer';
     if (labelLower === 'flavor network') return currentPage === 'network';
     if (labelLower === 'home') return currentPage === 'home';
@@ -81,7 +81,7 @@ export function Navbar({ currentPage, onNavigate, onShowPlaceholder }) {
       return;
     }
 
-    if (labelLower === 'flavour compounds') {
+    if (labelLower === 'flavor compounds') {
       e.preventDefault();
       onNavigate('flavors');
       setIsOpen(false);
@@ -175,9 +175,9 @@ export function Navbar({ currentPage, onNavigate, onShowPlaceholder }) {
           }}
           className="flex items-center gap-2 outline-none select-none shrink-0"
         >
-          <img src={publicAsset('/logo.png')} alt="CocktailFlavourDB Logo" className="w-8 h-8 object-contain" />
+          <img src={publicAsset('/logo.png')} alt="CocktailFlavorDB Logo" className="w-8 h-8 object-contain" />
           <span className="font-extrabold text-base md:text-lg tracking-tight text-ink dark:text-zinc-100">
-            CocktailFlavourDB
+            CocktailFlavorDB
           </span>
         </a>
 

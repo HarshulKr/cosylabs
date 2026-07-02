@@ -12,7 +12,7 @@ import ErrorState from '../ui/ErrorState';
 
 export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
   const [activeTab, setActiveTab] = useState('title');
-  const [featureFlags, setFeatureFlags] = useState({ flavourCompoundSearch: false });
+  const [featureFlags, setFeatureFlags] = useState({ flavorCompoundSearch: false });
   
   // Results & Pagination States
   const [results, setResults] = useState([]);
@@ -35,8 +35,8 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
   const [notUsedInput, setNotUsedInput] = useState('');
   const [notUsedIngredients, setNotUsedIngredients] = useState([]);
 
-  // Tab 3: Flavour States
-  const [flavourQuery, setFlavourQuery] = useState('');
+  // Tab 3: Flavor States
+  const [flavorQuery, setFlavorQuery] = useState('');
 
   // Tab 4: Nutrition States
   const [nutritionBounds, setNutritionBounds] = useState({
@@ -112,7 +112,7 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
   const tabs = [
     { id: 'title', label: 'Title Search' },
     { id: 'ingredient', label: 'By Ingredient' },
-    { id: 'flavour', label: 'Flavour Compound', disabled: !featureFlags.flavourCompoundSearch },
+    { id: 'flavor', label: 'Flavor Compound', disabled: !featureFlags.flavorCompoundSearch },
     { id: 'nutrition', label: 'Nutritional Value' }
   ];
 
@@ -143,8 +143,8 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
           notUsed: notUsedIngredients,
           page: targetPage
         }, opts);
-      } else if (activeTab === 'flavour') {
-        data = await apiClient.get(`/flavors/search?q=${encodeURIComponent(flavourQuery)}`, opts);
+      } else if (activeTab === 'flavor') {
+        data = await apiClient.get(`/flavors/search?q=${encodeURIComponent(flavorQuery)}`, opts);
       } else if (activeTab === 'nutrition') {
         data = await apiClient.post('/cocktails/search/nutrition-all', {
           energy: nutritionRanges.calories,
@@ -263,7 +263,7 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
         Search Through Our Curation
       </h2>
       <p className="text-xs text-ink-muted dark:text-zinc-400 mb-8 leading-relaxed max-w-lg">
-        Filter cocktails by ingredients, nutritional profiles, and chemical flavour matches.
+        Filter cocktails by ingredients, nutritional profiles, and chemical flavor matches.
       </p>
 
       {/* Glass card panel containing tabs */}
@@ -412,15 +412,15 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
           </div>
         )}
 
-        {/* Tab Panel 3: Flavour Compound (Disabled/Stub State) */}
-        {activeTab === 'flavour' && (
+        {/* Tab Panel 3: Flavor Compound (Disabled/Stub State) */}
+        {activeTab === 'flavor' && (
           <div className="space-y-4 animate-fade-in">
             <div className="flex flex-col md:flex-row gap-3">
               <input
                 type="text"
                 placeholder="e.g. Ethanol"
-                value={flavourQuery}
-                onChange={(e) => setFlavourQuery(e.target.value)}
+                value={flavorQuery}
+                onChange={(e) => setFlavorQuery(e.target.value)}
                 className="flex-grow px-5 py-3 rounded-2xl bg-white/50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-accent-coral/30 text-sm font-medium text-ink dark:text-zinc-200"
               />
               <Button variant="primary" onClick={() => executeSearch(1)} className="px-8 py-3">
@@ -524,7 +524,7 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
           <div className="animate-fade-in">
             {error.includes('coming soon') ? (
               <EmptyState
-                message="Flavour compound search is coming soon"
+                message="Flavor compound search is coming soon"
                 subMessage="This feature is not supported by the upstream database API yet. We will make it available as soon as it ships."
               />
             ) : (
@@ -537,7 +537,7 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
           <div className="space-y-8 animate-fade-in">
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
               {results.map((item) => {
-                if (activeTab === 'flavour') {
+                if (activeTab === 'flavor') {
                   const id = item.pubchem_id;
                   const name = item.common_name || 'Unknown Compound';
                   const weight = item.molecular_weight || 'N/A';

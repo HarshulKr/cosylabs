@@ -2,13 +2,13 @@ Project Handover Report: Cocktail & Flavor Database
 This document is prepared to help you and your AI assistant quickly get up to speed with the current state of the Cocktail & Flavor Database project.
 
 1. Project Overview & Tech Stack
-The project is a full-stack web application that serves as an explorer for Cocktails, Ingredients, and Flavour Compounds.
+The project is a full-stack web application that serves as an explorer for Cocktails, Ingredients, and Flavor Compounds.
 
 Frontend: React, built with Vite. Styling heavily utilizes custom CSS with a modern, glassmorphic aesthetic. Routing is handled by react-router-dom.
 Backend: Node.js and Express. It serves as a unified backend that both proxies requests to an upstream database and serves the static built frontend assets in production.
 Upstream Database: The backend communicates with a local network upstream database hosted at http://192.168.1.92:7777/cocktaildb.
 2. What We Built
-A. The Flavour Compounds Page (Newest Feature)
+A. The Flavor Compounds Page (Newest Feature)
 Design: Implemented a responsive glassmorphic UI matching the site's theme.
 Search: Integrated an instant type-to-search bar directly inside the Hero banner (with AbortController support to prevent race conditions).
 Cards & Data: Displays molecule cards with placeholder images (flavor_placeholder.jpg), molecular weights, and PubChem links formatted as side-by-side pills.

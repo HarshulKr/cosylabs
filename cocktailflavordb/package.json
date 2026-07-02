@@ -1,7 +1,7 @@
 {
   "name": "cdb3-app",
   "version": "1.0.0",
-  "description": "CocktailFlavourDB - Integrated BFF server and React client",
+  "description": "CocktailFlavorDB - Integrated BFF server and React client",
   "private": true,
   "scripts": {
     "postinstall": "npm install --prefix server && npm install --prefix client",
