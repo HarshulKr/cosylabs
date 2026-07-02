@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-cream text-ink font-sans transition-colors duration-300;
+  }
+}
+
+@layer utilities {
+  /* Glassmorphism custom styling */
+  .glass-pill {
+    @apply bg-white/40 backdrop-blur-md border border-white/50 shadow-lg shadow-black/5;
+  }
+  
+  .glass-card {
+    @apply bg-white/75 backdrop-blur-lg border border-white/40 shadow-xl shadow-black/5 rounded-3xl;
+  }
+
+  .dark .glass-pill {
+    @apply bg-black/40 backdrop-blur-md border border-white/10 shadow-lg shadow-white/5;
+  }
+  
+  .dark .glass-card {
+    @apply bg-zinc-900/80 backdrop-blur-lg border border-zinc-800 shadow-xl shadow-white/5 rounded-3xl;
+  }
+
+  /* Custom scrollbar for horizontal carousel scroll */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s ease-out forwards;
+}

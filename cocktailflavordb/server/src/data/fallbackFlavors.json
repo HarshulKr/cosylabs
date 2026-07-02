@@ -1,0 +1,207 @@
+[
+  {
+    "pubchem_id": 223118,
+    "common_name": "Limonene",
+    "molecular_weight": 136.24,
+    "chemical_formula": "C10H16",
+    "classification": "Monoterpene",
+    "boiling_point": "176°C",
+    "density": "0.84 g/cm³",
+    "description": "Citrus, orange-like odor. Found widely in citrus fruit peels. Widely used as a flavor, fragrance, and green solvent agent.",
+    "flavor_profile": ["citrus", "orange", "lemon", "herbal"],
+    "cocktails": [
+      { "id": 100001, "name": "Pineapple Hurricane" },
+      { "id": 100004, "name": "Green Apple Martini" },
+      { "id": 100010, "name": "Margarita" },
+      { "id": 100012, "name": "Mojito" }
+    ],
+    "ingredients": [
+      { "id": 0, "name": "lime juice" },
+      { "id": 2, "name": "lemon juice" },
+      { "id": 3, "name": "orange juice" }
+    ]
+  },
+  {
+    "pubchem_id": 638011,
+    "common_name": "Citral",
+    "molecular_weight": 152.23,
+    "chemical_formula": "C10H16O",
+    "classification": "Monoterpenoid",
+    "boiling_point": "229°C",
+    "density": "0.89 g/cm³",
+    "description": "Strong lemon-like odor. Present in lemongrass and other citrus plants. Key component in lemon flavorings and culinary preparations.",
+    "flavor_profile": ["lemon", "sweet", "citrus"],
+    "cocktails": [
+      { "id": 100004, "name": "Green Apple Martini" },
+      { "id": 100010, "name": "Margarita" },
+      { "id": 100015, "name": "Lemon Drop" }
+    ],
+    "ingredients": [
+      { "id": 2, "name": "lemon juice" },
+      { "id": 8, "name": "lemon" },
+      { "id": 0, "name": "lime juice" }
+    ]
+  },
+  {
+    "pubchem_id": 8857,
+    "common_name": "Ethyl acetate",
+    "molecular_weight": 88.11,
+    "chemical_formula": "C4H8O2",
+    "classification": "Ester",
+    "boiling_point": "77°C",
+    "density": "0.90 g/cm³",
+    "description": "Sweet, fruity odor resembling pear drops. Found in fruits, wine, and beer. Commonly used as a solvent and flavoring enhancer.",
+    "flavor_profile": ["sweet", "fruity", "solvent", "pineapple"],
+    "cocktails": [
+      { "id": 100001, "name": "Pineapple Hurricane" },
+      { "id": 100008, "name": "Mai Tai" },
+      { "id": 100012, "name": "Mojito" }
+    ],
+    "ingredients": [
+      { "id": 1, "name": "vodka" },
+      { "id": 4, "name": "gin" },
+      { "id": 5, "name": "rum" }
+    ]
+  },
+  {
+    "pubchem_id": 31276,
+    "common_name": "Isoamyl acetate",
+    "molecular_weight": 130.19,
+    "chemical_formula": "C7H14O2",
+    "classification": "Ester",
+    "boiling_point": "142°C",
+    "density": "0.88 g/cm³",
+    "description": "Strong, sweet odor resembling banana and pear. Present in many fruits and actively produced by yeast during beer and wine fermentation.",
+    "flavor_profile": ["banana", "sweet", "fruity", "pear"],
+    "cocktails": [
+      { "id": 100021, "name": "Banana Daiquiri" },
+      { "id": 100022, "name": "Yellow Bird" }
+    ],
+    "ingredients": [
+      { "id": 31, "name": "banana liqueur" },
+      { "id": 5, "name": "rum" }
+    ]
+  },
+  {
+    "pubchem_id": 240,
+    "common_name": "Benzaldehyde",
+    "molecular_weight": 106.12,
+    "chemical_formula": "C7H6O",
+    "classification": "Aldehyde",
+    "boiling_point": "178°C",
+    "density": "1.04 g/cm³",
+    "description": "Characteristic almond-like odor. Found in bitter almonds, cherries, apricots, and peaches. Used extensively in food flavorings.",
+    "flavor_profile": ["almond", "cherry", "sweet", "woody"],
+    "cocktails": [
+      { "id": 100030, "name": "Amaretto Sour" },
+      { "id": 100032, "name": "Cherry Bomb" }
+    ],
+    "ingredients": [
+      { "id": 25, "name": "amaretto" },
+      { "id": 42, "name": "cherry brandy" }
+    ]
+  },
+  {
+    "pubchem_id": 3314,
+    "common_name": "Eugenol",
+    "molecular_weight": 164.20,
+    "chemical_formula": "C10H12O2",
+    "classification": "Phenylpropanoid",
+    "boiling_point": "254°C",
+    "density": "1.06 g/cm³",
+    "description": "Spicy, clove-like aroma. Primary component of clove oil. Used in perfume, flavorings, dentistry, and mixology.",
+    "flavor_profile": ["spicy", "clove", "sweet", "woody"],
+    "cocktails": [
+      { "id": 100001, "name": "Pineapple Hurricane" },
+      { "id": 100008, "name": "Mai Tai" },
+      { "id": 100045, "name": "Old Fashioned" }
+    ],
+    "ingredients": [
+      { "id": 18, "name": "angostura bitters" },
+      { "id": 55, "name": "spiced rum" }
+    ]
+  },
+  {
+    "pubchem_id": 1254,
+    "common_name": "Menthol",
+    "molecular_weight": 156.27,
+    "chemical_formula": "C10H20O",
+    "classification": "Monoterpenoid",
+    "boiling_point": "212°C",
+    "density": "0.89 g/cm³",
+    "description": "Cooling, minty aroma. Derived from peppermint and other mint oils. Widely used for its fresh, cooling sensation in foods and drinks.",
+    "flavor_profile": ["minty", "cooling", "fresh", "peppermint"],
+    "cocktails": [
+      { "id": 100012, "name": "Mojito" },
+      { "id": 100050, "name": "Mint Julep" },
+      { "id": 100052, "name": "Grasshopper" }
+    ],
+    "ingredients": [
+      { "id": 12, "name": "mint leaves" },
+      { "id": 61, "name": "creme de menthe" }
+    ]
+  },
+  {
+    "pubchem_id": 1183,
+    "common_name": "Vanillin",
+    "molecular_weight": 152.15,
+    "chemical_formula": "C8H8O3",
+    "classification": "Phenolic Aldehyde",
+    "boiling_point": "285°C",
+    "density": "1.06 g/cm³",
+    "description": "Sweet, creamy vanilla aroma. Primary component of vanilla bean extract. The most widely used flavor in the world.",
+    "flavor_profile": ["vanilla", "sweet", "creamy", "warm"],
+    "cocktails": [
+      { "id": 100045, "name": "Old Fashioned" },
+      { "id": 100060, "name": "White Russian" },
+      { "id": 100062, "name": "Irish Coffee" }
+    ],
+    "ingredients": [
+      { "id": 20, "name": "bourbon" },
+      { "id": 22, "name": "kahlua" },
+      { "id": 70, "name": "vanilla extract" }
+    ]
+  },
+  {
+    "pubchem_id": 6549,
+    "common_name": "Linalool",
+    "molecular_weight": 154.25,
+    "chemical_formula": "C10H18O",
+    "classification": "Monoterpenoid",
+    "boiling_point": "198°C",
+    "density": "0.87 g/cm³",
+    "description": "Floral, lavender-like aroma with woody and spicy tones. Found widely in flowers and spice plants. Used extensively in perfumery and food flavors.",
+    "flavor_profile": ["floral", "sweet", "woody", "citrus"],
+    "cocktails": [
+      { "id": 100002, "name": "Lychee Martini" },
+      { "id": 100070, "name": "Aviation" },
+      { "id": 100072, "name": "Tom Collins" }
+    ],
+    "ingredients": [
+      { "id": 4, "name": "gin" },
+      { "id": 75, "name": "maraschino liqueur" },
+      { "id": 0, "name": "lime juice" },
+      { "id": 2, "name": "lemon juice" },
+      { "id": 3, "name": "orange juice" }
+    ]
+  },
+  {
+    "pubchem_id": 9890,
+    "common_name": "Alpha-Pinene",
+    "molecular_weight": 136.24,
+    "chemical_formula": "C10H16",
+    "classification": "Monoterpene",
+    "boiling_point": "156°C",
+    "density": "0.86 g/cm³",
+    "description": "Sharp, pine-like woody aroma. Found in pine trees, rosemary, and sage. Used as a flavoring agent and fragrance constituent.",
+    "flavor_profile": ["pine", "woody", "fresh", "terpene"],
+    "cocktails": [
+      { "id": 100072, "name": "Tom Collins" },
+      { "id": 100075, "name": "Negroni" }
+    ],
+    "ingredients": [
+      { "id": 4, "name": "gin" },
+      { "id": 80, "name": "juniper berry extract" }
+    ]
+  }
+]

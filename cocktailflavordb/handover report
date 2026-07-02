@@ -1,0 +1,49 @@
+Project Handover Report: Cocktail & Flavor Database
+This document is prepared to help you and your AI assistant quickly get up to speed with the current state of the Cocktail & Flavor Database project.
+
+1. Project Overview & Tech Stack
+The project is a full-stack web application that serves as an explorer for Cocktails, Ingredients, and Flavour Compounds.
+
+Frontend: React, built with Vite. Styling heavily utilizes custom CSS with a modern, glassmorphic aesthetic. Routing is handled by react-router-dom.
+Backend: Node.js and Express. It serves as a unified backend that both proxies requests to an upstream database and serves the static built frontend assets in production.
+Upstream Database: The backend communicates with a local network upstream database hosted at http://192.168.1.92:7777/cocktaildb.
+2. What We Built
+A. The Flavour Compounds Page (Newest Feature)
+Design: Implemented a responsive glassmorphic UI matching the site's theme.
+Search: Integrated an instant type-to-search bar directly inside the Hero banner (with AbortController support to prevent race conditions).
+Cards & Data: Displays molecule cards with placeholder images (flavor_placeholder.jpg), molecular weights, and PubChem links formatted as side-by-side pills.
+Unified Modals: Built a unified "View more" modal that uses tabs to seamlessly switch between a compound's associated Cocktails and Ingredients.
+Resilient Backend Fallbacks: Created a new Express router (server/src/routes/flavors.js). Since the upstream DB occasionally returns 404 for flavor data due to version mismatches, this router intercepts failures and seamlessly serves data from a local catalog (server/src/data/fallbackFlavors.json).
+B. Cocktails and Ingredients Pages
+Fully functional search and pagination for cocktails and ingredients.
+Resolved image rendering issues for ingredients. Since Wikipedia rate-limits backend server proxies (403 Forbidden), the frontend relies on direct browser-side <img> fetching or gracefully falls back to generic placeholders.
+C. Deployment & Subdirectory Resolution
+The app is deployed to a specific subdirectory path (/cocktailflavordb/). This unified deployment (where the Node backend serves both API and static UI) required specific routing solutions:
+
+Asset Resolution: We created a utility client/src/lib/publicAsset.js that uses Vite's import.meta.env.BASE_URL to correctly resolve static paths (like /logo.png or backgrounds) under the subdirectory.
+API Resolution: Adjusted apiClient.js to automatically suffix queries to the correct subpath (/cocktailflavordb/api) when running in production where VITE_API_BASE_URL is omitted.
+3. Potential Issues & Gotchas for the Next Agent
+If you are continuing development, please be aware of these critical architectural quirks:
+
+CAUTION
+
+Global Response Normalization Middleware The backend uses a global middleware server/src/middleware/normalizeResponse.js. If a route returns a JSON object with a top-level results array, this middleware intercepts it, unpacks the array, and discards everything else (like total_pages or count). Fix: When building new routes that return arrays, you must wrap the response manually in a { success: true, data: {...}, error: null } shape to bypass this aggressive unpacking.
+
+WARNING
+
+Upstream DB Network Dependency The backend proxies requests to http://192.168.1.92:7777. If this local machine is turned off or unreachable, the primary endpoints will fail. For the new Flavors feature, we added a JSON fallback, but Cocktails/Ingredients currently rely heavily on this upstream server.
+
+NOTE
+
+Wikipedia Image Fetching Limits If you are tasked with fetching images from Wikipedia APIs, do not proxy them through the Node backend. Wikipedia blocks standard node-fetch requests with 403 errors. Always let the client's browser fetch the images directly via the src attribute.
+
+TIP
+
+Running the Build The project does not run separate frontend/backend servers in production. To test production changes locally or after pulling on the server, you must compile the Vite client:
+
+bash
+
+npm run build --prefix client
+4. Next Steps
+Database Synchronization: Eventually, the upstream database will need to be updated to support the /cocktailRecipe-search/flavors endpoints directly, allowing us to remove the fallbackFlavors.json stopgap.
+UI Polish: Continuously verify that new assets are imported via the publicAsset.js wrapper so they do not break in the production subdirectory environment.

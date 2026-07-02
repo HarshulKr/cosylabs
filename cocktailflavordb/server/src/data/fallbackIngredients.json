@@ -1,0 +1,114 @@
+[
+  {
+    "Ingredient_ID": 0,
+    "Ingredient": "lime juice",
+    "Generic_Name": "Lime",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Lime_(fruit)",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Lime_Blossom.jpg/220px-Lime_Blossom.jpg",
+    "Frequency": 2645
+  },
+  {
+    "Ingredient_ID": 1,
+    "Ingredient": "vodka",
+    "Generic_Name": "Vodka",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Vodka",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Monopolowa_Baczewski.JPG/200px-Monopolowa_Baczewski.JPG",
+    "Frequency": 2559
+  },
+  {
+    "Ingredient_ID": 2,
+    "Ingredient": "lemon juice",
+    "Generic_Name": "Lemon",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Lemon",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/P1030323.JPG/250px-P1030323.JPG",
+    "Frequency": 2506
+  },
+  {
+    "Ingredient_ID": 3,
+    "Ingredient": "orange juice",
+    "Generic_Name": "Orange Juice",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Orange_juice",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Orange_juice_1_edit1.jpg/220px-Orange_juice_1_edit1.jpg",
+    "Frequency": 1645
+  },
+  {
+    "Ingredient_ID": 4,
+    "Ingredient": "gin",
+    "Generic_Name": "Gin",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Gin",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/DecaturGins.jpg/250px-DecaturGins.jpg",
+    "Frequency": 1604
+  },
+  {
+    "Ingredient_ID": 10,
+    "Ingredient": "triple sec",
+    "Generic_Name": "Triple Sec",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Triple_sec",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Triple_Sec.jpg/220px-Triple_Sec.jpg",
+    "Frequency": 1046
+  },
+  {
+    "Ingredient_ID": 13,
+    "Ingredient": "tequila",
+    "Generic_Name": "Tequila",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Tequila",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/15-09-26-RalfR-WLC-0244.jpg/500px-15-09-26-RalfR-WLC-0244.jpg",
+    "Frequency": 734
+  },
+  {
+    "Ingredient_ID": 14,
+    "Ingredient": "sugar",
+    "Generic_Name": "Sugar",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Sugar",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Sucre_blanc_cassonade_complet_rapadura.jpg/220px-Sucre_blanc_cassonade_complet_rapadura.jpg",
+    "Frequency": 705
+  },
+  {
+    "Ingredient_ID": 19,
+    "Ingredient": "grenadine syrup",
+    "Generic_Name": "Grenadine",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Grenadine",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Grenadine.jpg/150px-Grenadine.jpg",
+    "Frequency": 621
+  },
+  {
+    "Ingredient_ID": 29,
+    "Ingredient": "sweet vermouth",
+    "Generic_Name": "Vermouth",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Vermouth",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Four_bottles_of_vermouth.jpg/500px-Four_bottles_of_vermouth.jpg",
+    "Frequency": 476
+  },
+  {
+    "Ingredient_ID": 33,
+    "Ingredient": "mint",
+    "Generic_Name": "Mint",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Mentha",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Mint_Plant.jpg/220px-Mint_Plant.jpg",
+    "Frequency": 446
+  },
+  {
+    "Ingredient_ID": 35,
+    "Ingredient": "club soda",
+    "Generic_Name": "Carbonated Water",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Carbonated_water",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/Trinkwasserbesprudler.jpg/440px-Trinkwasserbesprudler.jpg",
+    "Frequency": 428
+  },
+  {
+    "Ingredient_ID": 149,
+    "Ingredient": "canadian whisky",
+    "Generic_Name": "Canadian whisky",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Canadian_whisky",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/CanadianWhisky.JPG/500px-CanadianWhisky.JPG",
+    "Frequency": 87
+  },
+  {
+    "Ingredient_ID": 2962,
+    "Ingredient": "zacapa 23 rum",
+    "Generic_Name": "Ron Zacapa Centenario",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Ron_Zacapa_Centenario",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Ron_Zacapa_Centenario_23_anos.jpg/500px-Ron_Zacapa_Centenario_23_anos.jpg",
+    "Frequency": ""
+  }
+]

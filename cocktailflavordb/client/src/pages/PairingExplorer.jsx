@@ -1,0 +1,724 @@
+import React, { useCallback, useState, useEffect, useRef } from 'react';
+import { ArrowLeft, ArrowRight, Search, Sparkles, HelpCircle, X, Check, FileText } from 'lucide-react';
+import { apiClient, getImageUrl } from '../lib/apiClient';
+import { publicAsset } from '../lib/publicAsset';
+import GlassCard from '../components/ui/GlassCard';
+import Button from '../components/ui/Button';
+
+// Default entities
+const DEFAULT_COCKTAIL = { Cocktail_ID: 100045, title: 'Old Fashioned', name: 'Old Fashioned', Cocktail_Title: 'Old Fashioned', Categories: 'Classic', Ratings: 4.6, Votes: 1200 };
+const DEFAULT_INGREDIENT = { Ingredient_ID: 53, Ingredient: 'mint leaves', Generic_Name: 'Herb', Wikipedia_Img_Link: '' };
+
+const getWikiUrl = (link) => {
+  if (!link) return '';
+  if (link.startsWith('http')) return link;
+  return `https://en.wikipedia.org/wiki/${encodeURIComponent(link)}`;
+};
+
+const getCocktailImage = (cocktail) => {
+  if (cocktail.image) return cocktail.image;
+  const imageId = cocktail.Image_ID || cocktail.image_id || cocktail.imageId;
+  if (imageId) return getImageUrl(imageId);
+  
+  const id = cocktail.Cocktail_ID || cocktail.id;
+  if (id && id >= 100000 && id < 110000) {
+    return getImageUrl(`allrecipes_${id - 100000}`);
+  }
+  return publicAsset('/logo.png');
+};
+
+const getIngredientImage = (ing) => {
+  if (ing.image) return ing.image;
+  const wikiImg = ing.Wikipedia_Img_Link || ing.wikipedia_img_link;
+  if (wikiImg) return wikiImg;
+  
+  const id = Number(ing.Ingredient_ID || ing.id);
+  if (id === 0) return 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Lime_Blossom.jpg/220px-Lime_Blossom.jpg';
+  if (id === 2) return 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/P1030323.JPG/250px-P1030323.JPG';
+  if (id === 3) return 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Orange_juice_1_edit1.jpg/220px-Orange_juice_1_edit1.jpg';
+  if (id === 4) return 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/DecaturGins.jpg/250px-DecaturGins.jpg';
+  if (id === 12) return 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Mentha_arvensis_2017-09-04_1226.jpg/250px-Mentha_arvensis_2017-09-04_1226.jpg';
+  if (id === 53) return 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Mentha_spicata-IMG_6186.jpg/500px-Mentha_spicata-IMG_6186.jpg';
+  
+  return publicAsset('/ingredient_placeholder.jpg');
+};
+
+const parseMatchScore = (cocktail) => {
+  if (cocktail.match) return cocktail.match;
+  const reason = (cocktail.reason || '').toLowerCase();
+  if (reason.includes('5 shared')) return 96;
+  if (reason.includes('4 shared')) return 92;
+  if (reason.includes('3 shared')) return 88;
+  if (reason.includes('2 shared')) return 82;
+  if (reason.includes('1 shared')) return 72;
+  if (reason.includes('same category')) return 78;
+  if (reason.includes('similar calorie')) return 70;
+  return 65;
+};
+
+// Circular Match score gauge component
+function MatchGauge({ score }) {
+  const radius = 22;
+  const strokeWidth = 4.5;
+  const circ = 2 * Math.PI * radius;
+  const strokeDashoffset = circ - (score / 100) * circ;
+  
+  return (
+    <div className="relative w-16 h-16 flex items-center justify-center shrink-0 select-none">
+      <svg className="w-full h-full -rotate-90">
+        <circle
+          cx="32"
+          cy="32"
+          r={radius}
+          stroke="currentColor"
+          className="text-zinc-200 dark:text-zinc-800"
+          strokeWidth={strokeWidth}
+          fill="none"
+        />
+        <circle
+          cx="32"
+          cy="32"
+          r={radius}
+          stroke="#ef4444"
+          strokeWidth={strokeWidth}
+          fill="none"
+          strokeDasharray={circ}
+          strokeDashoffset={strokeDashoffset}
+          strokeLinecap="round"
+          className="transition-all duration-700 ease-out"
+        />
+      </svg>
+      <div className="absolute text-center">
+        <p className="text-xs font-black text-ink dark:text-zinc-150 leading-none">{score}%</p>
+        <p className="text-[6px] font-black uppercase tracking-wider text-ink-muted dark:text-zinc-500 leading-none mt-0.5">Match</p>
+      </div>
+    </div>
+  );
+}
+
+export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktail, onViewFlavor, onViewIngredient }) {
+  const [activeTab, setActiveTab] = useState(initialTab);
+  const [showHelp, setShowHelp] = useState(false);
+
+  // COCKTAIL EXPLORER STATES
+  const [cocktailQuery, setCocktailQuery] = useState('');
+  const [cocktailSuggestions, setCocktailSuggestions] = useState([]);
+  const [selectedCocktail, setSelectedCocktail] = useState(DEFAULT_COCKTAIL);
+  const [relatedCocktails, setRelatedCocktails] = useState([]);
+  const [cocktailLoading, setCocktailLoading] = useState(false);
+  const [sharedIngredientsList, setSharedIngredientsList] = useState({});
+
+  // INGREDIENT EXPLORER STATES
+  const [ingredientQuery, setIngredientQuery] = useState('');
+  const [ingredientSuggestions, setIngredientSuggestions] = useState([]);
+  const [selectedIngredient, setSelectedIngredient] = useState(DEFAULT_INGREDIENT);
+  const [relatedIngredients, setRelatedIngredients] = useState([]);
+  const [ingredientLoading, setIngredientLoading] = useState(false);
+
+  // Search references for closing dropdowns
+  const cocktailSearchRef = useRef(null);
+  const ingredientSearchRef = useRef(null);
+
+  // Close dropdowns on outside clicks
+  useEffect(() => {
+    const handleOutsideClick = (e) => {
+      if (cocktailSearchRef.current && !cocktailSearchRef.current.contains(e.target)) {
+        setCocktailSuggestions([]);
+      }
+      if (ingredientSearchRef.current && !ingredientSearchRef.current.contains(e.target)) {
+        setIngredientSuggestions([]);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
+
+  // --- 1. FETCH RELATED COCKTAILS ---
+  const fetchRelatedCocktails = async (cocktail) => {
+    const id = cocktail.Cocktail_ID || cocktail.id;
+    if (!id) return;
+    
+    setCocktailLoading(true);
+    try {
+      // 1. Fetch related cocktails list
+      const res = await apiClient.get(`/cocktails/${id}/related?limit=6`);
+      const list = res || [];
+      setRelatedCocktails(list);
+
+      // 2. Fetch shared ingredients for each cocktail (to list them in the cards)
+      const title = cocktail.Cocktail_Title || cocktail.title || cocktail.name;
+      // Get base cocktail ingredients first
+      const baseDetails = await apiClient.get('/cocktails/detail', { params: { id, title } });
+      const baseIngs = baseDetails?.ingredients || [];
+      const baseNames = Array.from(new Set(baseIngs.map(ing => (ing.Ingredient || ing.name || '').toLowerCase().trim())));
+
+      const sharedMapping = {};
+      for (const item of list) {
+        const itemTitle = item.Cocktail_Title || item.title || item.name;
+        try {
+          const details = await apiClient.get('/cocktails/detail', { params: { id: item.Cocktail_ID, title: itemTitle } });
+          const itemIngs = details?.ingredients || [];
+          // Filter matching ones and de-duplicate names
+          const matched = Array.from(new Set(
+            itemIngs.filter(ing => 
+              baseNames.includes((ing.Ingredient || ing.name || '').toLowerCase().trim())
+            ).map(ing => ing.Ingredient || ing.name)
+          ));
+          sharedMapping[item.Cocktail_ID] = matched;
+        } catch (e) {
+          sharedMapping[item.Cocktail_ID] = [];
+        }
+      }
+      setSharedIngredientsList(sharedMapping);
+    } catch (err) {
+      console.error('Failed to fetch related cocktails:', err);
+    } finally {
+      setCocktailLoading(false);
+    }
+  };
+
+  // --- 2. FETCH INGREDIENT PAIRINGS ---
+  const fetchIngredientPairings = async (ingredient) => {
+    const id = ingredient.Ingredient_ID || ingredient.id;
+    if (id === undefined) return;
+    
+    setIngredientLoading(true);
+    try {
+      const res = await apiClient.get(`/ingredients/${id}`);
+      const info = res || {};
+      // Details response returns pairings (similar ingredients) and flavorCompounds list
+      setSelectedIngredient(info.ingredient || ingredient);
+      setRelatedIngredients(info.pairings || []);
+    } catch (err) {
+      console.error('Failed to fetch ingredient pairings:', err);
+    } finally {
+      setIngredientLoading(false);
+    }
+  };
+
+  // Initial loads
+  useEffect(() => {
+    fetchRelatedCocktails(selectedCocktail);
+  }, []);
+
+  useEffect(() => {
+    fetchIngredientPairings(selectedIngredient);
+  }, []);
+
+  // --- AUTOCOMPLETE COCKTAIL ---
+  useEffect(() => {
+    if (!cocktailQuery.trim()) {
+      setCocktailSuggestions([]);
+      return;
+    }
+    const delayDebounce = setTimeout(async () => {
+      try {
+        const res = await apiClient.get(`/cocktails/catalog?q=${encodeURIComponent(cocktailQuery)}&pageSize=5`);
+        const list = res.list || res.results || res.payload || res.data || [];
+        setCocktailSuggestions(list);
+      } catch (e) {
+        console.error(e);
+      }
+    }, 250);
+    return () => clearTimeout(delayDebounce);
+  }, [cocktailQuery]);
+
+  // --- AUTOCOMPLETE INGREDIENT ---
+  useEffect(() => {
+    if (!ingredientQuery.trim()) {
+      setIngredientSuggestions([]);
+      return;
+    }
+    const delayDebounce = setTimeout(async () => {
+      try {
+        const res = await apiClient.get(`/ingredients/search?q=${encodeURIComponent(ingredientQuery)}&pageSize=5`);
+        const list = res.list || res.results || res.payload || res.data || [];
+        setIngredientSuggestions(list);
+      } catch (e) {
+        console.error(e);
+      }
+    }, 250);
+    return () => clearTimeout(delayDebounce);
+  }, [ingredientQuery]);
+
+  // Best matches calculation helper
+  const bestCocktailMatch = relatedCocktails.length > 0 ? parseMatchScore(relatedCocktails[0]) : 100;
+  const bestIngredientMatch = relatedIngredients.length > 0 ? relatedIngredients[0].match : 100;
+
+  return (
+    <div className="w-full pt-20 pb-16 animate-fade-in flex flex-col min-h-screen text-left">
+      
+      {/* HEADER SECTION */}
+      <section className="max-w-6xl w-full mx-auto px-6 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 select-none">
+        <div className="space-y-1">
+          <h1 className="text-3xl md:text-4xl font-extrabold text-ink dark:text-zinc-100 flex items-center gap-2">
+            <Sparkles className="text-accent-coral" size={26} />
+            Pairing Explorer
+          </h1>
+          <p className="text-xs text-ink-muted dark:text-zinc-400 font-medium">
+            Discover meaningful connections through shared ingredients and flavor compounds.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-3">
+          {/* Tabs for mobile selector */}
+          <div className="flex lg:hidden bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/50 dark:border-zinc-800 p-1 rounded-xl">
+            <button
+              onClick={() => setActiveTab('cocktail')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                activeTab === 'cocktail'
+                  ? 'bg-white dark:bg-zinc-800 shadow text-accent-coral'
+                  : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
+              }`}
+            >
+              Cocktails
+            </button>
+            <button
+              onClick={() => setActiveTab('ingredient')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                activeTab === 'ingredient'
+                  ? 'bg-white dark:bg-zinc-800 shadow text-accent-coral'
+                  : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
+              }`}
+            >
+              Ingredients
+            </button>
+          </div>
+
+          <Button
+            variant="glass"
+            onClick={() => setShowHelp(true)}
+            className="py-1.5 px-4 text-xs font-extrabold uppercase tracking-widest border border-white/60 dark:border-zinc-800/80 bg-white/50 dark:bg-zinc-900/60"
+          >
+            <HelpCircle size={14} />
+            How it works
+          </Button>
+        </div>
+      </section>
+
+      {/* MAIN LAYOUT COLS */}
+      <section className="max-w-6xl w-full mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-8">
+        
+        {/* ======================================================== */}
+        {/* LEFT COLUMN: COCKTAIL PAIRINGS */}
+        {/* ======================================================== */}
+        <div className={`space-y-6 ${activeTab === 'cocktail' ? 'block' : 'hidden lg:block'}`}>
+          <div className="space-y-1">
+            <h2 className="text-lg font-extrabold text-ink dark:text-zinc-100 flex items-center gap-1.5">
+              Cocktail Pairings
+            </h2>
+            <p className="text-[11px] text-ink-muted dark:text-zinc-400">
+              Find cocktails with similar ingredients
+            </p>
+          </div>
+
+          {/* Autocomplete Search input */}
+          <div className="relative" ref={cocktailSearchRef}>
+            <div className="relative w-full">
+              <Search className="absolute left-4 top-3 text-ink-muted dark:text-zinc-500" size={16} />
+              <input
+                type="text"
+                placeholder="Search for a cocktail..."
+                value={cocktailQuery}
+                onChange={(e) => setCocktailQuery(e.target.value)}
+                className="w-full pl-11 pr-10 py-3 rounded-2xl bg-white/55 dark:bg-zinc-900/60 border border-white/60 dark:border-zinc-800/80 text-xs font-bold text-ink dark:text-zinc-200 placeholder-zinc-400 focus:outline-none focus:border-accent-coral/50 transition-all shadow-inner"
+              />
+              {cocktailQuery && (
+                <button
+                  onClick={() => setCocktailQuery('')}
+                  className="absolute right-4 top-3.5 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                >
+                  <X size={13} />
+                </button>
+              )}
+            </div>
+
+            {/* Autocomplete Suggestions list */}
+            {cocktailSuggestions.length > 0 && (
+              <div className="absolute left-0 right-0 mt-1.5 z-30 max-h-56 overflow-y-auto rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/50 dark:border-zinc-800 shadow-2xl p-1.5 flex flex-col gap-0.5">
+                {cocktailSuggestions.map((item) => {
+                  const id = item.Cocktail_ID || item.id;
+                  const title = item.Cocktail_Title || item.name || item.title;
+                  return (
+                    <button
+                      key={id}
+                      onClick={() => {
+                        setSelectedCocktail(item);
+                        setCocktailQuery('');
+                        setCocktailSuggestions([]);
+                        fetchRelatedCocktails(item);
+                      }}
+                      className="w-full text-left px-4 py-2.5 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-850 text-xs font-bold text-ink dark:text-zinc-300 transition-colors flex justify-between items-center"
+                    >
+                      <span>{title}</span>
+                      <ArrowRight size={11} className="text-zinc-400" />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Selected Cocktail Card */}
+          <GlassCard className="p-5 border border-white/50 dark:border-zinc-800/80 bg-white/60 dark:bg-zinc-900/60 rounded-[2rem] flex flex-col sm:flex-row items-center gap-5 shadow-xl relative overflow-hidden">
+            <div className="w-full sm:w-28 h-28 rounded-2xl overflow-hidden bg-zinc-100 dark:bg-zinc-950 relative shadow-inner select-none border border-zinc-200/20 dark:border-zinc-800/40 shrink-0">
+              <img
+                src={getCocktailImage(selectedCocktail)}
+                alt={selectedCocktail.Cocktail_Title || selectedCocktail.name}
+                className="w-full h-full object-cover"
+              />
+            </div>
+
+            <div className="flex-grow space-y-2 text-center sm:text-left">
+              <span className="text-[8px] uppercase tracking-widest font-extrabold text-accent-coral">Selected Cocktail</span>
+              <h3 className="text-xl font-extrabold text-ink dark:text-zinc-150 leading-tight truncate">
+                {selectedCocktail.Cocktail_Title || selectedCocktail.title || selectedCocktail.name}
+              </h3>
+              <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap text-[10px] font-bold text-zinc-400">
+                <span>{selectedCocktail.Categories || selectedCocktail.category || 'Cocktail'}</span>
+                <span>•</span>
+                <span>⭐ {parseFloat(selectedCocktail.Ratings || selectedCocktail.rating || 4.5).toFixed(1)} ({selectedCocktail.Votes || '120'} votes)</span>
+              </div>
+            </div>
+
+            <MatchGauge score={bestCocktailMatch} />
+          </GlassCard>
+
+          {/* Related Cocktails loop */}
+          <div className="space-y-4">
+            <h3 className="text-xs uppercase font-extrabold tracking-widest text-ink-muted dark:text-zinc-500">
+              Very Similar Cocktails
+            </h3>
+
+            {cocktailLoading ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {[...Array(4)].map((_, i) => (
+                  <div key={i} className="h-44 bg-zinc-200/50 dark:bg-zinc-900/40 border border-zinc-350/10 rounded-[2rem] animate-pulse" />
+                ))}
+              </div>
+            ) : relatedCocktails.length === 0 ? (
+              <div className="rounded-[2rem] p-12 border border-zinc-200/50 dark:border-zinc-800/40 bg-white/20 dark:bg-zinc-900/20 text-center text-xs text-zinc-400 italic">
+                No similar cocktails found. Try selecting another cocktail!
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {relatedCocktails.map((item) => {
+                  const score = parseMatchScore(item);
+                  const title = item.Cocktail_Title || item.name || item.title;
+                  const sharedList = sharedIngredientsList[item.Cocktail_ID] || [];
+
+                  return (
+                    <GlassCard
+                      key={item.Cocktail_ID}
+                      className="p-4 border border-white/50 dark:border-zinc-800/80 bg-white/60 dark:bg-zinc-900/60 rounded-[2rem] flex flex-col justify-between hover:border-accent-coral/30 hover:scale-[1.01] transition-all duration-300 min-h-[220px]"
+                    >
+                      <div className="space-y-3.5">
+                        <div className="flex gap-3">
+                          <div className="w-14 h-14 rounded-xl overflow-hidden bg-zinc-50 dark:bg-zinc-950 select-none shadow-inner border border-zinc-100 dark:border-zinc-800/40 shrink-0">
+                            <img
+                              src={getCocktailImage(item)}
+                              alt={title}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+
+                          <div className="min-w-0 flex-grow text-left space-y-0.5">
+                            <h4 className="text-xs font-black text-ink dark:text-zinc-200 truncate capitalize leading-tight">
+                              {title}
+                            </h4>
+                            <p className="text-[8px] uppercase tracking-wider font-extrabold text-ink-muted dark:text-zinc-500 truncate">
+                              {item.Categories || 'Cocktail'}
+                            </p>
+                            <div className="flex items-center gap-1.5 text-[9px] font-bold text-zinc-500 mt-1">
+                              <span>⭐ {parseFloat(item.Ratings || 4.5).toFixed(1)}</span>
+                              <span>•</span>
+                              <span className="text-accent-coral font-black">{score}% Match</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Shared Ingredients list */}
+                        {sharedList.length > 0 && (
+                          <div className="space-y-1.5 text-left border-t border-zinc-250/20 dark:border-zinc-800/50 pt-2 pb-1">
+                            <p className="text-[9px] uppercase tracking-widest font-extrabold text-ink-muted dark:text-zinc-500">
+                              Shared Ingredients ({sharedList.length})
+                            </p>
+                            <div className="flex flex-wrap gap-1">
+                              {sharedList.map((ing, idx) => (
+                                <span
+                                  key={idx}
+                                  className="text-[7.5px] font-black px-1.5 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800/60 text-zinc-500 dark:text-zinc-400 capitalize border border-zinc-200/50 dark:border-zinc-700/10 truncate max-w-[120px]"
+                                >
+                                  {ing}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      <button
+                        onClick={() => onViewCocktail(item)}
+                        className="w-full py-2 mt-2 rounded-xl bg-white/50 hover:bg-accent-coral hover:text-white dark:bg-zinc-800/50 dark:hover:bg-accent-coral text-[9px] font-bold uppercase tracking-wider text-ink dark:text-zinc-300 transition-all duration-300 flex items-center justify-center gap-1 border border-zinc-200/10"
+                      >
+                        <span>View Recipe</span>
+                        <ArrowRight size={10} />
+                      </button>
+                    </GlassCard>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* ======================================================== */}
+        {/* RIGHT COLUMN: INGREDIENT PAIRINGS */}
+        {/* ======================================================== */}
+        <div className={`space-y-6 ${activeTab === 'ingredient' ? 'block' : 'hidden lg:block'}`}>
+          <div className="space-y-1">
+            <h2 className="text-lg font-extrabold text-ink dark:text-zinc-100 flex items-center gap-1.5">
+              Ingredient Pairings
+            </h2>
+            <p className="text-[11px] text-ink-muted dark:text-zinc-400">
+              Find ingredients with similar flavor compounds
+            </p>
+          </div>
+
+          {/* Autocomplete Search input */}
+          <div className="relative" ref={ingredientSearchRef}>
+            <div className="relative w-full">
+              <Search className="absolute left-4 top-3 text-ink-muted dark:text-zinc-500" size={16} />
+              <input
+                type="text"
+                placeholder="Search for an ingredient..."
+                value={ingredientQuery}
+                onChange={(e) => setIngredientQuery(e.target.value)}
+                className="w-full pl-11 pr-10 py-3 rounded-2xl bg-white/55 dark:bg-zinc-900/60 border border-white/60 dark:border-zinc-800/80 text-xs font-bold text-ink dark:text-zinc-200 placeholder-zinc-400 focus:outline-none focus:border-accent-coral/50 transition-all shadow-inner"
+              />
+              {ingredientQuery && (
+                <button
+                  onClick={() => setIngredientQuery('')}
+                  className="absolute right-4 top-3.5 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                >
+                  <X size={13} />
+                </button>
+              )}
+            </div>
+
+            {/* Autocomplete Suggestions list */}
+            {ingredientSuggestions.length > 0 && (
+              <div className="absolute left-0 right-0 mt-1.5 z-30 max-h-56 overflow-y-auto rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/50 dark:border-zinc-800 shadow-2xl p-1.5 flex flex-col gap-0.5">
+                {ingredientSuggestions.map((item) => {
+                  const id = item.Ingredient_ID || item.id;
+                  const title = item.Ingredient || item.Generic_Name;
+                  return (
+                    <button
+                      key={id}
+                      onClick={() => {
+                        setSelectedIngredient(item);
+                        setIngredientQuery('');
+                        setIngredientSuggestions([]);
+                        fetchIngredientPairings(item);
+                      }}
+                      className="w-full text-left px-4 py-2.5 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-850 text-xs font-bold text-ink dark:text-zinc-300 transition-colors flex justify-between items-center"
+                    >
+                      <span className="capitalize">{title}</span>
+                      <ArrowRight size={11} className="text-zinc-400" />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Selected Ingredient Card */}
+          <GlassCard className="p-5 border border-white/50 dark:border-zinc-800/80 bg-white/60 dark:bg-zinc-900/60 rounded-[2rem] flex flex-col sm:flex-row items-center gap-5 shadow-xl relative overflow-hidden">
+            <div className="w-full sm:w-28 h-28 rounded-2xl overflow-hidden bg-zinc-100 dark:bg-zinc-950 relative shadow-inner select-none border border-zinc-200/20 dark:border-zinc-800/40 shrink-0">
+              <img
+                src={getIngredientImage(selectedIngredient)}
+                alt={selectedIngredient.Ingredient || selectedIngredient.Generic_Name}
+                className="w-full h-full object-cover"
+              />
+            </div>
+
+            <div className="flex-grow space-y-2 text-center sm:text-left">
+              <span className="text-[8px] uppercase tracking-widest font-extrabold text-accent-coral">Selected Ingredient</span>
+              <h3 className="text-xl font-extrabold text-ink dark:text-zinc-150 leading-tight truncate capitalize">
+                {selectedIngredient.Ingredient || selectedIngredient.Generic_Name}
+              </h3>
+              <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap text-[10px] font-bold text-zinc-400">
+                <span className="bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 rounded-md uppercase tracking-wider text-[8px] border border-zinc-250/20 dark:border-zinc-700/10">
+                  {selectedIngredient.Generic_Name || 'Ingredient'}
+                </span>
+                <span>•</span>
+                <span>Used in {selectedIngredient.Frequency || '10'} cocktails</span>
+              </div>
+            </div>
+
+            <MatchGauge score={bestIngredientMatch} />
+          </GlassCard>
+
+          {/* Related Ingredients loop */}
+          <div className="space-y-4">
+            <h3 className="text-xs uppercase font-extrabold tracking-widest text-ink-muted dark:text-zinc-500">
+              Very Similar Ingredients
+            </h3>
+
+            {ingredientLoading ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {[...Array(4)].map((_, i) => (
+                  <div key={i} className="h-44 bg-zinc-200/50 dark:bg-zinc-900/40 border border-zinc-350/10 rounded-[2rem] animate-pulse" />
+                ))}
+              </div>
+            ) : relatedIngredients.length === 0 ? (
+              <div className="rounded-[2rem] p-12 border border-zinc-200/50 dark:border-zinc-800/40 bg-white/20 dark:bg-zinc-900/20 text-center text-xs text-zinc-400 italic">
+                No flavor pairings found. Pairings are computed based on shared flavor compounds, and this ingredient does not have any mapped compounds in our profile database.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {relatedIngredients.map((item, idx) => {
+                  const title = item.name;
+                  return (
+                    <GlassCard
+                      key={idx}
+                      className="p-4 border border-white/50 dark:border-zinc-800/80 bg-white/60 dark:bg-zinc-900/60 rounded-[2rem] flex flex-col justify-between hover:border-accent-coral/30 hover:scale-[1.01] transition-all duration-300 min-h-[220px]"
+                    >
+                      <div className="space-y-3.5">
+                        <div className="flex gap-3">
+                          <div className="w-14 h-14 rounded-xl overflow-hidden bg-zinc-50 dark:bg-zinc-950 select-none shadow-inner border border-zinc-100 dark:border-zinc-800/40 shrink-0">
+                            <img
+                              src={getIngredientImage(item)}
+                              alt={title}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+
+                          <div className="min-w-0 flex-grow text-left space-y-0.5">
+                            <h4 className="text-xs font-black text-ink dark:text-zinc-200 truncate capitalize leading-tight">
+                              {title}
+                            </h4>
+                            <p className="text-[8px] uppercase tracking-wider font-extrabold text-ink-muted dark:text-zinc-500 truncate">
+                              {item.category || 'Ingredient'}
+                            </p>
+                            <div className="flex items-center gap-1.5 text-[9px] font-bold text-zinc-500 mt-1">
+                              <span className="text-accent-coral font-black">{item.match}% Match</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Helper note since we list categories */}
+                        <div className="space-y-1.5 text-left border-t border-zinc-250/20 dark:border-zinc-800/50 pt-2 pb-1 text-[9px] text-zinc-400 dark:text-zinc-500">
+                          Shared compound profile matches. Click below to view details and cocktails.
+                        </div>
+                      </div>
+
+                      <button
+                        onClick={async () => {
+                          // Find this ingredient's ID by search before calling detail view
+                          try {
+                            const res = await apiClient.get(`/ingredients/search?q=${encodeURIComponent(title)}&pageSize=1`);
+                            const list = res.results || res.payload || res.data || [];
+                            if (list.length > 0) {
+                              onViewIngredient(list[0].Ingredient_ID || list[0].id);
+                            }
+                          } catch (e) {
+                            console.error(e);
+                          }
+                        }}
+                        className="w-full py-2 mt-2 rounded-xl bg-white/55 hover:bg-accent-coral hover:text-white dark:bg-zinc-800/50 dark:hover:bg-accent-coral text-[9px] font-bold uppercase tracking-wider text-ink dark:text-zinc-300 transition-all duration-300 flex items-center justify-center gap-1 border border-zinc-200/10"
+                      >
+                        <span>View Profile</span>
+                        <ArrowRight size={10} />
+                      </button>
+                    </GlassCard>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+
+      </section>
+
+      {/* BANNER HOW PAIRING WORKS */}
+      <section className="max-w-6xl w-full mx-auto px-6 mt-12 select-none">
+        <GlassCard className="p-6 border border-white/50 dark:border-zinc-800/80 bg-white/60 dark:bg-zinc-900/60 rounded-[2rem] flex flex-col md:flex-row justify-between items-center gap-6 shadow-xl">
+          <div className="flex gap-4 items-start text-left">
+            <div className="w-10 h-10 rounded-xl bg-accent-coral/10 text-accent-coral flex items-center justify-center shrink-0">
+              <Sparkles size={20} />
+            </div>
+            <div className="space-y-1">
+              <h4 className="text-sm font-extrabold text-ink dark:text-zinc-150">How Pairing Works</h4>
+              <p className="text-xs text-ink-muted dark:text-zinc-400 leading-relaxed max-w-2xl">
+                We analyze shared ingredients between cocktails and shared flavor compounds between ingredients to calculate similarity scores and find the best matches for you.
+              </p>
+            </div>
+          </div>
+          <div className="flex gap-3 flex-wrap">
+            <button
+              onClick={() => setActiveTab('cocktail')}
+              className="px-4 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900/60 dark:hover:bg-zinc-800/80 border border-zinc-200/15 dark:border-zinc-800/60 text-xs font-bold text-ink dark:text-zinc-300 flex items-center gap-1 transition-all"
+            >
+              Cocktail Pairings
+            </button>
+            <button
+              onClick={() => setActiveTab('ingredient')}
+              className="px-4 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900/60 dark:hover:bg-zinc-800/80 border border-zinc-200/15 dark:border-zinc-800/60 text-xs font-bold text-ink dark:text-zinc-300 flex items-center gap-1 transition-all"
+            >
+              Ingredient Pairings
+            </button>
+          </div>
+        </GlassCard>
+      </section>
+
+      {/* 3. HELP MODAL */}
+      {showHelp && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/40 backdrop-blur-xs animate-fade-in">
+          <div className="glass-card max-w-md w-full p-6 relative border border-white/50 dark:border-zinc-800/80 shadow-2xl flex flex-col gap-4">
+            
+            {/* Close Button */}
+            <button
+              type="button"
+              onClick={() => setShowHelp(false)}
+              className="absolute top-4 right-4 text-ink hover:text-accent-coral dark:text-zinc-400 dark:hover:text-white transition-all focus:outline-none"
+              aria-label="Close modal"
+            >
+              <X size={20} />
+            </button>
+
+            <div className="text-left space-y-1">
+              <span className="text-[9px] uppercase font-bold tracking-widest text-accent-coral">Explanation</span>
+              <h3 className="text-lg font-extrabold text-ink dark:text-zinc-200">
+                Harmonious Pairing Science
+              </h3>
+            </div>
+
+            <div className="space-y-4 text-xs text-ink-muted dark:text-zinc-400 leading-relaxed text-left pt-2">
+              <div className="space-y-1">
+                <h5 className="font-extrabold text-ink dark:text-zinc-300">🍹 Cocktail Similarity</h5>
+                <p>Calculated based on overlapping ingredient structures. Cocktails that share base spirits, acid/sweetener agents, or bitter components receive elevated match rankings.</p>
+              </div>
+              <div className="space-y-1">
+                <h5 className="font-extrabold text-ink dark:text-zinc-300">🌿 Ingredient Similarity</h5>
+                <p>Calculated symmetrically using the **Dice Coefficient** of shared flavor compounds (like Limonene, Citral, Linalool). Two ingredients sharing multiple primary compounds (e.g. Lime and Lemon) yield maximum compatibility scores.</p>
+              </div>
+            </div>
+
+            <Button
+              variant="secondary"
+              onClick={() => setShowHelp(false)}
+              className="py-2.5 px-6 text-xs w-full mt-2 font-bold"
+            >
+              Understand
+            </Button>
+
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+}
+
+export default PairingExplorer;

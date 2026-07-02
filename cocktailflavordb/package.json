@@ -1,0 +1,16 @@
+{
+  "name": "cdb3-app",
+  "version": "1.0.0",
+  "description": "CocktailFlavourDB - Integrated BFF server and React client",
+  "private": true,
+  "scripts": {
+    "postinstall": "npm install --prefix server && npm install --prefix client",
+    "build": "npm run build --prefix client",
+    "start": "cross-env NODE_ENV=production node server/server.js",
+    "dev": "concurrently \"npm run dev --prefix server\" \"npm run dev --prefix client\""
+  },
+  "dependencies": {
+    "concurrently": "^8.2.2",
+    "cross-env": "^7.0.3"
+  }
+}
