@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { Routes, Route, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import Home from './pages/Home';
@@ -16,147 +17,240 @@ import FlavorNetwork from './pages/FlavorNetwork';
 import { X, Wrench } from 'lucide-react';
 import Button from './components/ui/Button';
 
+const PAGE_PATHS = {
+  home: '/',
+  about: '/about',
+  contact: '/contact',
+  faqs: '/faqs',
+  cocktails: '/cocktails',
+  'cocktail-detail': '/cocktails',
+  ingredients: '/ingredients',
+  'ingredient-detail': '/ingredients',
+  flavors: '/flavors',
+  'flavor-detail': '/flavors',
+  'pairing-explorer': '/pairing-explorer',
+  network: '/network'
+};
+
+// Maps the current URL back to the page keys Navbar uses for its active state.
+function getCurrentPage(pathname) {
+  if (pathname.startsWith('/cocktails/')) return 'cocktail-detail';
+  if (pathname.startsWith('/cocktails')) return 'cocktails';
+  if (pathname.startsWith('/ingredients/')) return 'ingredient-detail';
+  if (pathname.startsWith('/ingredients')) return 'ingredients';
+  if (pathname.startsWith('/flavors/')) return 'flavor-detail';
+  if (pathname.startsWith('/flavors')) return 'flavors';
+  if (pathname.startsWith('/pairing-explorer')) return 'pairing-explorer';
+  if (pathname.startsWith('/network')) return 'network';
+  if (pathname.startsWith('/about')) return 'about';
+  if (pathname.startsWith('/contact')) return 'contact';
+  if (pathname.startsWith('/faqs')) return 'faqs';
+  return 'home';
+}
+
+function CocktailDetailRoute({ onBack, onViewIngredient }) {
+  const { cocktailId } = useParams();
+  const location = useLocation();
+  // The full cocktail object travels via navigation state; on refresh or a
+  // direct link only the URL param is available, so reconstruct a ref the
+  // detail API accepts (numeric id, otherwise a title).
+  const stateCocktail = location.state?.cocktail;
+  const cocktailRef = stateCocktail && typeof stateCocktail === 'object'
+    ? stateCocktail
+    : /^\d+$/.test(cocktailId) ? { id: cocktailId } : cocktailId;
+
+  return (
+    <CocktailDetail
+      key={cocktailId}
+      cocktailRef={cocktailRef}
+      onBack={onBack}
+      onViewIngredient={onViewIngredient}
+    />
+  );
+}
+
+function IngredientDetailRoute({ onBack, onViewCocktail, onViewFlavor, onViewIngredient }) {
+  const { ingredientId } = useParams();
+  return (
+    <IngredientDetail
+      key={ingredientId}
+      ingredientId={ingredientId}
+      onBack={onBack}
+      onViewCocktail={onViewCocktail}
+      onViewFlavor={onViewFlavor}
+      onViewIngredient={onViewIngredient}
+    />
+  );
+}
+
+function FlavorDetailRoute({ onBack, onViewCocktail, onViewIngredient }) {
+  const { pubchemId } = useParams();
+  return (
+    <FlavorDetail
+      key={pubchemId}
+      pubchemId={pubchemId}
+      onBack={onBack}
+      onViewCocktail={onViewCocktail}
+      onViewIngredient={onViewIngredient}
+    />
+  );
+}
+
+function PairingExplorerRoute({ onBack, onViewCocktail, onViewFlavor, onViewIngredient }) {
+  const [searchParams] = useSearchParams();
+  const tab = searchParams.get('tab') || 'cocktail';
+  return (
+    <PairingExplorer
+      key={tab}
+      initialTab={tab}
+      onBack={onBack}
+      onViewCocktail={onViewCocktail}
+      onViewFlavor={onViewFlavor}
+      onViewIngredient={onViewIngredient}
+    />
+  );
+}
+
 export function App() {
   const [placeholderFeature, setPlaceholderFeature] = useState(null);
-  const [currentPage, setCurrentPage] = useState('home');
-  const [selectedCocktail, setSelectedCocktail] = useState(null);
-  const [selectedFlavorId, setSelectedFlavorId] = useState(null);
-  const [selectedIngredientId, setSelectedIngredientId] = useState(null);
-  const [pairingTab, setPairingTab] = useState('cocktail');
+  const navigate = useNavigate();
+  const location = useLocation();
+  const currentPage = getCurrentPage(location.pathname);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [location.pathname]);
 
   const openCocktailDetail = (cocktail) => {
-    setSelectedCocktail(cocktail);
-    setCurrentPage('cocktail-detail');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const id = cocktail?.Cocktail_ID || cocktail?.id;
+    const title = cocktail?.Cocktail_Title || cocktail?.title || cocktail?.name ||
+      (typeof cocktail === 'string' ? cocktail : '');
+    const ref = id || title;
+    if (!ref) return;
+    navigate(`/cocktails/${encodeURIComponent(ref)}`, { state: { cocktail } });
   };
 
   const openFlavorDetail = (pubchemId) => {
-    setSelectedFlavorId(pubchemId);
-    setCurrentPage('flavor-detail');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (pubchemId === null || pubchemId === undefined || pubchemId === '') return;
+    navigate(`/flavors/${encodeURIComponent(pubchemId)}`);
   };
 
   const openIngredientDetail = (ingredientId) => {
-    setSelectedIngredientId(ingredientId);
-    setCurrentPage('ingredient-detail');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (ingredientId === null || ingredientId === undefined || ingredientId === '') return;
+    navigate(`/ingredients/${encodeURIComponent(ingredientId)}`);
   };
 
   const openPairingExplorer = (tabName) => {
-    setPairingTab(tabName || 'cocktail');
-    setCurrentPage('pairing-explorer');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    navigate(`/pairing-explorer?tab=${tabName || 'cocktail'}`);
   };
 
   const navigateToPage = (page) => {
-    if (page !== 'cocktail-detail') {
-      setSelectedCocktail(null);
-    }
-    if (page !== 'flavor-detail') {
-      setSelectedFlavorId(null);
-    }
-    if (page !== 'ingredient-detail') {
-      setSelectedIngredientId(null);
-    }
-    setCurrentPage(page);
-  };
-
-  const renderPage = () => {
-    switch (currentPage) {
-      case 'about':
-        return <About />;
-      case 'contact':
-        return <Contact />;
-      case 'faqs':
-        return <FAQs />;
-      case 'cocktails':
-        return <Cocktails onViewCocktail={openCocktailDetail} />;
-      case 'cocktail-detail':
-        return (
-          <CocktailDetail
-            cocktailRef={selectedCocktail}
-            onBack={() => navigateToPage('cocktails')}
-            onViewIngredient={openIngredientDetail}
-          />
-        );
-      case 'ingredients':
-        return <Ingredients onViewIngredient={openIngredientDetail} onShowPlaceholder={openCocktailDetail} />;
-      case 'ingredient-detail':
-        return (
-          <IngredientDetail
-            ingredientId={selectedIngredientId}
-            onBack={() => navigateToPage('ingredients')}
-            onViewCocktail={openCocktailDetail}
-            onViewFlavor={openFlavorDetail}
-            onViewIngredient={openIngredientDetail}
-          />
-        );
-      case 'flavors':
-        return <Flavors onViewFlavor={openFlavorDetail} onShowPlaceholder={openCocktailDetail} />;
-      case 'flavor-detail':
-        return (
-          <FlavorDetail
-            pubchemId={selectedFlavorId}
-            onBack={() => navigateToPage('flavors')}
-            onViewCocktail={openCocktailDetail}
-            onViewIngredient={openIngredientDetail}
-          />
-        );
-      case 'pairing-explorer':
-        return (
-          <PairingExplorer
-            initialTab={pairingTab}
-            onBack={() => navigateToPage('home')}
-            onViewCocktail={openCocktailDetail}
-            onViewFlavor={openFlavorDetail}
-            onViewIngredient={openIngredientDetail}
-          />
-        );
-      case 'network':
-        return (
-          <FlavorNetwork
-            onBack={() => navigateToPage('home')}
-            onViewCocktail={openCocktailDetail}
-            onViewIngredient={openIngredientDetail}
-            onViewFlavor={openFlavorDetail}
-          />
-        );
-      case 'home':
-      default:
-        return (
-          <Home
-            onShowPlaceholder={(name) => {
-              if (name === 'Pair a Cocktail') {
-                openPairingExplorer('cocktail');
-              } else if (name === 'Pair an Ingredient') {
-                openPairingExplorer('ingredient');
-              } else if (name === 'Paring explorer' || name === 'Pairing explorer') {
-                openPairingExplorer('cocktail');
-              } else {
-                setPlaceholderFeature(name);
-              }
-            }}
-            onExploreCocktails={() => navigateToPage('cocktails')}
-            onViewCocktail={openCocktailDetail}
-            onViewFlavor={openFlavorDetail}
-            onViewFullNetwork={() => navigateToPage('network')}
-          />
-        );
-    }
+    navigate(PAGE_PATHS[page] || '/');
   };
 
   return (
     <div className="min-h-screen bg-cream dark:bg-zinc-950 flex flex-col justify-between transition-colors duration-300">
       {/* Persistent floating pill header */}
-      <Navbar 
-        currentPage={currentPage} 
-        onNavigate={navigateToPage} 
-        onShowPlaceholder={(name) => setPlaceholderFeature(name)} 
+      <Navbar
+        currentPage={currentPage}
+        onNavigate={navigateToPage}
+        onShowPlaceholder={(name) => setPlaceholderFeature(name)}
       />
 
       {/* Main scrolling viewport page container */}
       <main className="flex-grow">
-        {renderPage()}
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <Home
+                onShowPlaceholder={(name) => {
+                  if (name === 'Pair a Cocktail') {
+                    openPairingExplorer('cocktail');
+                  } else if (name === 'Pair an Ingredient') {
+                    openPairingExplorer('ingredient');
+                  } else if (name === 'Paring explorer' || name === 'Pairing explorer') {
+                    openPairingExplorer('cocktail');
+                  } else {
+                    setPlaceholderFeature(name);
+                  }
+                }}
+                onExploreCocktails={() => navigateToPage('cocktails')}
+                onViewCocktail={openCocktailDetail}
+                onViewFlavor={openFlavorDetail}
+                onViewFullNetwork={() => navigateToPage('network')}
+              />
+            }
+          />
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/faqs" element={<FAQs />} />
+          <Route
+            path="/cocktails"
+            element={<Cocktails onViewCocktail={openCocktailDetail} />}
+          />
+          <Route
+            path="/cocktails/:cocktailId"
+            element={
+              <CocktailDetailRoute
+                onBack={() => navigateToPage('cocktails')}
+                onViewIngredient={openIngredientDetail}
+              />
+            }
+          />
+          <Route
+            path="/ingredients"
+            element={<Ingredients onViewIngredient={openIngredientDetail} onShowPlaceholder={openCocktailDetail} />}
+          />
+          <Route
+            path="/ingredients/:ingredientId"
+            element={
+              <IngredientDetailRoute
+                onBack={() => navigateToPage('ingredients')}
+                onViewCocktail={openCocktailDetail}
+                onViewFlavor={openFlavorDetail}
+                onViewIngredient={openIngredientDetail}
+              />
+            }
+          />
+          <Route
+            path="/flavors"
+            element={<Flavors onViewFlavor={openFlavorDetail} onShowPlaceholder={openCocktailDetail} />}
+          />
+          <Route
+            path="/flavors/:pubchemId"
+            element={
+              <FlavorDetailRoute
+                onBack={() => navigateToPage('flavors')}
+                onViewCocktail={openCocktailDetail}
+                onViewIngredient={openIngredientDetail}
+              />
+            }
+          />
+          <Route
+            path="/pairing-explorer"
+            element={
+              <PairingExplorerRoute
+                onBack={() => navigateToPage('home')}
+                onViewCocktail={openCocktailDetail}
+                onViewFlavor={openFlavorDetail}
+                onViewIngredient={openIngredientDetail}
+              />
+            }
+          />
+          <Route
+            path="/network"
+            element={
+              <FlavorNetwork
+                onBack={() => navigateToPage('home')}
+                onViewCocktail={openCocktailDetail}
+                onViewIngredient={openIngredientDetail}
+                onViewFlavor={openFlavorDetail}
+              />
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
       </main>
 
       {/* Persistent CoSyLab branding footer */}
@@ -166,7 +260,7 @@ export function App() {
       {placeholderFeature && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/40 backdrop-blur-xs animate-fade-in">
           <div className="glass-card max-w-sm w-full p-6 relative border border-white/50 dark:border-zinc-800/80 shadow-2xl flex flex-col items-center text-center gap-4">
-            
+
             {/* Close Button */}
             <button
               type="button"
