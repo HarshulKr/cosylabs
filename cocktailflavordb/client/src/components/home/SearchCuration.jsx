@@ -258,7 +258,7 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
   };
 
   return (
-    <section className="py-12 max-w-6xl mx-auto px-6" id="search-curation">
+    <section className="py-12 w-full max-w-6xl mx-auto px-6" id="search-curation">
       <h2 className="text-2xl md:text-3xl font-extrabold text-ink dark:text-zinc-100 mb-2">
         Search Through Our Curation
       </h2>

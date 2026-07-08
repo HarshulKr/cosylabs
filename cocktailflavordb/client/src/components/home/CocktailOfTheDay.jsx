@@ -19,7 +19,7 @@ export function CocktailOfTheDay({ onViewCocktail }) {
 
   if (loading) {
     return (
-      <section className="py-12 max-w-6xl mx-auto px-6 animate-fade-in" id="cocktails">
+      <section className="py-12 w-full max-w-6xl mx-auto px-6 animate-fade-in" id="cocktails">
         <div className="h-6 w-48 mb-2 bg-zinc-300 dark:bg-zinc-800 rounded animate-pulse" />
         <div className="h-4 w-64 mb-6 bg-zinc-200 dark:bg-zinc-800 rounded animate-pulse" />
         <div className="glass-card p-6 flex flex-col md:flex-row gap-8 items-center min-h-[350px]">
@@ -42,7 +42,7 @@ export function CocktailOfTheDay({ onViewCocktail }) {
 
   if (error) {
     return (
-      <section className="py-12 max-w-6xl mx-auto px-6" id="cocktails">
+      <section className="py-12 w-full max-w-6xl mx-auto px-6" id="cocktails">
         <h2 className="text-2xl md:text-3xl font-extrabold text-ink dark:text-zinc-100 mb-1">
           Cocktail of the Day
         </h2>
@@ -77,7 +77,7 @@ export function CocktailOfTheDay({ onViewCocktail }) {
   const timeVal = Total_Time || Prep_Time || '5 mins';
 
   return (
-    <section className="py-12 max-w-6xl mx-auto px-6 animate-fade-in" id="cocktails">
+    <section className="py-12 w-full max-w-6xl mx-auto px-6 animate-fade-in" id="cocktails">
       <h2 className="text-2xl md:text-3xl font-extrabold text-ink dark:text-zinc-100 mb-1">
         Cocktail of the Day
       </h2>

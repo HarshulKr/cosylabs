@@ -220,7 +220,7 @@ export function FlavorNetwork({ onBack, onViewCocktail, onViewIngredient, onView
 
         {/* Tab Controls Bar */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 select-none">
-          <div className="flex bg-white/60 dark:bg-zinc-900/50 p-1.5 rounded-2xl border border-zinc-250/20 shadow-sm gap-1">
+          <div className="flex max-w-full overflow-x-auto no-scrollbar bg-white/60 dark:bg-zinc-900/50 p-1.5 rounded-2xl border border-zinc-250/20 shadow-sm gap-1">
             {[
               { id: 'ingredient', label: 'Ingredient Network' },
               { id: 'cocktail', label: 'Cocktail Network' },

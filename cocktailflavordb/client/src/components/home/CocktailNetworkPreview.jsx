@@ -149,7 +149,7 @@ export function CocktailNetworkPreview({ defaultCocktailId = '100003', onViewFul
   ];
 
   return (
-    <section className="py-12 max-w-6xl mx-auto px-6" id="cocktail-network-preview">
+    <section className="py-12 w-full max-w-6xl mx-auto px-6" id="cocktail-network-preview">
       <div className="flex items-center gap-2.5 mb-2 select-none">
         <Network className="text-accent-coral" size={24} />
         <h2 className="text-2xl md:text-3xl font-extrabold text-ink dark:text-zinc-100">

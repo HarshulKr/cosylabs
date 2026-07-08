@@ -14,7 +14,7 @@ export function HighestRated({ onShowPlaceholder }) {
 
   if (loading) {
     return (
-      <section className="py-12 max-w-6xl mx-auto px-6 overflow-hidden" id="highest-rated">
+      <section className="py-12 w-full max-w-6xl mx-auto px-6 overflow-hidden" id="highest-rated">
         <h2 className="text-2xl md:text-3xl font-extrabold text-ink dark:text-zinc-100 mb-6">
           Highest Rated Cocktails
         </h2>
@@ -31,7 +31,7 @@ export function HighestRated({ onShowPlaceholder }) {
 
   if (error) {
     return (
-      <section className="py-12 max-w-6xl mx-auto px-6" id="highest-rated">
+      <section className="py-12 w-full max-w-6xl mx-auto px-6" id="highest-rated">
         <h2 className="text-2xl md:text-3xl font-extrabold text-ink dark:text-zinc-100 mb-6">
           Highest Rated Cocktails
         </h2>
@@ -43,7 +43,7 @@ export function HighestRated({ onShowPlaceholder }) {
   if (!list || list.length === 0) return null;
 
   return (
-    <section className="py-12 max-w-6xl mx-auto px-6" id="highest-rated">
+    <section className="py-12 w-full max-w-6xl mx-auto px-6" id="highest-rated">
       <h2 className="text-2xl md:text-3xl font-extrabold text-ink dark:text-zinc-100 mb-6">
         Highest Rated Cocktails
       </h2>
