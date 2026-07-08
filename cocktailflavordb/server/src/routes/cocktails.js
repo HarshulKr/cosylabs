@@ -1,6 +1,7 @@
 import express from 'express';
 import { cocktaildbClient } from '../services/cocktaildbClient.js';
 import cache from '../middleware/cache.js';
+import { getCocktailOfTheDayId } from '../data/cocktailOfTheDay.js';
 import { promises as fs } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -63,7 +64,7 @@ const normalizeSupplement = (responseData) => {
 // GET /api/cocktails/of-the-day (cached)
 router.get('/of-the-day', cache(), async (req, res, next) => {
   try {
-    const cocktailId = 100405;
+    const cocktailId = getCocktailOfTheDayId();
 
     try {
       // Preferred endpoint that returns details, ingredients, and nutrition in one request

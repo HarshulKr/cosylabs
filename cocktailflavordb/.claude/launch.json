@@ -6,7 +6,8 @@
       "runtimeExecutable": "node",
       "runtimeArgs": ["server.js"],
       "cwd": "server",
-      "port": 4000
+      "port": 4000,
+      "autoPort": true
     },
     {
       "name": "client",

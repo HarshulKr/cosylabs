@@ -13,7 +13,7 @@ import ErrorState from '../ui/ErrorState';
 export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
   const [activeTab, setActiveTab] = useState('title');
   const [featureFlags, setFeatureFlags] = useState({ flavorCompoundSearch: false });
-  
+
   // Results & Pagination States
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -45,7 +45,7 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
     Protein: { min: 0, max: 50 },
     Fat: { min: 0, max: 50 }
   });
-  
+
   // Active selected ranges
   const [nutritionRanges, setNutritionRanges] = useState({
     calories: { min: 0, max: 1000 },
@@ -259,14 +259,14 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
 
   return (
     <section className="py-12 w-full max-w-6xl mx-auto px-6" id="search-curation">
-      <h2 className="text-2xl md:text-3xl font-extrabold text-ink dark:text-zinc-100 mb-2">
+      <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-ink dark:text-zinc-100 mb-2 text-center">
         Search Through Our Curation
       </h2>
-      <p className="text-xs text-ink-muted dark:text-zinc-400 mb-8 leading-relaxed max-w-lg">
+      <p className="text-sm text-ink-muted dark:text-zinc-400 mb-8 leading-relaxed max-w-lg mx-auto text-center">
         Filter cocktails by ingredients, nutritional profiles, and chemical flavor matches.
       </p>
 
-      {/* Glass card panel containing tabs */}
+      {/* Glass card panel containing tabs; fixed panel height keeps the card size constant across tabs */}
       <GlassCard className="p-5 md:p-7 border border-white/50 dark:border-zinc-800/80 mb-10">
         <Tabs
           tabs={tabs}
@@ -277,237 +277,240 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
             setError(null);
             setSearched(false);
           }}
-          className="mb-6"
+          className="mb-6 md:justify-center"
         />
 
-        {/* Tab Panel 1: Title Search */}
-        {activeTab === 'title' && (
-          <div className="space-y-4 animate-fade-in relative">
-            <div className="flex flex-col md:flex-row gap-3">
-              <div className="flex-grow relative">
+        <div className="md:min-h-[200px]">
+
+          {/* Tab Panel 1: Title Search */}
+          {activeTab === 'title' && (
+            <div className="space-y-4 animate-fade-in relative">
+              <div className="flex flex-col md:flex-row gap-3">
+                <div className="flex-grow relative">
+                  <input
+                    type="text"
+                    placeholder="e.g. Blueberry Tea"
+                    value={titleQuery}
+                    onChange={(e) => {
+                      setTitleQuery(e.target.value);
+                      setShowSuggestions(true);
+                      setSearched(false);
+                    }}
+                    onFocus={() => setShowSuggestions(true)}
+                    onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+                    className="w-full px-5 py-3 rounded-2xl bg-white/50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-accent-coral/30 text-sm font-medium text-ink dark:text-zinc-200"
+                  />
+
+                  {/* Suggestions Dropdown */}
+                  {showSuggestions && suggestions.length > 0 && (
+                    <div className="absolute top-[52px] left-0 right-0 z-30 bg-white/95 dark:bg-zinc-900/95 border border-zinc-100 dark:border-zinc-800 rounded-2xl shadow-xl backdrop-blur-md overflow-hidden animate-fade-in">
+                      {suggestions.map((item, idx) => (
+                        <button
+                          key={idx}
+                          onClick={() => {
+                            setTitleQuery(item);
+                            setShowSuggestions(false);
+                            // Trigger search immediately
+                            setTimeout(() => executeSearch(1), 50);
+                          }}
+                          className="w-full text-left px-5 py-3 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-ink-muted hover:text-ink dark:text-zinc-400 dark:hover:text-zinc-200 transition-all select-none"
+                        >
+                          {item}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <Button variant="primary" onClick={() => executeSearch(1)} className="px-8 py-3">
+                  <Search size={16} />
+                  Search Title
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Tab Panel 2: Ingredient Tag Search */}
+          {activeTab === 'ingredient' && (
+            <div className="space-y-6 animate-fade-in">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Ingredient Used input */}
+                <div className="space-y-2">
+                  <label className="text-[10px] uppercase tracking-widest font-extrabold text-ink-muted dark:text-zinc-500">
+                    Ingredients Used
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder="e.g. Vodka (press Enter)"
+                      value={usedInput}
+                      onChange={(e) => setUsedInput(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && addUsedIngredient()}
+                      className="flex-grow px-4 py-2 text-xs rounded-xl bg-white/50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-accent-coral/30 font-medium text-ink dark:text-zinc-200"
+                    />
+                    <Button variant="secondary" onClick={addUsedIngredient} className="py-2 px-4 text-xs">
+                      Add
+                    </Button>
+                  </div>
+                  {/* List tags */}
+                  <div className="flex gap-1.5 flex-wrap pt-2">
+                    {usedIngredients.map((ing) => (
+                      <Pill key={ing} active className="flex items-center gap-1">
+                        <span>{ing}</span>
+                        <X
+                          size={12}
+                          className="cursor-pointer hover:scale-110"
+                          onClick={() => setUsedIngredients(usedIngredients.filter((i) => i !== ing))}
+                        />
+                      </Pill>
+                    ))}
+                    {usedIngredients.length === 0 && (
+                      <span className="text-[10px] text-zinc-400 italic">No inclusions specified.</span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Ingredient Not Used input */}
+                <div className="space-y-2">
+                  <label className="text-[10px] uppercase tracking-widest font-extrabold text-ink-muted dark:text-zinc-500">
+                    Ingredients Not Used
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder="e.g. Gin (press Enter)"
+                      value={notUsedInput}
+                      onChange={(e) => setNotUsedInput(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && addNotUsedIngredient()}
+                      className="flex-grow px-4 py-2 text-xs rounded-xl bg-white/50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-accent-coral/30 font-medium text-ink dark:text-zinc-200"
+                    />
+                    <Button variant="secondary" onClick={addNotUsedIngredient} className="py-2 px-4 text-xs">
+                      Add
+                    </Button>
+                  </div>
+                  <div className="flex gap-1.5 flex-wrap pt-2">
+                    {notUsedIngredients.map((ing) => (
+                      <Pill key={ing} className="bg-zinc-200 dark:bg-zinc-800 flex items-center gap-1">
+                        <span>{ing}</span>
+                        <X
+                          size={12}
+                          className="cursor-pointer hover:scale-110"
+                          onClick={() => setNotUsedIngredients(notUsedIngredients.filter((i) => i !== ing))}
+                        />
+                      </Pill>
+                    ))}
+                    {notUsedIngredients.length === 0 && (
+                      <span className="text-[10px] text-zinc-400 italic">No exclusions specified.</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-end pt-2 border-t border-zinc-200/25">
+                <Button variant="primary" onClick={() => executeSearch(1)} className="px-8 py-3">
+                  <Search size={16} />
+                  Search Ingredients
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Tab Panel 3: Flavor Compound (Disabled/Stub State) */}
+          {activeTab === 'flavor' && (
+            <div className="space-y-4 animate-fade-in">
+              <div className="flex flex-col md:flex-row gap-3">
                 <input
                   type="text"
-                  placeholder="e.g. Blueberry Tea"
-                  value={titleQuery}
-                  onChange={(e) => {
-                    setTitleQuery(e.target.value);
-                    setShowSuggestions(true);
-                    setSearched(false);
-                  }}
-                  onFocus={() => setShowSuggestions(true)}
-                  onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
-                  className="w-full px-5 py-3 rounded-2xl bg-white/50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-accent-coral/30 text-sm font-medium text-ink dark:text-zinc-200"
+                  placeholder="e.g. Limonene"
+                  value={flavorQuery}
+                  onChange={(e) => setFlavorQuery(e.target.value)}
+                  className="flex-grow px-5 py-3 rounded-2xl bg-white/50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-accent-coral/30 text-sm font-medium text-ink dark:text-zinc-200"
                 />
-
-                {/* Suggestions Dropdown */}
-                {showSuggestions && suggestions.length > 0 && (
-                  <div className="absolute top-[52px] left-0 right-0 z-30 bg-white/95 dark:bg-zinc-900/95 border border-zinc-100 dark:border-zinc-800 rounded-2xl shadow-xl backdrop-blur-md overflow-hidden animate-fade-in">
-                    {suggestions.map((item, idx) => (
-                      <button
-                        key={idx}
-                        onClick={() => {
-                          setTitleQuery(item);
-                          setShowSuggestions(false);
-                          // Trigger search immediately
-                          setTimeout(() => executeSearch(1), 50);
-                        }}
-                        className="w-full text-left px-5 py-3 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-ink-muted hover:text-ink dark:text-zinc-400 dark:hover:text-zinc-200 transition-all select-none"
-                      >
-                        {item}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-              <Button variant="primary" onClick={() => executeSearch(1)} className="px-8 py-3">
-                <Search size={16} />
-                Search Title
-              </Button>
-            </div>
-          </div>
-        )}
-
-        {/* Tab Panel 2: Ingredient Tag Search */}
-        {activeTab === 'ingredient' && (
-          <div className="space-y-6 animate-fade-in">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Ingredient Used input */}
-              <div className="space-y-2">
-                <label className="text-[10px] uppercase tracking-widest font-extrabold text-ink-muted dark:text-zinc-500">
-                  Ingredients Used
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    placeholder="e.g. Vodka (press Enter)"
-                    value={usedInput}
-                    onChange={(e) => setUsedInput(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && addUsedIngredient()}
-                    className="flex-grow px-4 py-2 text-xs rounded-xl bg-white/50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-accent-coral/30 font-medium text-ink dark:text-zinc-200"
-                  />
-                  <Button variant="secondary" onClick={addUsedIngredient} className="py-2 px-4 text-xs">
-                    Add
-                  </Button>
-                </div>
-                {/* List tags */}
-                <div className="flex gap-1.5 flex-wrap pt-2">
-                  {usedIngredients.map((ing) => (
-                    <Pill key={ing} active className="flex items-center gap-1">
-                      <span>{ing}</span>
-                      <X
-                        size={12}
-                        className="cursor-pointer hover:scale-110"
-                        onClick={() => setUsedIngredients(usedIngredients.filter((i) => i !== ing))}
-                      />
-                    </Pill>
-                  ))}
-                  {usedIngredients.length === 0 && (
-                    <span className="text-[10px] text-zinc-400 italic">No inclusions specified.</span>
-                  )}
-                </div>
-              </div>
-
-              {/* Ingredient Not Used input */}
-              <div className="space-y-2">
-                <label className="text-[10px] uppercase tracking-widest font-extrabold text-ink-muted dark:text-zinc-500">
-                  Ingredients Not Used
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    placeholder="e.g. Gin (press Enter)"
-                    value={notUsedInput}
-                    onChange={(e) => setNotUsedInput(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && addNotUsedIngredient()}
-                    className="flex-grow px-4 py-2 text-xs rounded-xl bg-white/50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-accent-coral/30 font-medium text-ink dark:text-zinc-200"
-                  />
-                  <Button variant="secondary" onClick={addNotUsedIngredient} className="py-2 px-4 text-xs">
-                    Add
-                  </Button>
-                </div>
-                <div className="flex gap-1.5 flex-wrap pt-2">
-                  {notUsedIngredients.map((ing) => (
-                    <Pill key={ing} className="bg-zinc-200 dark:bg-zinc-800 flex items-center gap-1">
-                      <span>{ing}</span>
-                      <X
-                        size={12}
-                        className="cursor-pointer hover:scale-110"
-                        onClick={() => setNotUsedIngredients(notUsedIngredients.filter((i) => i !== ing))}
-                      />
-                    </Pill>
-                  ))}
-                  {notUsedIngredients.length === 0 && (
-                    <span className="text-[10px] text-zinc-400 italic">No exclusions specified.</span>
-                  )}
-                </div>
+                <Button variant="primary" onClick={() => executeSearch(1)} className="px-8 py-3">
+                  <Search size={16} />
+                  Search Compounds
+                </Button>
               </div>
             </div>
+          )}
 
-            <div className="flex justify-end pt-2 border-t border-zinc-200/25">
-              <Button variant="primary" onClick={() => executeSearch(1)} className="px-8 py-3">
-                <Search size={16} />
-                Search Ingredients
-              </Button>
-            </div>
-          </div>
-        )}
-
-        {/* Tab Panel 3: Flavor Compound (Disabled/Stub State) */}
-        {activeTab === 'flavor' && (
-          <div className="space-y-4 animate-fade-in">
-            <div className="flex flex-col md:flex-row gap-3">
-              <input
-                type="text"
-                placeholder="e.g. Limonene"
-                value={flavorQuery}
-                onChange={(e) => setFlavorQuery(e.target.value)}
-                className="flex-grow px-5 py-3 rounded-2xl bg-white/50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-accent-coral/30 text-sm font-medium text-ink dark:text-zinc-200"
-              />
-              <Button variant="primary" onClick={() => executeSearch(1)} className="px-8 py-3">
-                <Search size={16} />
-                Search Compounds
-              </Button>
-            </div>
-          </div>
-        )}
-
-        {/* Tab Panel 4: Nutritional Values */}
-        {activeTab === 'nutrition' && (
-          <div className="space-y-8 animate-fade-in">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
-              {[
-                { label: 'Energy (kcal)', key: 'calories', field: 'Calories' },
-                { label: 'Carbohydrates (g)', key: 'carbohydrates', field: 'Carbohydrates' },
-                { label: 'Protein (g)', key: 'protein', field: 'Protein' },
-                { label: 'Fat (g)', key: 'fat', field: 'Fat' }
-              ].map((item) => {
-                const bounds = nutritionBounds[item.field] || { min: 0, max: 200 };
-                const range = nutritionRanges[item.key];
-                return (
-                  <div key={item.key} className="space-y-2 p-4 rounded-2xl bg-white/30 dark:bg-zinc-800/20 border border-white/40 dark:border-zinc-800/40">
-                    <div className="flex justify-between items-center select-none">
-                      <span className="text-xs font-bold text-ink dark:text-zinc-200">{item.label}</span>
-                      <button
-                        type="button"
-                        onClick={() => handleSingleNutritionSearch(item.field, item.key)}
-                        className="text-[10px] font-bold text-accent-coral hover:underline focus:outline-none uppercase tracking-wider"
-                      >
-                        Search {item.field}
-                      </button>
-                    </div>
-
-                    <div className="flex items-center gap-4 pt-1">
-                      {/* Min Slider */}
-                      <div className="flex-1 flex flex-col gap-0.5">
-                        <span className="text-[9px] text-ink-muted dark:text-zinc-500 font-bold">Min: {range.min}</span>
-                        <input
-                          type="range"
-                          min={bounds.min}
-                          max={bounds.max}
-                          value={range.min}
-                          onChange={(e) => {
-                            const val = Math.min(Number(e.target.value), range.max);
-                            setNutritionRanges({
-                              ...nutritionRanges,
-                              [item.key]: { ...range, min: val }
-                            });
-                          }}
-                          className="w-full accent-accent-coral h-1 rounded-lg bg-zinc-200 dark:bg-zinc-800"
-                        />
+          {/* Tab Panel 4: Nutritional Values */}
+          {activeTab === 'nutrition' && (
+            <div className="space-y-8 animate-fade-in">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
+                {[
+                  { label: 'Energy (kcal)', key: 'calories', field: 'Calories' },
+                  { label: 'Carbohydrates (g)', key: 'carbohydrates', field: 'Carbohydrates' },
+                  { label: 'Protein (g)', key: 'protein', field: 'Protein' },
+                  { label: 'Fat (g)', key: 'fat', field: 'Fat' }
+                ].map((item) => {
+                  const bounds = nutritionBounds[item.field] || { min: 0, max: 200 };
+                  const range = nutritionRanges[item.key];
+                  return (
+                    <div key={item.key} className="space-y-2 p-4 rounded-2xl bg-white/30 dark:bg-zinc-800/20 border border-white/40 dark:border-zinc-800/40">
+                      <div className="flex justify-between items-center select-none">
+                        <span className="text-xs font-bold text-ink dark:text-zinc-200">{item.label}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleSingleNutritionSearch(item.field, item.key)}
+                          className="text-[10px] font-bold text-accent-coral hover:underline focus:outline-none uppercase tracking-wider"
+                        >
+                          Search {item.field}
+                        </button>
                       </div>
 
-                      {/* Max Slider */}
-                      <div className="flex-1 flex flex-col gap-0.5">
-                        <span className="text-[9px] text-ink-muted dark:text-zinc-500 font-bold">Max: {range.max}</span>
-                        <input
-                          type="range"
-                          min={bounds.min}
-                          max={bounds.max}
-                          value={range.max}
-                          onChange={(e) => {
-                            const val = Math.max(Number(e.target.value), range.min);
-                            setNutritionRanges({
-                              ...nutritionRanges,
-                              [item.key]: { ...range, max: val }
-                            });
-                          }}
-                          className="w-full accent-accent-coral h-1 rounded-lg bg-zinc-200 dark:bg-zinc-800"
-                        />
+                      <div className="flex items-center gap-4 pt-1">
+                        {/* Min Slider */}
+                        <div className="flex-1 flex flex-col gap-0.5">
+                          <span className="text-[9px] text-ink-muted dark:text-zinc-500 font-bold">Min: {range.min}</span>
+                          <input
+                            type="range"
+                            min={bounds.min}
+                            max={bounds.max}
+                            value={range.min}
+                            onChange={(e) => {
+                              const val = Math.min(Number(e.target.value), range.max);
+                              setNutritionRanges({
+                                ...nutritionRanges,
+                                [item.key]: { ...range, min: val }
+                              });
+                            }}
+                            className="w-full accent-accent-coral h-1 rounded-lg bg-zinc-200 dark:bg-zinc-800"
+                          />
+                        </div>
+
+                        {/* Max Slider */}
+                        <div className="flex-1 flex flex-col gap-0.5">
+                          <span className="text-[9px] text-ink-muted dark:text-zinc-500 font-bold">Max: {range.max}</span>
+                          <input
+                            type="range"
+                            min={bounds.min}
+                            max={bounds.max}
+                            value={range.max}
+                            onChange={(e) => {
+                              const val = Math.max(Number(e.target.value), range.min);
+                              setNutritionRanges({
+                                ...nutritionRanges,
+                                [item.key]: { ...range, max: val }
+                              });
+                            }}
+                            className="w-full accent-accent-coral h-1 rounded-lg bg-zinc-200 dark:bg-zinc-800"
+                          />
+                        </div>
                       </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
 
-            <div className="flex justify-end pt-2 border-t border-zinc-200/25">
-              <Button variant="primary" onClick={() => executeSearch(1)} className="px-8 py-3">
-                <Sliders size={16} />
-                Search All Fields
-              </Button>
+              <div className="flex justify-end pt-2 border-t border-zinc-200/25">
+                <Button variant="primary" onClick={() => executeSearch(1)} className="px-8 py-3">
+                  <Sliders size={16} />
+                  Search All Fields
+                </Button>
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </GlassCard>
 
       {/* Results Display Area */}
@@ -541,7 +544,7 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
                   const id = item.pubchem_id;
                   const name = item.common_name || 'Unknown Compound';
                   const weight = item.molecular_weight || 'N/A';
-                  
+
                   return (
                     <GlassCard
                       key={id}

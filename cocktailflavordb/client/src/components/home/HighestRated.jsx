@@ -1,28 +1,27 @@
 import React, { useCallback } from 'react';
-import { Star, ArrowRight } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { apiClient, getImageUrl } from '../../lib/apiClient';
 import { publicAsset } from '../../lib/publicAsset';
 import { useApi } from '../../hooks/useApi';
-import Carousel from '../ui/Carousel';
 import GlassCard from '../ui/GlassCard';
+import PagedCarousel from '../ui/PagedCarousel';
 import { CardSkeleton } from '../ui/Skeleton';
 import ErrorState from '../ui/ErrorState';
 
 export function HighestRated({ onShowPlaceholder }) {
-  const fetchTopRated = useCallback(() => apiClient.get('/cocktails/top-rated?limit=10'), []);
+  // 40 cocktails -> 5 pages of 8 (4 columns x 2 rows on desktop)
+  const fetchTopRated = useCallback(() => apiClient.get('/cocktails/top-rated?limit=40'), []);
   const { data: list, loading, error, execute } = useApi(fetchTopRated);
 
   if (loading) {
     return (
       <section className="py-12 w-full max-w-6xl mx-auto px-6 overflow-hidden" id="highest-rated">
-        <h2 className="text-2xl md:text-3xl font-extrabold text-ink dark:text-zinc-100 mb-6">
+        <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-ink dark:text-zinc-100 mb-8 text-center">
           Highest Rated Cocktails
         </h2>
-        <div className="flex gap-4 overflow-hidden">
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className="w-[75vw] sm:w-[260px] md:w-[220px] shrink-0">
-              <CardSkeleton />
-            </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {[...Array(8)].map((_, i) => (
+            <CardSkeleton key={i} />
           ))}
         </div>
       </section>
@@ -32,7 +31,7 @@ export function HighestRated({ onShowPlaceholder }) {
   if (error) {
     return (
       <section className="py-12 w-full max-w-6xl mx-auto px-6" id="highest-rated">
-        <h2 className="text-2xl md:text-3xl font-extrabold text-ink dark:text-zinc-100 mb-6">
+        <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-ink dark:text-zinc-100 mb-8 text-center">
           Highest Rated Cocktails
         </h2>
         <ErrorState message={error} onRetry={execute} />
@@ -44,31 +43,40 @@ export function HighestRated({ onShowPlaceholder }) {
 
   return (
     <section className="py-12 w-full max-w-6xl mx-auto px-6" id="highest-rated">
-      <h2 className="text-2xl md:text-3xl font-extrabold text-ink dark:text-zinc-100 mb-6">
+      <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-ink dark:text-zinc-100 mb-8 text-center">
         Highest Rated Cocktails
       </h2>
 
-      <Carousel autoRotateInterval={5000}>
+      <PagedCarousel>
         {list.map((cocktail) => {
           const id = cocktail.Cocktail_ID || cocktail.id;
           const title = cocktail.Cocktail_Title || cocktail.name;
           const rating = parseFloat(cocktail.Ratings || cocktail.rating || 0).toFixed(1);
-          const imageId = cocktail.Image_ID;
-          const imageUrl = getImageUrl(imageId);
+          const imageUrl = getImageUrl(cocktail.Image_ID);
           const category = cocktail.Categories || 'Cocktail';
 
           return (
             <GlassCard
               key={id}
-              className="w-[75vw] sm:w-[260px] md:w-[220px] lg:w-[210px] h-[310px] flex flex-col justify-between p-4 border border-white/50 dark:border-zinc-800/80 hover:border-accent-coral/30 hover:scale-[1.01] transition-all duration-300"
+              role="button"
+              tabIndex={0}
+              aria-label={`View ${title} recipe`}
+              onClick={() => onShowPlaceholder(cocktail)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onShowPlaceholder(cocktail);
+                }
+              }}
+              className="flex flex-col p-4 border border-white/50 dark:border-zinc-800/80 cursor-pointer group/card hover:border-accent-coral/40 hover:shadow-xl hover:scale-[1.015] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-accent-coral/40"
             >
               {/* Card Image Block */}
-              <div className="w-full h-36 rounded-xl overflow-hidden relative shadow-inner">
+              <div className="w-full h-40 sm:h-44 rounded-xl overflow-hidden relative shadow-inner">
                 <img
                   src={imageUrl}
                   alt={title}
                   loading="lazy"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover group-hover/card:scale-105 transition-all duration-500"
                   onError={(e) => {
                     e.target.src = publicAsset('/logo.png');
                   }}
@@ -82,28 +90,18 @@ export function HighestRated({ onShowPlaceholder }) {
               </div>
 
               {/* Title & Category Info */}
-              <div className="flex flex-col gap-1.5 mt-3 select-none flex-grow">
-                <h3 className="text-xs md:text-sm font-bold text-ink dark:text-zinc-200 line-clamp-2 leading-tight">
+              <div className="flex flex-col gap-1.5 mt-3 select-none text-center">
+                <h3 className="text-sm md:text-base font-bold text-ink dark:text-zinc-200 line-clamp-2 leading-tight">
                   {title}
                 </h3>
-                <span className="text-[9px] text-ink-muted dark:text-zinc-500 uppercase tracking-widest font-extrabold">
+                <span className="text-[10px] text-ink-muted dark:text-zinc-500 uppercase tracking-widest font-extrabold">
                   {category}
                 </span>
               </div>
-
-              {/* View Recipe Button Link */}
-              <button
-                type="button"
-                onClick={() => onShowPlaceholder(title)}
-                className="w-full py-2 mt-2 rounded-xl bg-white/50 hover:bg-accent-coral hover:text-white dark:bg-zinc-800/50 dark:hover:bg-accent-coral text-[10px] font-bold uppercase tracking-wider text-ink dark:text-zinc-300 transition-all duration-300 flex items-center justify-center gap-1.5 border border-zinc-200/10"
-              >
-                <span>View Recipe</span>
-                <ArrowRight size={11} />
-              </button>
             </GlassCard>
           );
         })}
-      </Carousel>
+      </PagedCarousel>
     </section>
   );
 }

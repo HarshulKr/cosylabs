@@ -1,10 +1,9 @@
 import React, { useCallback } from 'react';
-import { ArrowRight, Calendar, Clock, Star, ThumbsUp, Tag } from 'lucide-react';
+import { Calendar, Clock, Star, ThumbsUp, Tag } from 'lucide-react';
 import { apiClient, getImageUrl } from '../../lib/apiClient';
 import { publicAsset } from '../../lib/publicAsset';
 import { useApi } from '../../hooks/useApi';
 import GlassCard from '../ui/GlassCard';
-import Button from '../ui/Button';
 import Skeleton from '../ui/Skeleton';
 import ErrorState from '../ui/ErrorState';
 
@@ -43,10 +42,10 @@ export function CocktailOfTheDay({ onViewCocktail }) {
   if (error) {
     return (
       <section className="py-12 w-full max-w-6xl mx-auto px-6" id="cocktails">
-        <h2 className="text-2xl md:text-3xl font-extrabold text-ink dark:text-zinc-100 mb-1">
+        <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-ink dark:text-zinc-100 mb-2 text-center">
           Cocktail of the Day
         </h2>
-        <p className="text-xs text-ink-muted dark:text-zinc-400 mb-6 flex items-center gap-1.5">
+        <p className="text-xs text-ink-muted dark:text-zinc-400 mb-6 flex items-center justify-center gap-1.5">
           <Calendar size={14} /> {getFormattedDate()}
         </p>
         <ErrorState message={error} onRetry={execute} />
@@ -78,21 +77,32 @@ export function CocktailOfTheDay({ onViewCocktail }) {
 
   return (
     <section className="py-12 w-full max-w-6xl mx-auto px-6 animate-fade-in" id="cocktails">
-      <h2 className="text-2xl md:text-3xl font-extrabold text-ink dark:text-zinc-100 mb-1">
+      <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-ink dark:text-zinc-100 mb-2 text-center">
         Cocktail of the Day
       </h2>
-      <p className="text-xs text-ink-muted dark:text-zinc-400 mb-6 flex items-center gap-1.5 font-medium">
-        <Calendar size={13} className="text-accent-coral" /> {getFormattedDate()}
+      <p className="text-sm text-ink-muted dark:text-zinc-400 mb-8 flex items-center justify-center gap-1.5 font-medium">
+        <Calendar size={14} className="text-accent-coral" /> {getFormattedDate()}
       </p>
 
-      <GlassCard className="flex flex-col md:flex-row gap-8 items-stretch overflow-hidden border border-white/50 dark:border-zinc-800/80 p-5 md:p-7">
+      <GlassCard
+        role="button"
+        tabIndex={0}
+        aria-label={`View ${Cocktail_Title} recipe`}
+        onClick={() => onViewCocktail(cocktail)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onViewCocktail(cocktail);
+          }
+        }}
+        className="flex flex-col md:flex-row gap-8 items-stretch overflow-hidden border border-white/50 dark:border-zinc-800/80 p-5 md:p-7 cursor-pointer group/card hover:border-accent-coral/40 hover:shadow-xl hover:scale-[1.005] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-accent-coral/40">
         {/* Left: Responsive Image */}
         <div className="w-full md:w-1/2 min-h-[250px] md:min-h-[350px] relative rounded-2xl overflow-hidden shadow-inner group">
           <img
             src={imageUrl}
             alt={Cocktail_Title}
             loading="lazy"
-            className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-all duration-700"
+            className="absolute inset-0 w-full h-full object-cover group-hover/card:scale-105 transition-all duration-700"
             onError={(e) => {
               e.target.src = publicAsset('/logo.png');
             }}
@@ -156,17 +166,6 @@ export function CocktailOfTheDay({ onViewCocktail }) {
                 <span className="text-xs font-bold text-ink dark:text-zinc-200 truncate">{Ratings} / 5.0</span>
               </div>
             </div>
-          </div>
-
-          <div className="flex justify-start">
-            <Button
-              variant="primary"
-              onClick={() => onViewCocktail(cocktail)}
-              className="py-3 px-7 text-xs uppercase tracking-widest font-bold"
-            >
-              View Recipe
-              <ArrowRight size={14} />
-            </Button>
           </div>
         </div>
       </GlassCard>

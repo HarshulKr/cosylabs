@@ -4,7 +4,7 @@ import { apiClient, getImageUrl } from '../lib/apiClient';
 import { publicAsset } from '../lib/publicAsset';
 import GlassCard from '../components/ui/GlassCard';
 import Button from '../components/ui/Button';
-import Carousel from '../components/ui/Carousel';
+import PagedCarousel from '../components/ui/PagedCarousel';
 import { CardSkeleton } from '../components/ui/Skeleton';
 import EmptyState from '../components/ui/EmptyState';
 import ErrorState from '../components/ui/ErrorState';
@@ -61,17 +61,27 @@ function CocktailCard({ cocktail, compact = false, onView }) {
 
   return (
     <GlassCard
-      className={`flex flex-col justify-between border border-white/50 dark:border-zinc-800/80 hover:border-accent-coral/30 hover:scale-[1.01] transition-all duration-300 ${
-        compact ? 'h-[315px] w-[210px] p-3.5' : 'min-h-[330px] p-4'
+      role="button"
+      tabIndex={0}
+      aria-label={`View ${title} recipe`}
+      onClick={() => onView(title)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onView(title);
+        }
+      }}
+      className={`flex flex-col border border-white/50 dark:border-zinc-800/80 cursor-pointer group/card hover:border-accent-coral/40 hover:shadow-xl hover:scale-[1.015] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-accent-coral/40 ${
+        compact ? 'p-3.5' : 'min-h-[300px] p-4'
       }`}
     >
       <div className="space-y-3">
-        <div className={`${compact ? 'h-32' : 'h-36'} w-full rounded-xl overflow-hidden relative shadow-inner bg-zinc-100 dark:bg-zinc-900`}>
+        <div className={`${compact ? 'h-40 sm:h-44' : 'h-36'} w-full rounded-xl overflow-hidden relative shadow-inner bg-zinc-100 dark:bg-zinc-900`}>
           <img
             src={image}
             alt={title}
             loading="lazy"
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover group-hover/card:scale-105 transition-all duration-500"
             onError={(event) => {
               event.currentTarget.src = publicAsset('/logo.png');
             }}
@@ -83,8 +93,8 @@ function CocktailCard({ cocktail, compact = false, onView }) {
           </div>
         </div>
 
-        <div className="flex flex-col text-left gap-1 select-none">
-          <h3 className={`${compact ? 'text-xs' : 'text-sm'} font-extrabold text-ink dark:text-zinc-100 line-clamp-2 leading-tight`}>
+        <div className="flex flex-col text-center gap-1 select-none">
+          <h3 className={`${compact ? 'text-sm' : 'text-sm'} font-extrabold text-ink dark:text-zinc-100 line-clamp-2 leading-tight`}>
             {title}
           </h3>
           <span className="text-[8px] text-ink-muted dark:text-zinc-500 uppercase tracking-widest font-extrabold line-clamp-1">
@@ -95,15 +105,6 @@ function CocktailCard({ cocktail, compact = false, onView }) {
           </span>
         </div>
       </div>
-
-      <button
-        type="button"
-        onClick={() => onView(title)}
-        className="w-full py-2 mt-4 rounded-xl bg-white/55 hover:bg-accent-coral hover:text-white dark:bg-zinc-800/50 dark:hover:bg-accent-coral text-[10px] font-bold uppercase tracking-wider text-ink dark:text-zinc-300 transition-all duration-300 flex items-center justify-center gap-1.5 border border-zinc-200/10"
-      >
-        <span>View Recipe</span>
-        <ArrowRight size={11} />
-      </button>
     </GlassCard>
   );
 }
@@ -136,12 +137,12 @@ export function Cocktails({ onViewCocktail }) {
         params: {
           threshold: 50,
           page: pageToLoad,
-          page_size: 10
+          page_size: 40
         }
       });
 
       const list = Array.isArray(data) ? data : data?.results || [];
-      setCarouselHasMore(Array.isArray(data) ? list.length >= 10 : (data?.page || pageToLoad) < (data?.total_pages || 1));
+      setCarouselHasMore(Array.isArray(data) ? list.length >= 40 : (data?.page || pageToLoad) < (data?.total_pages || 1));
 
       if (pageToLoad === 1) {
         setCarouselCocktails(list);
@@ -378,15 +379,15 @@ export function Cocktails({ onViewCocktail }) {
           </div>
 
           {carouselLoading && carouselCocktails.length === 0 ? (
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-              {[...Array(5)].map((_, index) => (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {[...Array(8)].map((_, index) => (
                 <CardSkeleton key={index} />
               ))}
             </div>
           ) : carouselError ? (
             <ErrorState message={carouselError} onRetry={() => fetchVoteRankedCocktails(1)} />
           ) : (
-            <Carousel autoRotateInterval={6000}>
+            <PagedCarousel>
               {carouselCocktails.map((cocktail) => (
                 <CocktailCard
                   key={getCocktailId(cocktail)}
@@ -395,7 +396,7 @@ export function Cocktails({ onViewCocktail }) {
                   onView={() => onViewCocktail(cocktail)}
                 />
               ))}
-            </Carousel>
+            </PagedCarousel>
           )}
         </section>
       </div>

@@ -5,7 +5,7 @@ import { publicAsset } from '../lib/publicAsset';
 import { useApi } from '../hooks/useApi';
 import GlassCard from '../components/ui/GlassCard';
 import Button from '../components/ui/Button';
-import Carousel from '../components/ui/Carousel';
+import PagedCarousel from '../components/ui/PagedCarousel';
 import Skeleton, { CardSkeleton } from '../components/ui/Skeleton';
 import EmptyState from '../components/ui/EmptyState';
 import ErrorState from '../components/ui/ErrorState';
@@ -43,14 +43,14 @@ export function Ingredients({ onViewIngredient, onShowPlaceholder }) {
     setCarouselLoading(true);
     setCarouselError(null);
     try {
-      const data = await apiClient.get(`/ingredients/frequency?page=${pageToLoad}&page_size=10&has_image=true`);
+      const data = await apiClient.get(`/ingredients/frequency?page=${pageToLoad}&page_size=40&has_image=true`);
       let list = [];
       if (data && typeof data === 'object') {
         list = data.results || data.payload || [];
         setCarouselHasMore((data.page || pageToLoad) < (data.total_pages || 1));
       } else if (Array.isArray(data)) {
         list = data;
-        setCarouselHasMore(list.length >= 10);
+        setCarouselHasMore(list.length >= 40);
       }
       
       if (pageToLoad === 1) {
@@ -414,42 +414,52 @@ export function Ingredients({ onViewIngredient, onShowPlaceholder }) {
           </div>
 
           {carouselLoading && carouselIngredients.length === 0 ? (
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-              {[...Array(5)].map((_, i) => (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {[...Array(8)].map((_, i) => (
                 <CardSkeleton key={i} />
               ))}
             </div>
           ) : carouselError ? (
             <ErrorState message={carouselError} onRetry={() => fetchCarouselData(1)} />
           ) : (
-            <Carousel autoRotateInterval={6000}>
+            <PagedCarousel>
               {carouselIngredients.map((ing) => {
                 const wikiUrl = getWikiUrl(ing.Wikipedia_Link);
                 const ingredientName = ing.Ingredient || 'Ingredient';
                 const nameCapitalized = ingredientName.charAt(0).toUpperCase() + ingredientName.slice(1);
                 const image = ing.Wikipedia_Img_Link || publicAsset('/ingredient_placeholder.jpg');
-                
+
                 return (
                   <GlassCard
                     key={ing.Ingredient_ID}
-                    className="flex flex-col justify-between p-3.5 border border-white/50 dark:border-zinc-800/80 hover:border-accent-coral/30 hover:scale-[1.01] transition-all duration-300 h-[285px] w-[190px]"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`View ${nameCapitalized} details`}
+                    onClick={() => onViewIngredient && onViewIngredient(ing.Ingredient_ID)}
+                    onKeyDown={(e) => {
+                      if ((e.key === 'Enter' || e.key === ' ') && onViewIngredient) {
+                        e.preventDefault();
+                        onViewIngredient(ing.Ingredient_ID);
+                      }
+                    }}
+                    className="flex flex-col justify-between p-3.5 border border-white/50 dark:border-zinc-800/80 cursor-pointer group/card hover:border-accent-coral/40 hover:shadow-xl hover:scale-[1.015] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-accent-coral/40"
                   >
                     <div className="space-y-3">
                       {/* Image */}
-                      <div className="w-full h-28 rounded-lg overflow-hidden relative shadow-inner">
+                      <div className="w-full h-40 sm:h-44 rounded-xl overflow-hidden relative shadow-inner">
                         <img
                           src={image}
                           alt={ingredientName}
                           loading="lazy"
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-cover group-hover/card:scale-105 transition-all duration-500"
                           onError={(e) => {
                             e.target.src = publicAsset('/ingredient_placeholder.jpg');
                           }}
                         />
                       </div>
 
-                      <div className="flex flex-col text-left gap-0.5">
-                        <h4 className="text-xs font-bold text-ink dark:text-zinc-200 truncate">
+                      <div className="flex flex-col text-center gap-0.5">
+                        <h4 className="text-sm font-bold text-ink dark:text-zinc-200 truncate">
                           {nameCapitalized}
                         </h4>
                         <span className="text-[8px] text-ink-muted dark:text-zinc-500 uppercase tracking-widest font-extrabold truncate">
@@ -461,31 +471,22 @@ export function Ingredients({ onViewIngredient, onShowPlaceholder }) {
                       </div>
                     </div>
 
-                    <div className="flex flex-col gap-1 mt-3">
-                      {wikiUrl && (
-                        <a
-                          href={wikiUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="w-full py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800/50 dark:hover:bg-zinc-800 text-[9px] font-bold uppercase tracking-wider text-ink dark:text-zinc-300 transition-all duration-200 flex items-center justify-center gap-1 border border-zinc-200/10"
-                        >
-                          <Globe size={9} />
-                          <span>Wikipedia</span>
-                        </a>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => onViewIngredient && onViewIngredient(ing.Ingredient_ID)}
-                        className="w-full py-1.5 rounded-lg bg-accent-coral/10 hover:bg-accent-coral text-accent-coral hover:text-white text-[9px] font-bold uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-1"
+                    {wikiUrl && (
+                      <a
+                        href={wikiUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="w-full py-1.5 mt-3 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800/50 dark:hover:bg-zinc-800 text-[9px] font-bold uppercase tracking-wider text-ink dark:text-zinc-300 transition-all duration-200 flex items-center justify-center gap-1 border border-zinc-200/10"
                       >
-                        <FileText size={9} />
-                        <span>View Details</span>
-                      </button>
-                    </div>
+                        <Globe size={9} />
+                        <span>Wikipedia</span>
+                      </a>
+                    )}
                   </GlassCard>
                 );
               })}
-            </Carousel>
+            </PagedCarousel>
           )}
         </section>
 

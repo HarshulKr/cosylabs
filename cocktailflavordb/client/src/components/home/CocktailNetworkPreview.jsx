@@ -150,13 +150,13 @@ export function CocktailNetworkPreview({ defaultCocktailId = '100003', onViewFul
 
   return (
     <section className="py-12 w-full max-w-6xl mx-auto px-6" id="cocktail-network-preview">
-      <div className="flex items-center gap-2.5 mb-2 select-none">
-        <Network className="text-accent-coral" size={24} />
-        <h2 className="text-2xl md:text-3xl font-extrabold text-ink dark:text-zinc-100">
+      <div className="flex items-center justify-center gap-2.5 mb-2 select-none">
+        <Network className="text-accent-coral" size={26} />
+        <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-ink dark:text-zinc-100">
           Explore Cocktail Network
         </h2>
       </div>
-      <p className="text-xs text-ink-muted dark:text-zinc-400 mb-8 leading-relaxed max-w-xl select-none">
+      <p className="text-sm text-ink-muted dark:text-zinc-400 mb-8 leading-relaxed max-w-xl mx-auto text-center select-none">
         Hover and click elements on the graph canvas. Explore connections between recipes, ingredients, and molecular compounds.
       </p>
 
