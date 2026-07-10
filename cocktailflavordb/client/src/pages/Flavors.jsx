@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Search, ChevronLeft, ChevronRight, RefreshCw, FileText, ArrowRight, X, ExternalLink, Atom, GlassWater, HelpCircle } from 'lucide-react';
 import { apiClient } from '../lib/apiClient';
 import { publicAsset } from '../lib/publicAsset';
+import { useSessionState } from '../hooks/useSessionState';
 import GlassCard from '../components/ui/GlassCard';
 import Button from '../components/ui/Button';
 import Skeleton, { CardSkeleton } from '../components/ui/Skeleton';
@@ -10,13 +11,33 @@ import ErrorState from '../components/ui/ErrorState';
 
 export function Flavors({ onViewFlavor, onShowPlaceholder }) {
   // 1. Search and Filtering States
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchResults, setSearchResults] = useState([]);
+  const [searchQuery, setSearchQuery] = useSessionState('flavors_searchQuery', '');
+  const [searchResults, setSearchResults] = useSessionState('flavors_searchResults', []);
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchError, setSearchError] = useState(null);
-  const [searchPage, setSearchPage] = useState(1);
-  const [searchTotalResults, setSearchTotalResults] = useState(0);
-  const [searchTotalPages, setSearchTotalPages] = useState(1);
+  const [searchPage, setSearchPage] = useSessionState('flavors_searchPage', 1);
+  const [searchTotalResults, setSearchTotalResults] = useSessionState('flavors_searchTotalResults', 0);
+  const [searchTotalPages, setSearchTotalPages] = useSessionState('flavors_searchTotalPages', 1);
+
+  // Scroll preservation
+  useEffect(() => {
+    const handleScroll = () => {
+      sessionStorage.setItem('flavors_scroll', window.scrollY.toString());
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const savedScroll = sessionStorage.getItem('flavors_scroll');
+    if (savedScroll && !searchLoading) {
+      const y = parseInt(savedScroll, 10);
+      const timer = setTimeout(() => {
+        window.scrollTo(0, y);
+      }, 150);
+      return () => clearTimeout(timer);
+    }
+  }, [searchLoading]);
 
   // 2. Unified Modal States
   const [selectedCompound, setSelectedCompound] = useState(null);

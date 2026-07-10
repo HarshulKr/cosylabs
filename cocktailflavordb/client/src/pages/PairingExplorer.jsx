@@ -2,6 +2,7 @@ import React, { useCallback, useState, useEffect, useRef } from 'react';
 import { ArrowLeft, ArrowRight, Search, Sparkles, HelpCircle, X, Check, FileText } from 'lucide-react';
 import { apiClient, getImageUrl } from '../lib/apiClient';
 import { publicAsset } from '../lib/publicAsset';
+import { useSessionState } from '../hooks/useSessionState';
 import GlassCard from '../components/ui/GlassCard';
 import Button from '../components/ui/Button';
 
@@ -97,23 +98,43 @@ function MatchGauge({ score }) {
 }
 
 export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktail, onViewFlavor, onViewIngredient }) {
-  const [activeTab, setActiveTab] = useState(initialTab);
+  const [activeTab, setActiveTab] = useSessionState('pairing_activeTab', initialTab);
   const [showHelp, setShowHelp] = useState(false);
 
   // COCKTAIL EXPLORER STATES
   const [cocktailQuery, setCocktailQuery] = useState('');
   const [cocktailSuggestions, setCocktailSuggestions] = useState([]);
-  const [selectedCocktail, setSelectedCocktail] = useState(DEFAULT_COCKTAIL);
-  const [relatedCocktails, setRelatedCocktails] = useState([]);
+  const [selectedCocktail, setSelectedCocktail] = useSessionState('pairing_selectedCocktail', DEFAULT_COCKTAIL);
+  const [relatedCocktails, setRelatedCocktails] = useSessionState('pairing_relatedCocktails', []);
   const [cocktailLoading, setCocktailLoading] = useState(false);
-  const [sharedIngredientsList, setSharedIngredientsList] = useState({});
+  const [sharedIngredientsList, setSharedIngredientsList] = useSessionState('pairing_sharedIngredientsList', {});
 
   // INGREDIENT EXPLORER STATES
   const [ingredientQuery, setIngredientQuery] = useState('');
   const [ingredientSuggestions, setIngredientSuggestions] = useState([]);
-  const [selectedIngredient, setSelectedIngredient] = useState(DEFAULT_INGREDIENT);
-  const [relatedIngredients, setRelatedIngredients] = useState([]);
+  const [selectedIngredient, setSelectedIngredient] = useSessionState('pairing_selectedIngredient', DEFAULT_INGREDIENT);
+  const [relatedIngredients, setRelatedIngredients] = useSessionState('pairing_relatedIngredients', []);
   const [ingredientLoading, setIngredientLoading] = useState(false);
+
+  // Scroll preservation
+  useEffect(() => {
+    const handleScroll = () => {
+      sessionStorage.setItem('pairing_scroll', window.scrollY.toString());
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const savedScroll = sessionStorage.getItem('pairing_scroll');
+    if (savedScroll && !cocktailLoading && !ingredientLoading) {
+      const y = parseInt(savedScroll, 10);
+      const timer = setTimeout(() => {
+        window.scrollTo(0, y);
+      }, 150);
+      return () => clearTimeout(timer);
+    }
+  }, [cocktailLoading, ingredientLoading]);
 
   // Search references for closing dropdowns
   const cocktailSearchRef = useRef(null);

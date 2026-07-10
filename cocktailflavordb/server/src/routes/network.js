@@ -141,8 +141,8 @@ router.get('/cocktail/:id', async (req, res, next) => {
       votes: centerObj.Votes || '120',
       ingredients: ingredientList,
       connections: [
-        ...relatedList.map(item => ({ name: item.name, relationship: item.reason, type: 'cocktail' })),
-        ...ingredientList.map(item => ({ name: item.name, relationship: 'Used in recipe', type: 'ingredient' }))
+        ...relatedList.map(item => ({ name: item.name, relationship: item.reason, type: 'cocktail', id: item.id })),
+        ...ingredientList.map(item => ({ name: item.name, relationship: 'Used in recipe', type: 'ingredient', id: item.id || item.name }))
       ]
     };
 
@@ -242,7 +242,7 @@ router.get('/ingredient/:name', async (req, res, next) => {
         nodes.push({ id: nodeId, name: item.name, type: 'ingredient', val: 12 });
       }
       links.push({ source: centerId, target: nodeId });
-      connectedEntities.push({ name: item.name, relationship: `${item.match}%`, type: 'ingredient' });
+      connectedEntities.push({ name: item.name, relationship: `${item.match}%`, type: 'ingredient', id: item.name });
     });
 
     // Add flavor compounds nodes
@@ -252,7 +252,7 @@ router.get('/ingredient/:name', async (req, res, next) => {
         nodes.push({ id: nodeId, name: comp.common_name, type: 'compound', val: 8 });
       }
       links.push({ source: centerId, target: nodeId });
-      connectedEntities.push({ name: comp.common_name, relationship: 'Contains', type: 'compound' });
+      connectedEntities.push({ name: comp.common_name, relationship: 'Contains', type: 'compound', id: comp.pubchem_id });
     });
 
     // Add cocktail nodes
@@ -265,6 +265,7 @@ router.get('/ingredient/:name', async (req, res, next) => {
           nodes.push({ id: nodeId, name: cTitle, type: 'cocktail', val: 10 });
         }
         links.push({ source: centerId, target: nodeId });
+        connectedEntities.push({ name: cTitle, relationship: 'Used in recipe', type: 'cocktail', id: cId });
       }
     });
 
@@ -319,7 +320,7 @@ router.get('/flavor/:nameOrId', async (req, res, next) => {
         nodes.push({ id: nodeId, name: ing.name, type: 'ingredient', val: 12 });
       }
       links.push({ source: centerId, target: nodeId });
-      connectedEntities.push({ name: ing.name, relationship: 'Found in', type: 'ingredient' });
+      connectedEntities.push({ name: ing.name, relationship: 'Found in', type: 'ingredient', id: ing.id || ing.name });
     });
 
     // Add cocktails containing this compound
@@ -333,6 +334,7 @@ router.get('/flavor/:nameOrId', async (req, res, next) => {
           nodes.push({ id: nodeId, name: title, type: 'cocktail', val: 10 });
         }
         links.push({ source: centerId, target: nodeId });
+        connectedEntities.push({ name: title, relationship: 'Used in', type: 'cocktail', id: cId });
       }
     });
 
@@ -348,7 +350,7 @@ router.get('/flavor/:nameOrId', async (req, res, next) => {
         nodes.push({ id: nodeId, name: other.common_name, type: 'compound', val: 8 });
       }
       links.push({ source: centerId, target: nodeId });
-      connectedEntities.push({ name: other.common_name, relationship: 'Shared Compounds', type: 'compound' });
+      connectedEntities.push({ name: other.common_name, relationship: 'Shared Compounds', type: 'compound', id: other.pubchem_id });
     });
 
     // Details for relationship inspector

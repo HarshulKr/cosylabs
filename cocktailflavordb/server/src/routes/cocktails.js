@@ -247,11 +247,43 @@ router.get('/detail', async (req, res, next) => {
           })
     ]);
 
+    let ingredients = null;
+    if (ingredientsResult.status === 'fulfilled') {
+      ingredients = normalizeSupplement(ingredientsResult.value);
+      if (Array.isArray(ingredients)) {
+        try {
+          const fallbackFlavorsPath = path.resolve(__dirname, '../data/fallbackFlavors.json');
+          const rawFlavors = await fs.readFile(fallbackFlavorsPath, 'utf8');
+          const fallbackFlavors = JSON.parse(rawFlavors);
+
+          const mappedIngredientNames = new Set();
+          fallbackFlavors.forEach(comp => {
+            comp.ingredients?.forEach(ing => {
+              if (ing.name) {
+                mappedIngredientNames.add(ing.name.toLowerCase().trim());
+              }
+            });
+          });
+
+          ingredients = ingredients.map(ing => {
+            const ingName = ing.Ingredient || ing.Ingredient_Name || ing.name || ing.Generic_Name || '';
+            const hasFlavorMapping = mappedIngredientNames.has(ingName.toLowerCase().trim());
+            return {
+              ...ing,
+              hasFlavorMapping
+            };
+          });
+        } catch (err) {
+          console.error('Error enriching ingredients with flavor mapping:', err);
+        }
+      }
+    }
+
     return res.json({
       success: true,
       data: {
         cocktail,
-        ingredients: ingredientsResult.status === 'fulfilled' ? normalizeSupplement(ingredientsResult.value) : null,
+        ingredients,
         nutrition: nutritionResult.status === 'fulfilled' ? normalizeSupplement(nutritionResult.value) : null
       },
       error: null

@@ -203,5 +203,50 @@
       { "id": 4, "name": "gin" },
       { "id": 80, "name": "juniper berry extract" }
     ]
+  },
+  {
+    "pubchem_id": 1549110,
+    "common_name": "Geraniol",
+    "molecular_weight": 154.25,
+    "chemical_formula": "C10H18O",
+    "classification": "Monoterpenoid",
+    "boiling_point": "230°C",
+    "density": "0.89 g/cm³",
+    "description": "Sweet, rose-like odor. Found in rose oil, palmarosa oil, and citronella oil. Used widely in perfumes and fruit flavorings.",
+    "flavor_profile": ["floral", "sweet", "rose", "fruity"],
+    "cocktails": [],
+    "ingredients": [
+      { "id": 2, "name": "lemon juice" }
+    ]
+  },
+  {
+    "pubchem_id": 643820,
+    "common_name": "Nerol",
+    "molecular_weight": 154.25,
+    "chemical_formula": "C10H18O",
+    "classification": "Monoterpenoid",
+    "boiling_point": "225°C",
+    "density": "0.88 g/cm³",
+    "description": "Sweet, fresh, rose-like citrus odor. Found in neroli oil, lemongrass, and hops. Used as a fragrance and flavoring agent.",
+    "flavor_profile": ["citrus", "floral", "rose", "sweet"],
+    "cocktails": [],
+    "ingredients": [
+      { "id": 2, "name": "lemon juice" }
+    ]
+  },
+  {
+    "pubchem_id": 14896,
+    "common_name": "Beta-Pinene",
+    "molecular_weight": 136.24,
+    "chemical_formula": "C10H16",
+    "classification": "Monoterpene",
+    "boiling_point": "166°C",
+    "density": "0.87 g/cm³",
+    "description": "Woody, pine-like aroma. Found in pine trees, rosemary, and hops. Used as a flavoring agent and fragrance constituent.",
+    "flavor_profile": ["pine", "woody", "fresh", "terpene"],
+    "cocktails": [],
+    "ingredients": [
+      { "id": 2, "name": "lemon juice" }
+    ]
   }
 ]

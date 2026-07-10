@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, RefreshCw, Search, SlidersHorizontal, Star } from 'lucide-react';
 import { apiClient, getImageUrl } from '../lib/apiClient';
+import { useSessionState } from '../hooks/useSessionState';
 import { publicAsset } from '../lib/publicAsset';
 import GlassCard from '../components/ui/GlassCard';
 import Button from '../components/ui/Button';
@@ -116,15 +117,35 @@ export function Cocktails({ onViewCocktail }) {
   const [carouselError, setCarouselError] = useState(null);
   const [carouselHasMore, setCarouselHasMore] = useState(true);
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('All');
-  const [searchResults, setSearchResults] = useState([]);
+  const [searchQuery, setSearchQuery] = useSessionState('cocktails_searchQuery', '');
+  const [selectedCategory, setSelectedCategory] = useSessionState('cocktails_selectedCategory', 'All');
+  const [searchResults, setSearchResults] = useSessionState('cocktails_searchResults', []);
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchError, setSearchError] = useState(null);
-  const [searchPage, setSearchPage] = useState(1);
-  const [searchTotalResults, setSearchTotalResults] = useState(0);
-  const [searchTotalPages, setSearchTotalPages] = useState(1);
-  const [hasSearched, setHasSearched] = useState(false);
+  const [searchPage, setSearchPage] = useSessionState('cocktails_searchPage', 1);
+  const [searchTotalResults, setSearchTotalResults] = useSessionState('cocktails_searchTotalResults', 0);
+  const [searchTotalPages, setSearchTotalPages] = useSessionState('cocktails_searchTotalPages', 1);
+  const [hasSearched, setHasSearched] = useSessionState('cocktails_hasSearched', false);
+
+  // Scroll preservation
+  useEffect(() => {
+    const handleScroll = () => {
+      sessionStorage.setItem('cocktails_scroll', window.scrollY.toString());
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const savedScroll = sessionStorage.getItem('cocktails_scroll');
+    if (savedScroll && !searchLoading && !carouselLoading) {
+      const y = parseInt(savedScroll, 10);
+      const timer = setTimeout(() => {
+        window.scrollTo(0, y);
+      }, 150);
+      return () => clearTimeout(timer);
+    }
+  }, [searchLoading, carouselLoading]);
 
   const featuredCategories = useMemo(() => CATEGORIES.slice(1, 7), []);
 
@@ -355,7 +376,7 @@ export function Cocktails({ onViewCocktail }) {
                 Try the highest rated cocktails
               </h2>
               <p className="text-[11px] text-ink-muted dark:text-zinc-400 font-medium">
-                Community favorites ranked with the cocktail votes API.
+                Community favorites ranked by user votes.
               </p>
             </div>
 

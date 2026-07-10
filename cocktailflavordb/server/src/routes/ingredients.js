@@ -237,7 +237,7 @@ router.get('/:id', cache(), async (req, res, next) => {
     
     // 1. Fetch main ingredient details
     let details = null;
-    if (Number(id) === 0) {
+    if (id === '0' || id.toLowerCase().trim() === 'lime juice') {
       details = {
         Ingredient_ID: 0,
         Ingredient: "lime juice",
@@ -246,6 +246,19 @@ router.get('/:id', cache(), async (req, res, next) => {
         Wikipedia_Img_Link: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Lime_Blossom.jpg/220px-Lime_Blossom.jpg",
         Frequency: 2645
       };
+    } else if (isNaN(Number(id))) {
+      // Resolve ingredient name to details
+      try {
+        const searchData = await cocktaildbClient.get('/cocktailRecipe-search/ingredientSearch', {
+          params: { ingredient: id, page: 1, page_size: 1 }
+        });
+        const list = searchData?.payload || searchData?.results || searchData?.data || searchData || [];
+        if (list.length > 0) {
+          details = list[0];
+        }
+      } catch (err) {
+        console.warn(`Resolving ingredient name ${id} failed:`, err.message);
+      }
     } else {
       try {
         const response = await cocktaildbClient.get(`/cocktailRecipe-search/ingredientDetails/${id}`);
@@ -366,13 +379,13 @@ router.get('/:id', cache(), async (req, res, next) => {
           });
         });
         
-        const maxVal = Math.max(1, ...Object.values(counts));
+        const sumVal = Object.values(counts).reduce((a, b) => a + b, 0) || 1;
         flavorWheel = {
-          floral: Math.max(20, Math.round((counts.floral / maxVal) * 100)),
-          citrus: Math.max(20, Math.round((counts.citrus / maxVal) * 100)),
-          woody: Math.max(20, Math.round((counts.woody / maxVal) * 100)),
-          spicy: Math.max(20, Math.round((counts.spicy / maxVal) * 100)),
-          fresh: Math.max(20, Math.round((counts.fresh / maxVal) * 100))
+          floral: Math.max(20, Math.round((counts.floral / sumVal) * 100)),
+          citrus: Math.max(20, Math.round((counts.citrus / sumVal) * 100)),
+          woody: Math.max(20, Math.round((counts.woody / sumVal) * 100)),
+          spicy: Math.max(20, Math.round((counts.spicy / sumVal) * 100)),
+          fresh: Math.max(20, Math.round((counts.fresh / sumVal) * 100))
         };
       } else {
         const cat = (details.Generic_Name || '').toLowerCase();

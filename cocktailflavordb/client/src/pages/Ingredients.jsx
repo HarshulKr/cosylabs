@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Search, Globe, ChevronLeft, ChevronRight, RefreshCw, FileText, ArrowRight, X } from 'lucide-react';
 import { apiClient } from '../lib/apiClient';
 import { publicAsset } from '../lib/publicAsset';
+import { useSessionState } from '../hooks/useSessionState';
 import { useApi } from '../hooks/useApi';
 import GlassCard from '../components/ui/GlassCard';
 import Button from '../components/ui/Button';
@@ -19,15 +20,35 @@ export function Ingredients({ onViewIngredient, onShowPlaceholder }) {
   const [carouselHasMore, setCarouselHasMore] = useState(true);
 
   // 2. Search States
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('All');
-  const [searchResults, setSearchResults] = useState([]);
+  const [searchQuery, setSearchQuery] = useSessionState('ingredients_searchQuery', '');
+  const [selectedCategory, setSelectedCategory] = useSessionState('ingredients_selectedCategory', 'All');
+  const [searchResults, setSearchResults] = useSessionState('ingredients_searchResults', []);
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchError, setSearchError] = useState(null);
-  const [searchPage, setSearchPage] = useState(1);
-  const [searchTotalResults, setSearchTotalResults] = useState(0);
-  const [searchTotalPages, setSearchTotalPages] = useState(1);
-  const [hasSearched, setHasSearched] = useState(false);
+  const [searchPage, setSearchPage] = useSessionState('ingredients_searchPage', 1);
+  const [searchTotalResults, setSearchTotalResults] = useSessionState('ingredients_searchTotalResults', 0);
+  const [searchTotalPages, setSearchTotalPages] = useSessionState('ingredients_searchTotalPages', 1);
+  const [hasSearched, setHasSearched] = useSessionState('ingredients_hasSearched', false);
+
+  // Scroll preservation
+  useEffect(() => {
+    const handleScroll = () => {
+      sessionStorage.setItem('ingredients_scroll', window.scrollY.toString());
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const savedScroll = sessionStorage.getItem('ingredients_scroll');
+    if (savedScroll && !searchLoading && !carouselLoading) {
+      const y = parseInt(savedScroll, 10);
+      const timer = setTimeout(() => {
+        window.scrollTo(0, y);
+      }, 150);
+      return () => clearTimeout(timer);
+    }
+  }, [searchLoading, carouselLoading]);
 
   // 3. Modal for ingredient cocktails
   const [activeIngredient, setActiveIngredient] = useState(null);
@@ -471,18 +492,6 @@ export function Ingredients({ onViewIngredient, onShowPlaceholder }) {
                       </div>
                     </div>
 
-                    {wikiUrl && (
-                      <a
-                        href={wikiUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        className="w-full py-1.5 mt-3 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800/50 dark:hover:bg-zinc-800 text-[9px] font-bold uppercase tracking-wider text-ink dark:text-zinc-300 transition-all duration-200 flex items-center justify-center gap-1 border border-zinc-200/10"
-                      >
-                        <Globe size={9} />
-                        <span>Wikipedia</span>
-                      </a>
-                    )}
                   </GlassCard>
                 );
               })}

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 
-export function NetworkGraph({ nodes = [], links = [], onNodeClick, selectedNodeId, connections = [] }) {
+export function NetworkGraph({ nodes = [], links = [], onNodeClick, onNodeDoubleClick, selectedNodeId, connections = [] }) {
   const width = 500;
   const height = 340;
   const cx = width / 2;
@@ -14,21 +14,26 @@ export function NetworkGraph({ nodes = [], links = [], onNodeClick, selectedNode
     const centerNode = nodes[0];
     const surrounding = nodes.slice(1);
     const newCoords = {
-      [centerNode.id]: { x: cx, y: cy, ...centerNode }
+      [centerNode.id]: { x: cx, y: cy, angle: 0, ...centerNode }
     };
 
     surrounding.forEach((node, index) => {
-      // Lay out in different radial distances based on node type to avoid overlaps
-      let radius = 110;
-      if (node.type === 'compound') radius = 135;
-      else if (node.type === 'ingredient') radius = 100;
-      else if (node.type === 'cocktail') radius = 120;
+      // Determine base radius by node type to establish multi-layered spacing
+      let baseRadius = 110;
+      if (node.type === 'compound') baseRadius = 145;
+      else if (node.type === 'ingredient') baseRadius = 105;
+      else if (node.type === 'cocktail') baseRadius = 125;
+
+      // Stagger radius by alternating index to prevent text label collisions
+      const staggerFactor = index % 2 === 0 ? 0.92 : 1.28;
+      const radius = baseRadius * staggerFactor;
 
       // Distribute evenly in a circle
       const angle = (index * 2 * Math.PI) / surrounding.length;
       newCoords[node.id] = {
         x: cx + radius * Math.cos(angle),
         y: cy + radius * Math.sin(angle),
+        angle,
         ...node
       };
     });
@@ -46,10 +51,26 @@ export function NetworkGraph({ nodes = [], links = [], onNodeClick, selectedNode
     return '';
   };
 
+  const hasSelection = !!selectedNodeId;
+
+  // Helper to check if a node is the selected node or directly connected to it
+  const isNodeHighlighted = (nodeId) => {
+    if (!hasSelection) return true;
+    if (nodeId === selectedNodeId) return true;
+    
+    // Direct link check
+    return links.some(link => {
+      const sourceId = typeof link.source === 'object' ? link.source.id : link.source;
+      const targetId = typeof link.target === 'object' ? link.target.id : link.target;
+      return (sourceId === selectedNodeId && targetId === nodeId) ||
+             (sourceId === nodeId && targetId === selectedNodeId);
+    });
+  };
+
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-full select-none">
+    <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-full select-none overflow-visible">
       {/* Background radial guides */}
-      <circle cx={cx} cy={cy} r="100" className="stroke-zinc-200/20 dark:stroke-zinc-800/30 fill-none" strokeDasharray="3 3" />
+      <circle cx={cx} cy={cy} r="95" className="stroke-zinc-200/20 dark:stroke-zinc-800/30 fill-none" strokeDasharray="3 3" />
       <circle cx={cx} cy={cy} r="135" className="stroke-zinc-200/20 dark:stroke-zinc-800/30 fill-none" strokeDasharray="3 3" />
 
       {/* Draw link lines */}
@@ -57,18 +78,34 @@ export function NetworkGraph({ nodes = [], links = [], onNodeClick, selectedNode
         const source = coords[link.source];
         const target = coords[link.target];
         if (!source || !target) return null;
+
+        const sourceId = typeof link.source === 'object' ? link.source.id : link.source;
+        const targetId = typeof link.target === 'object' ? link.target.id : link.target;
+
+        const isLinkSelected = hasSelection && (sourceId === selectedNodeId || targetId === selectedNodeId);
+        
+        const opacity = hasSelection
+          ? (isLinkSelected ? 0.95 : 0.08)
+          : 0.5;
+
+        const strokeColor = isLinkSelected
+          ? '#ef4444' // accent-coral highlight
+          : 'currentColor';
+
+        const strokeWidth = isLinkSelected ? '2.5' : '1.2';
+
         return (
-          <g key={idx}>
+          <g key={idx} style={{ opacity, transition: 'all 0.3s ease' }}>
             <line
               x1={source.x}
               y1={source.y}
               x2={target.x}
               y2={target.y}
-              stroke="currentColor"
-              className="text-zinc-300 dark:text-zinc-800/80 transition-all duration-300"
-              strokeWidth="2"
-              opacity="0.8"
+              stroke={strokeColor}
+              className={isLinkSelected ? '' : 'text-zinc-300 dark:text-zinc-800/70'}
+              strokeWidth={strokeWidth}
             />
+            
             {/* Draw percentage badge on the line */}
             {(() => {
               const text = getLinkText(target);
@@ -83,7 +120,7 @@ export function NetworkGraph({ nodes = [], links = [], onNodeClick, selectedNode
                     width="28"
                     height="14"
                     rx="4"
-                    className="fill-zinc-800 dark:fill-zinc-950 stroke-zinc-700/30 dark:stroke-zinc-800"
+                    className="fill-zinc-850 dark:fill-zinc-950 stroke-zinc-700/35 dark:stroke-zinc-800"
                     strokeWidth="1"
                   />
                   <text
@@ -104,6 +141,7 @@ export function NetworkGraph({ nodes = [], links = [], onNodeClick, selectedNode
       {Object.values(coords).map((node) => {
         const isSelected = selectedNodeId === node.id;
         const isFocal = node.id === nodes[0]?.id;
+        const isHighlighted = isNodeHighlighted(node.id);
         
         let colorClass = 'fill-node-cocktail';
         let strokeClass = 'stroke-node-cocktail/30';
@@ -115,35 +153,58 @@ export function NetworkGraph({ nodes = [], links = [], onNodeClick, selectedNode
           strokeClass = 'stroke-node-compound/30';
         }
 
-        const size = isFocal ? 14 : 9;
+        const size = isFocal ? 13 : 8.5;
+        const opacity = hasSelection ? (isHighlighted ? 1 : 0.18) : 1;
+
+        // Label collision positioning calculation
+        const angle = node.angle || 0;
+        const normalizedAngle = (angle + 2 * Math.PI) % (2 * Math.PI);
+        const isUpperHalf = normalizedAngle > Math.PI && normalizedAngle < 2 * Math.PI;
+
+        // Shorten long labels to keep text neat
+        const maxLen = 13;
+        const displayName = node.name.length > maxLen
+          ? node.name.substring(0, maxLen - 2) + '..'
+          : node.name;
 
         return (
           <g
             key={node.id}
             transform={`translate(${node.x}, ${node.y})`}
-            onClick={() => onNodeClick && onNodeClick(node)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onNodeClick && onNodeClick(node);
+            }}
+            onDoubleClick={(e) => {
+              e.stopPropagation();
+              onNodeDoubleClick && onNodeDoubleClick(node);
+            }}
             className="cursor-pointer group select-none"
+            style={{ opacity, transition: 'all 0.3s ease' }}
           >
-            {/* Pulsing halo */}
+            {/* SVG Tooltip */}
+            <title>{node.name} ({node.type})</title>
+
+            {/* Pulsing selection halo */}
             <circle
               r={size + 6}
-              className={`${isSelected ? 'opacity-30' : 'opacity-0'} ${strokeClass} transition-all duration-300 group-hover:opacity-40`}
+              className={`${isSelected ? 'opacity-35 animate-pulse' : 'opacity-0'} ${strokeClass} transition-all duration-300 group-hover:opacity-40`}
               fill="currentColor"
             />
             {/* Core Circle */}
             <circle
               r={size}
-              className={`${colorClass} transition-all duration-300 group-hover:scale-115`}
-              stroke={isSelected ? "#ffffff" : "rgba(255,255,255,0.2)"}
+              className={`${colorClass} transition-all duration-350 group-hover:scale-110`}
+              stroke={isSelected ? "#ffffff" : "rgba(255,255,255,0.25)"}
               strokeWidth={isSelected ? "2" : "1"}
             />
             {/* Node Label Text */}
             <text
-              y={size + 14}
+              y={isUpperHalf ? -(size + 7) : size + 13}
               textAnchor="middle"
-              className="text-[8px] font-bold fill-ink dark:fill-zinc-300 pointer-events-none drop-shadow-sm select-none"
+              className="text-[8px] font-black fill-ink dark:fill-zinc-300 pointer-events-none drop-shadow-xs select-none uppercase tracking-wide"
             >
-              {node.name}
+              {displayName}
             </text>
           </g>
         );

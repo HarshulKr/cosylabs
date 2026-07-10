@@ -193,7 +193,7 @@ export function App() {
             path="/cocktails/:cocktailId"
             element={
               <CocktailDetailRoute
-                onBack={() => navigateToPage('cocktails')}
+                onBack={() => navigate(-1)}
                 onViewIngredient={openIngredientDetail}
               />
             }
@@ -206,7 +206,7 @@ export function App() {
             path="/ingredients/:ingredientId"
             element={
               <IngredientDetailRoute
-                onBack={() => navigateToPage('ingredients')}
+                onBack={() => navigate(-1)}
                 onViewCocktail={openCocktailDetail}
                 onViewFlavor={openFlavorDetail}
                 onViewIngredient={openIngredientDetail}
@@ -221,7 +221,7 @@ export function App() {
             path="/flavors/:pubchemId"
             element={
               <FlavorDetailRoute
-                onBack={() => navigateToPage('flavors')}
+                onBack={() => navigate(-1)}
                 onViewCocktail={openCocktailDetail}
                 onViewIngredient={openIngredientDetail}
               />
@@ -231,7 +231,7 @@ export function App() {
             path="/pairing-explorer"
             element={
               <PairingExplorerRoute
-                onBack={() => navigateToPage('home')}
+                onBack={() => navigate(-1)}
                 onViewCocktail={openCocktailDetail}
                 onViewFlavor={openFlavorDetail}
                 onViewIngredient={openIngredientDetail}
@@ -242,7 +242,7 @@ export function App() {
             path="/network"
             element={
               <FlavorNetwork
-                onBack={() => navigateToPage('home')}
+                onBack={() => navigate(-1)}
                 onViewCocktail={openCocktailDetail}
                 onViewIngredient={openIngredientDetail}
                 onViewFlavor={openFlavorDetail}
