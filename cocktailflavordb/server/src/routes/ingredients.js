@@ -267,7 +267,17 @@ router.get('/:id', cache(), async (req, res, next) => {
         console.warn(`Upstream details failed for ingredient ${id}:`, err.message);
       }
     }
-    
+
+    // Fall back to the curated ingredient list when upstream has no details
+    if (!details) {
+      try {
+        const fallbackIngredients = await readFallbackIngredients();
+        details = fallbackIngredients.find(i => String(i.Ingredient_ID) === String(id)) || null;
+      } catch (err) {
+        console.warn(`Fallback ingredient lookup failed for ${id}:`, err.message);
+      }
+    }
+
     if (!details) {
       return res.status(404).json({
         success: false,

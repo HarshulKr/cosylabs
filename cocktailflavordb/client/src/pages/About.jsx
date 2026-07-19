@@ -1,13 +1,16 @@
 import React from 'react';
 import GlassCard from '../components/ui/GlassCard';
 import { publicAsset } from '../lib/publicAsset';
-import { 
-  Martini, 
-  Leaf, 
-  Atom, 
-  Sparkles, 
-  ChevronRight, 
-  ArrowUpRight 
+import {
+  Martini,
+  Leaf,
+  Atom,
+  Sparkles,
+  ChevronRight,
+  ArrowUpRight,
+  Mail,
+  Phone,
+  MapPin
 } from 'lucide-react';
 
 export function About() {
@@ -320,6 +323,97 @@ export function About() {
             </GlassCard>
           ))}
         </div>
+      </section>
+
+      {/* 6. Contact Section */}
+      <section id="contact" className="flex flex-col gap-6 w-full">
+        <div className="w-full text-center">
+          <span className="text-[10px] md:text-xs font-bold tracking-widest text-accent-coral uppercase">
+            Get In Touch
+          </span>
+          <h2 className="text-xl md:text-2xl font-extrabold text-ink dark:text-zinc-200 tracking-tight mt-2">
+            Contact us
+          </h2>
+          <div className="h-1 w-12 bg-accent-coral mx-auto mt-2 rounded-full" />
+        </div>
+
+        {/* Main Split Layout Card */}
+        <GlassCard className="grid grid-cols-1 md:grid-cols-2 gap-8 p-6 md:p-10 border border-white/40 dark:border-zinc-800 shadow-2xl hover:shadow-xl transition-all duration-300">
+
+          {/* Left Column: Contact info details */}
+          <div className="flex flex-col text-left select-text">
+            <span className="text-[10px] md:text-xs font-bold tracking-widest text-accent-coral uppercase leading-none">
+              CoSyLab Research Team
+            </span>
+            <h3 className="text-xl md:text-2xl font-extrabold text-ink dark:text-zinc-100 tracking-tight mt-2.5">
+              Prof. Ganesh Bagler
+            </h3>
+            <p className="text-xs md:text-sm font-bold text-accent-coral uppercase tracking-wider mt-1.5">
+              Department of Computational Biology
+            </p>
+            <p className="text-xs md:text-sm font-bold text-ink dark:text-zinc-300 mt-1 leading-snug">
+              Indraprastha Institute of Information Technology Delhi (IIIT Delhi)
+            </p>
+
+            {/* Postal Address Block */}
+            <div className="flex gap-2.5 mt-5 text-xs md:text-sm text-ink-muted dark:text-zinc-400 select-text items-start">
+              <MapPin size={16} className="text-accent-coral shrink-0 mt-0.5" />
+              <div className="flex flex-col gap-0.5">
+                <span>New Academic Block, GB Pant Institute of Technology</span>
+                <span>IIIT Road, Okhla Phase III, Okhla Industrial Estate</span>
+                <span>New Delhi, Delhi 110020</span>
+              </div>
+            </div>
+
+            {/* Links Block */}
+            <div className="flex flex-col gap-3 mt-6 border-t border-zinc-200/50 dark:border-zinc-800/80 pt-5 text-xs md:text-sm">
+
+              {/* Email Link */}
+              <div className="flex items-center gap-3 text-ink-muted dark:text-zinc-400 select-text">
+                <Mail size={15} className="text-accent-coral shrink-0" />
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="font-semibold text-ink-muted dark:text-zinc-500">Email:</span>
+                  <a
+                    href="mailto:bagler+cocktaildb@iiitd.ac.in"
+                    className="font-bold text-ink dark:text-zinc-200 hover:text-accent-coral dark:hover:text-accent-coral underline transition-colors"
+                  >
+                    bagler+cocktaildb@iiitd.ac.in
+                  </a>
+                </div>
+              </div>
+
+              {/* Tel Link */}
+              <div className="flex items-center gap-3 text-ink-muted dark:text-zinc-400 select-text">
+                <Phone size={15} className="text-accent-coral shrink-0" />
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="font-semibold text-ink-muted dark:text-zinc-500">Tel:</span>
+                  <a
+                    href="tel:+911126907443"
+                    className="font-bold text-ink dark:text-zinc-200 hover:text-accent-coral dark:hover:text-accent-coral transition-colors"
+                  >
+                    +91-11-26907-443 (Work)
+                  </a>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          {/* Right Column: Google Maps iFrame */}
+          <div className="w-full h-full flex justify-center">
+            <div className="relative w-full h-[280px] sm:h-[320px] md:h-full rounded-2xl overflow-hidden border border-white/50 dark:border-zinc-800/80 shadow-md">
+              <iframe
+                title="IIIT Delhi CoSyLab Location Map"
+                src="https://www.google.com/maps?q=New+Academic+Block,+GB+Pant+Institute+of+Technology,+IIIT+Road,+Okhla+Phase+III,+Okhla+Industrial+Estate,+New+Delhi,+Delhi+110020&output=embed"
+                className="w-full h-full border-0 absolute inset-0"
+                allowFullScreen=""
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
+          </div>
+
+        </GlassCard>
       </section>
 
     </div>

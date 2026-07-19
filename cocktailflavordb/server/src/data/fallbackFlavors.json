@@ -8,17 +8,43 @@
     "boiling_point": "176°C",
     "density": "0.84 g/cm³",
     "description": "Citrus, orange-like odor. Found widely in citrus fruit peels. Widely used as a flavor, fragrance, and green solvent agent.",
-    "flavor_profile": ["citrus", "orange", "lemon", "herbal"],
+    "flavor_profile": [
+      "citrus",
+      "orange",
+      "lemon",
+      "herbal"
+    ],
     "cocktails": [
-      { "id": 100001, "name": "Pineapple Hurricane" },
-      { "id": 100004, "name": "Green Apple Martini" },
-      { "id": 100010, "name": "Margarita" },
-      { "id": 100012, "name": "Mojito" }
+      {
+        "id": 100001,
+        "name": "Pineapple Hurricane"
+      },
+      {
+        "id": 100004,
+        "name": "Green Apple Martini"
+      },
+      {
+        "id": 100010,
+        "name": "Margarita"
+      },
+      {
+        "id": 100012,
+        "name": "Mojito"
+      }
     ],
     "ingredients": [
-      { "id": 0, "name": "lime juice" },
-      { "id": 2, "name": "lemon juice" },
-      { "id": 3, "name": "orange juice" }
+      {
+        "id": 0,
+        "name": "lime juice"
+      },
+      {
+        "id": 2,
+        "name": "lemon juice"
+      },
+      {
+        "id": 3,
+        "name": "orange juice"
+      }
     ]
   },
   {
@@ -30,16 +56,38 @@
     "boiling_point": "229°C",
     "density": "0.89 g/cm³",
     "description": "Strong lemon-like odor. Present in lemongrass and other citrus plants. Key component in lemon flavorings and culinary preparations.",
-    "flavor_profile": ["lemon", "sweet", "citrus"],
+    "flavor_profile": [
+      "lemon",
+      "sweet",
+      "citrus"
+    ],
     "cocktails": [
-      { "id": 100004, "name": "Green Apple Martini" },
-      { "id": 100010, "name": "Margarita" },
-      { "id": 100015, "name": "Lemon Drop" }
+      {
+        "id": 100004,
+        "name": "Green Apple Martini"
+      },
+      {
+        "id": 100010,
+        "name": "Margarita"
+      },
+      {
+        "id": 100015,
+        "name": "Lemon Drop"
+      }
     ],
     "ingredients": [
-      { "id": 2, "name": "lemon juice" },
-      { "id": 8, "name": "lemon" },
-      { "id": 0, "name": "lime juice" }
+      {
+        "id": 2,
+        "name": "lemon juice"
+      },
+      {
+        "id": 8,
+        "name": "lemon"
+      },
+      {
+        "id": 0,
+        "name": "lime juice"
+      }
     ]
   },
   {
@@ -51,16 +99,39 @@
     "boiling_point": "77°C",
     "density": "0.90 g/cm³",
     "description": "Sweet, fruity odor resembling pear drops. Found in fruits, wine, and beer. Commonly used as a solvent and flavoring enhancer.",
-    "flavor_profile": ["sweet", "fruity", "solvent", "pineapple"],
+    "flavor_profile": [
+      "sweet",
+      "fruity",
+      "solvent",
+      "pineapple"
+    ],
     "cocktails": [
-      { "id": 100001, "name": "Pineapple Hurricane" },
-      { "id": 100008, "name": "Mai Tai" },
-      { "id": 100012, "name": "Mojito" }
+      {
+        "id": 100001,
+        "name": "Pineapple Hurricane"
+      },
+      {
+        "id": 100008,
+        "name": "Mai Tai"
+      },
+      {
+        "id": 100012,
+        "name": "Mojito"
+      }
     ],
     "ingredients": [
-      { "id": 1, "name": "vodka" },
-      { "id": 4, "name": "gin" },
-      { "id": 5, "name": "rum" }
+      {
+        "id": 1,
+        "name": "vodka"
+      },
+      {
+        "id": 4,
+        "name": "gin"
+      },
+      {
+        "id": 5,
+        "name": "rum"
+      }
     ]
   },
   {
@@ -72,14 +143,31 @@
     "boiling_point": "142°C",
     "density": "0.88 g/cm³",
     "description": "Strong, sweet odor resembling banana and pear. Present in many fruits and actively produced by yeast during beer and wine fermentation.",
-    "flavor_profile": ["banana", "sweet", "fruity", "pear"],
+    "flavor_profile": [
+      "banana",
+      "sweet",
+      "fruity",
+      "pear"
+    ],
     "cocktails": [
-      { "id": 100021, "name": "Banana Daiquiri" },
-      { "id": 100022, "name": "Yellow Bird" }
+      {
+        "id": 100021,
+        "name": "Banana Daiquiri"
+      },
+      {
+        "id": 100022,
+        "name": "Yellow Bird"
+      }
     ],
     "ingredients": [
-      { "id": 31, "name": "banana liqueur" },
-      { "id": 5, "name": "rum" }
+      {
+        "id": 31,
+        "name": "banana liqueur"
+      },
+      {
+        "id": 5,
+        "name": "rum"
+      }
     ]
   },
   {
@@ -91,34 +179,71 @@
     "boiling_point": "178°C",
     "density": "1.04 g/cm³",
     "description": "Characteristic almond-like odor. Found in bitter almonds, cherries, apricots, and peaches. Used extensively in food flavorings.",
-    "flavor_profile": ["almond", "cherry", "sweet", "woody"],
+    "flavor_profile": [
+      "almond",
+      "cherry",
+      "sweet",
+      "woody"
+    ],
     "cocktails": [
-      { "id": 100030, "name": "Amaretto Sour" },
-      { "id": 100032, "name": "Cherry Bomb" }
+      {
+        "id": 100030,
+        "name": "Amaretto Sour"
+      },
+      {
+        "id": 100032,
+        "name": "Cherry Bomb"
+      }
     ],
     "ingredients": [
-      { "id": 25, "name": "amaretto" },
-      { "id": 42, "name": "cherry brandy" }
+      {
+        "id": 25,
+        "name": "amaretto"
+      },
+      {
+        "id": 42,
+        "name": "cherry brandy"
+      }
     ]
   },
   {
     "pubchem_id": 3314,
     "common_name": "Eugenol",
-    "molecular_weight": 164.20,
+    "molecular_weight": 164.2,
     "chemical_formula": "C10H12O2",
     "classification": "Phenylpropanoid",
     "boiling_point": "254°C",
     "density": "1.06 g/cm³",
     "description": "Spicy, clove-like aroma. Primary component of clove oil. Used in perfume, flavorings, dentistry, and mixology.",
-    "flavor_profile": ["spicy", "clove", "sweet", "woody"],
+    "flavor_profile": [
+      "spicy",
+      "clove",
+      "sweet",
+      "woody"
+    ],
     "cocktails": [
-      { "id": 100001, "name": "Pineapple Hurricane" },
-      { "id": 100008, "name": "Mai Tai" },
-      { "id": 100045, "name": "Old Fashioned" }
+      {
+        "id": 100001,
+        "name": "Pineapple Hurricane"
+      },
+      {
+        "id": 100008,
+        "name": "Mai Tai"
+      },
+      {
+        "id": 100045,
+        "name": "Old Fashioned"
+      }
     ],
     "ingredients": [
-      { "id": 18, "name": "angostura bitters" },
-      { "id": 55, "name": "spiced rum" }
+      {
+        "id": 18,
+        "name": "angostura bitters"
+      },
+      {
+        "id": 55,
+        "name": "spiced rum"
+      }
     ]
   },
   {
@@ -130,15 +255,35 @@
     "boiling_point": "212°C",
     "density": "0.89 g/cm³",
     "description": "Cooling, minty aroma. Derived from peppermint and other mint oils. Widely used for its fresh, cooling sensation in foods and drinks.",
-    "flavor_profile": ["minty", "cooling", "fresh", "peppermint"],
+    "flavor_profile": [
+      "minty",
+      "cooling",
+      "fresh",
+      "peppermint"
+    ],
     "cocktails": [
-      { "id": 100012, "name": "Mojito" },
-      { "id": 100050, "name": "Mint Julep" },
-      { "id": 100052, "name": "Grasshopper" }
+      {
+        "id": 100012,
+        "name": "Mojito"
+      },
+      {
+        "id": 100050,
+        "name": "Mint Julep"
+      },
+      {
+        "id": 100052,
+        "name": "Grasshopper"
+      }
     ],
     "ingredients": [
-      { "id": 12, "name": "mint leaves" },
-      { "id": 61, "name": "creme de menthe" }
+      {
+        "id": 12,
+        "name": "mint leaves"
+      },
+      {
+        "id": 61,
+        "name": "creme de menthe"
+      }
     ]
   },
   {
@@ -150,16 +295,39 @@
     "boiling_point": "285°C",
     "density": "1.06 g/cm³",
     "description": "Sweet, creamy vanilla aroma. Primary component of vanilla bean extract. The most widely used flavor in the world.",
-    "flavor_profile": ["vanilla", "sweet", "creamy", "warm"],
+    "flavor_profile": [
+      "vanilla",
+      "sweet",
+      "creamy",
+      "warm"
+    ],
     "cocktails": [
-      { "id": 100045, "name": "Old Fashioned" },
-      { "id": 100060, "name": "White Russian" },
-      { "id": 100062, "name": "Irish Coffee" }
+      {
+        "id": 100045,
+        "name": "Old Fashioned"
+      },
+      {
+        "id": 100060,
+        "name": "White Russian"
+      },
+      {
+        "id": 100062,
+        "name": "Irish Coffee"
+      }
     ],
     "ingredients": [
-      { "id": 20, "name": "bourbon" },
-      { "id": 22, "name": "kahlua" },
-      { "id": 70, "name": "vanilla extract" }
+      {
+        "id": 20,
+        "name": "bourbon"
+      },
+      {
+        "id": 22,
+        "name": "kahlua"
+      },
+      {
+        "id": 70,
+        "name": "vanilla extract"
+      }
     ]
   },
   {
@@ -171,18 +339,47 @@
     "boiling_point": "198°C",
     "density": "0.87 g/cm³",
     "description": "Floral, lavender-like aroma with woody and spicy tones. Found widely in flowers and spice plants. Used extensively in perfumery and food flavors.",
-    "flavor_profile": ["floral", "sweet", "woody", "citrus"],
+    "flavor_profile": [
+      "floral",
+      "sweet",
+      "woody",
+      "citrus"
+    ],
     "cocktails": [
-      { "id": 100002, "name": "Lychee Martini" },
-      { "id": 100070, "name": "Aviation" },
-      { "id": 100072, "name": "Tom Collins" }
+      {
+        "id": 100002,
+        "name": "Lychee Martini"
+      },
+      {
+        "id": 100070,
+        "name": "Aviation"
+      },
+      {
+        "id": 100072,
+        "name": "Tom Collins"
+      }
     ],
     "ingredients": [
-      { "id": 4, "name": "gin" },
-      { "id": 75, "name": "maraschino liqueur" },
-      { "id": 0, "name": "lime juice" },
-      { "id": 2, "name": "lemon juice" },
-      { "id": 3, "name": "orange juice" }
+      {
+        "id": 4,
+        "name": "gin"
+      },
+      {
+        "id": 75,
+        "name": "maraschino liqueur"
+      },
+      {
+        "id": 0,
+        "name": "lime juice"
+      },
+      {
+        "id": 2,
+        "name": "lemon juice"
+      },
+      {
+        "id": 3,
+        "name": "orange juice"
+      }
     ]
   },
   {
@@ -194,14 +391,31 @@
     "boiling_point": "156°C",
     "density": "0.86 g/cm³",
     "description": "Sharp, pine-like woody aroma. Found in pine trees, rosemary, and sage. Used as a flavoring agent and fragrance constituent.",
-    "flavor_profile": ["pine", "woody", "fresh", "terpene"],
+    "flavor_profile": [
+      "pine",
+      "woody",
+      "fresh",
+      "terpene"
+    ],
     "cocktails": [
-      { "id": 100072, "name": "Tom Collins" },
-      { "id": 100075, "name": "Negroni" }
+      {
+        "id": 100072,
+        "name": "Tom Collins"
+      },
+      {
+        "id": 100075,
+        "name": "Negroni"
+      }
     ],
     "ingredients": [
-      { "id": 4, "name": "gin" },
-      { "id": 80, "name": "juniper berry extract" }
+      {
+        "id": 4,
+        "name": "gin"
+      },
+      {
+        "id": 80,
+        "name": "juniper berry extract"
+      }
     ]
   },
   {
@@ -213,10 +427,18 @@
     "boiling_point": "230°C",
     "density": "0.89 g/cm³",
     "description": "Sweet, rose-like odor. Found in rose oil, palmarosa oil, and citronella oil. Used widely in perfumes and fruit flavorings.",
-    "flavor_profile": ["floral", "sweet", "rose", "fruity"],
+    "flavor_profile": [
+      "floral",
+      "sweet",
+      "rose",
+      "fruity"
+    ],
     "cocktails": [],
     "ingredients": [
-      { "id": 2, "name": "lemon juice" }
+      {
+        "id": 2,
+        "name": "lemon juice"
+      }
     ]
   },
   {
@@ -228,10 +450,18 @@
     "boiling_point": "225°C",
     "density": "0.88 g/cm³",
     "description": "Sweet, fresh, rose-like citrus odor. Found in neroli oil, lemongrass, and hops. Used as a fragrance and flavoring agent.",
-    "flavor_profile": ["citrus", "floral", "rose", "sweet"],
+    "flavor_profile": [
+      "citrus",
+      "floral",
+      "rose",
+      "sweet"
+    ],
     "cocktails": [],
     "ingredients": [
-      { "id": 2, "name": "lemon juice" }
+      {
+        "id": 2,
+        "name": "lemon juice"
+      }
     ]
   },
   {
@@ -243,10 +473,557 @@
     "boiling_point": "166°C",
     "density": "0.87 g/cm³",
     "description": "Woody, pine-like aroma. Found in pine trees, rosemary, and hops. Used as a flavoring agent and fragrance constituent.",
-    "flavor_profile": ["pine", "woody", "fresh", "terpene"],
+    "flavor_profile": [
+      "pine",
+      "woody",
+      "fresh",
+      "terpene"
+    ],
     "cocktails": [],
     "ingredients": [
-      { "id": 2, "name": "lemon juice" }
+      {
+        "id": 2,
+        "name": "lemon juice"
+      }
     ]
+  },
+  {
+    "pubchem_id": 637511,
+    "common_name": "Cinnamaldehyde",
+    "molecular_weight": 132.16,
+    "chemical_formula": "C9H8O",
+    "classification": "Phenylpropanoid",
+    "boiling_point": "248°C",
+    "density": "1.05 g/cm³",
+    "description": "The principal aroma compound of cinnamon bark. Delivers warm, sweet-spicy notes used in spiced syrups and winter cocktails.",
+    "flavor_profile": [
+      "cinnamon",
+      "spicy",
+      "sweet",
+      "warm"
+    ],
+    "cocktails": [],
+    "ingredients": []
+  },
+  {
+    "pubchem_id": 637563,
+    "common_name": "Anethole",
+    "molecular_weight": 148.2,
+    "chemical_formula": "C10H12O",
+    "classification": "Phenylpropanoid",
+    "boiling_point": "234°C",
+    "density": "0.99 g/cm³",
+    "description": "Responsible for the distinctive licorice flavor of anise, fennel, and star anise. Key flavor of absinthe, ouzo, and sambuca.",
+    "flavor_profile": [
+      "anise",
+      "licorice",
+      "sweet"
+    ],
+    "cocktails": [],
+    "ingredients": []
+  },
+  {
+    "pubchem_id": 8635,
+    "common_name": "Methyl anthranilate",
+    "molecular_weight": 151.16,
+    "chemical_formula": "C8H9NO2",
+    "classification": "Aromatic ester",
+    "boiling_point": "256°C",
+    "density": "1.17 g/cm³",
+    "description": "The signature flavor of Concord grapes. Widely used to impart candy-like grape notes in beverages.",
+    "flavor_profile": [
+      "grape",
+      "fruity",
+      "floral"
+    ],
+    "cocktails": [],
+    "ingredients": []
+  },
+  {
+    "pubchem_id": 7762,
+    "common_name": "Ethyl butyrate",
+    "molecular_weight": 116.16,
+    "chemical_formula": "C6H12O2",
+    "classification": "Ester",
+    "boiling_point": "121°C",
+    "density": "0.88 g/cm³",
+    "description": "A fruity ester reminiscent of pineapple and ripe fruit. Naturally present in orange juice and many tropical fruits.",
+    "flavor_profile": [
+      "pineapple",
+      "fruity",
+      "sweet"
+    ],
+    "cocktails": [],
+    "ingredients": [
+      {
+        "id": 3,
+        "name": "orange juice"
+      }
+    ]
+  },
+  {
+    "pubchem_id": 6184,
+    "common_name": "Hexanal",
+    "molecular_weight": 100.16,
+    "chemical_formula": "C6H12O",
+    "classification": "Aldehyde",
+    "boiling_point": "131°C",
+    "density": "0.81 g/cm³",
+    "description": "A green-leaf aldehyde with fresh cut-grass and unripe apple notes, contributing freshness to fruit flavors.",
+    "flavor_profile": [
+      "green",
+      "grassy",
+      "fresh",
+      "apple"
+    ],
+    "cocktails": [],
+    "ingredients": []
+  },
+  {
+    "pubchem_id": 5281167,
+    "common_name": "cis-3-Hexen-1-ol",
+    "molecular_weight": 100.16,
+    "chemical_formula": "C6H12O",
+    "classification": "Alcohol",
+    "boiling_point": "156°C",
+    "density": "0.85 g/cm³",
+    "description": "Known as leaf alcohol, it carries the smell of freshly cut green grass and leaves. Adds vivid green freshness.",
+    "flavor_profile": [
+      "green",
+      "grassy",
+      "leafy",
+      "fresh"
+    ],
+    "cocktails": [],
+    "ingredients": [
+      {
+        "id": 33,
+        "name": "mint"
+      }
+    ]
+  },
+  {
+    "pubchem_id": 7362,
+    "common_name": "Furfural",
+    "molecular_weight": 96.08,
+    "chemical_formula": "C5H4O2",
+    "classification": "Furan aldehyde",
+    "boiling_point": "162°C",
+    "density": "1.16 g/cm³",
+    "description": "Formed during barrel aging and caramelization, giving almond-like, toasted notes to aged spirits.",
+    "flavor_profile": [
+      "almond",
+      "bready",
+      "caramel",
+      "woody"
+    ],
+    "cocktails": [],
+    "ingredients": [
+      {
+        "id": 149,
+        "name": "canadian whisky"
+      },
+      {
+        "id": 2962,
+        "name": "zacapa 23 rum"
+      }
+    ]
+  },
+  {
+    "pubchem_id": 650,
+    "common_name": "Diacetyl",
+    "molecular_weight": 86.09,
+    "chemical_formula": "C4H6O2",
+    "classification": "Diketone",
+    "boiling_point": "88°C",
+    "density": "0.99 g/cm³",
+    "description": "An intensely buttery compound produced during fermentation, lending creamy richness to dairy liqueurs.",
+    "flavor_profile": [
+      "buttery",
+      "creamy",
+      "sweet"
+    ],
+    "cocktails": [],
+    "ingredients": []
+  },
+  {
+    "pubchem_id": 31265,
+    "common_name": "Ethyl hexanoate",
+    "molecular_weight": 144.21,
+    "chemical_formula": "C8H16O2",
+    "classification": "Ester",
+    "boiling_point": "168°C",
+    "density": "0.87 g/cm³",
+    "description": "A fruity fermentation ester with apple peel and pineapple notes, common in wines, beers, and fruit juices.",
+    "flavor_profile": [
+      "apple",
+      "pineapple",
+      "fruity",
+      "sweet"
+    ],
+    "cocktails": [],
+    "ingredients": []
+  },
+  {
+    "pubchem_id": 454,
+    "common_name": "Octanal",
+    "molecular_weight": 128.21,
+    "chemical_formula": "C8H16O",
+    "classification": "Aldehyde",
+    "boiling_point": "171°C",
+    "density": "0.82 g/cm³",
+    "description": "A citrus aldehyde central to the aroma of orange peel, widely used in citrus-forward flavors.",
+    "flavor_profile": [
+      "citrus",
+      "orange peel",
+      "green",
+      "fatty"
+    ],
+    "cocktails": [],
+    "ingredients": [
+      {
+        "id": 3,
+        "name": "orange juice"
+      },
+      {
+        "id": 2,
+        "name": "lemon juice"
+      }
+    ]
+  },
+  {
+    "pubchem_id": 31289,
+    "common_name": "Nonanal",
+    "molecular_weight": 142.24,
+    "chemical_formula": "C9H18O",
+    "classification": "Aldehyde",
+    "boiling_point": "191°C",
+    "density": "0.83 g/cm³",
+    "description": "A waxy-floral aldehyde found in citrus peel and rose oil, adding rosy freshness to fruit profiles.",
+    "flavor_profile": [
+      "rose",
+      "citrus",
+      "waxy",
+      "fresh"
+    ],
+    "cocktails": [],
+    "ingredients": [
+      {
+        "id": 3,
+        "name": "orange juice"
+      }
+    ]
+  },
+  {
+    "pubchem_id": 8175,
+    "common_name": "Decanal",
+    "molecular_weight": 156.27,
+    "chemical_formula": "C10H20O",
+    "classification": "Aldehyde",
+    "boiling_point": "208°C",
+    "density": "0.83 g/cm³",
+    "description": "A major contributor to sweet orange aroma with waxy citrus-peel character used in orange flavorings.",
+    "flavor_profile": [
+      "citrus",
+      "orange",
+      "floral",
+      "waxy"
+    ],
+    "cocktails": [],
+    "ingredients": [
+      {
+        "id": 3,
+        "name": "orange juice"
+      }
+    ]
+  },
+  {
+    "pubchem_id": 7439,
+    "common_name": "Carvone",
+    "molecular_weight": 150.22,
+    "chemical_formula": "C10H14O",
+    "classification": "Monoterpenoid ketone",
+    "boiling_point": "231°C",
+    "density": "0.96 g/cm³",
+    "description": "The R-(-)-form is the defining flavor of spearmint leaves, bringing cool minty sweetness to drinks.",
+    "flavor_profile": [
+      "spearmint",
+      "minty",
+      "sweet",
+      "herbal"
+    ],
+    "cocktails": [],
+    "ingredients": [
+      {
+        "id": 33,
+        "name": "mint"
+      }
+    ]
+  },
+  {
+    "pubchem_id": 6989,
+    "common_name": "Thymol",
+    "molecular_weight": 150.22,
+    "chemical_formula": "C10H14O",
+    "classification": "Monoterpenoid phenol",
+    "boiling_point": "232°C",
+    "density": "0.97 g/cm³",
+    "description": "The signature phenol of thyme, delivering warm, herbal-medicinal spice to botanical infusions.",
+    "flavor_profile": [
+      "thyme",
+      "herbal",
+      "spicy",
+      "medicinal"
+    ],
+    "cocktails": [],
+    "ingredients": []
+  },
+  {
+    "pubchem_id": 5281515,
+    "common_name": "Beta-Caryophyllene",
+    "molecular_weight": 204.35,
+    "chemical_formula": "C15H24",
+    "classification": "Sesquiterpene",
+    "boiling_point": "268°C",
+    "density": "0.91 g/cm³",
+    "description": "A spicy sesquiterpene found in black pepper and clove, giving dry woody warmth to spiced drinks.",
+    "flavor_profile": [
+      "spicy",
+      "woody",
+      "clove",
+      "peppery"
+    ],
+    "cocktails": [],
+    "ingredients": []
+  },
+  {
+    "pubchem_id": 31253,
+    "common_name": "Myrcene",
+    "molecular_weight": 136.24,
+    "chemical_formula": "C10H16",
+    "classification": "Monoterpene",
+    "boiling_point": "167°C",
+    "density": "0.79 g/cm³",
+    "description": "An earthy, resinous terpene abundant in hops, bay leaves, and mangoes, grounding herbal aromas.",
+    "flavor_profile": [
+      "herbal",
+      "resinous",
+      "earthy",
+      "balsamic"
+    ],
+    "cocktails": [],
+    "ingredients": []
+  },
+  {
+    "pubchem_id": 17100,
+    "common_name": "Alpha-Terpineol",
+    "molecular_weight": 154.25,
+    "chemical_formula": "C10H18O",
+    "classification": "Monoterpenoid alcohol",
+    "boiling_point": "219°C",
+    "density": "0.94 g/cm³",
+    "description": "A lilac-scented alcohol found in pine and citrus oils, softening blends with fresh floral notes.",
+    "flavor_profile": [
+      "floral",
+      "lilac",
+      "pine",
+      "citrus"
+    ],
+    "cocktails": [],
+    "ingredients": [
+      {
+        "id": 0,
+        "name": "lime juice"
+      }
+    ]
+  },
+  {
+    "pubchem_id": 11230,
+    "common_name": "Terpinen-4-ol",
+    "molecular_weight": 154.25,
+    "chemical_formula": "C10H18O",
+    "classification": "Monoterpenoid alcohol",
+    "boiling_point": "209°C",
+    "density": "0.93 g/cm³",
+    "description": "An earthy-herbal alcohol prominent in nutmeg and juniper, complementing gin botanicals.",
+    "flavor_profile": [
+      "herbal",
+      "woody",
+      "earthy",
+      "peppery"
+    ],
+    "cocktails": [],
+    "ingredients": [
+      {
+        "id": 4,
+        "name": "gin"
+      }
+    ]
+  },
+  {
+    "pubchem_id": 8842,
+    "common_name": "Citronellol",
+    "molecular_weight": 156.27,
+    "chemical_formula": "C10H20O",
+    "classification": "Monoterpenoid alcohol",
+    "boiling_point": "225°C",
+    "density": "0.86 g/cm³",
+    "description": "A soft rose-scented alcohol found in rose oil and citronella, adding elegant floral sweetness.",
+    "flavor_profile": [
+      "rose",
+      "floral",
+      "sweet",
+      "citrus"
+    ],
+    "cocktails": [],
+    "ingredients": []
+  },
+  {
+    "pubchem_id": 6054,
+    "common_name": "2-Phenylethanol",
+    "molecular_weight": 122.16,
+    "chemical_formula": "C8H10O",
+    "classification": "Aromatic alcohol",
+    "boiling_point": "219°C",
+    "density": "1.02 g/cm³",
+    "description": "The classic rose-petal aroma compound, produced by yeast during fermentation and found in wines.",
+    "flavor_profile": [
+      "rose",
+      "floral",
+      "honey",
+      "sweet"
+    ],
+    "cocktails": [],
+    "ingredients": []
+  },
+  {
+    "pubchem_id": 244,
+    "common_name": "Benzyl alcohol",
+    "molecular_weight": 108.14,
+    "chemical_formula": "C7H8O",
+    "classification": "Aromatic alcohol",
+    "boiling_point": "205°C",
+    "density": "1.04 g/cm³",
+    "description": "A mildly sweet, floral alcohol occurring naturally in jasmine and many fruits.",
+    "flavor_profile": [
+      "floral",
+      "sweet",
+      "balsamic",
+      "fruity"
+    ],
+    "cocktails": [],
+    "ingredients": []
+  },
+  {
+    "pubchem_id": 21648,
+    "common_name": "Raspberry ketone",
+    "molecular_weight": 164.2,
+    "chemical_formula": "C10H12O2",
+    "classification": "Aromatic ketone",
+    "boiling_point": "292°C",
+    "density": "1.09 g/cm³",
+    "description": "The primary aroma compound of red raspberries, prized for jammy berry sweetness in liqueurs.",
+    "flavor_profile": [
+      "raspberry",
+      "fruity",
+      "sweet",
+      "jammy"
+    ],
+    "cocktails": [],
+    "ingredients": []
+  },
+  {
+    "pubchem_id": 12813,
+    "common_name": "Gamma-Decalactone",
+    "molecular_weight": 170.25,
+    "chemical_formula": "C10H18O2",
+    "classification": "Lactone",
+    "boiling_point": "281°C",
+    "density": "0.95 g/cm³",
+    "description": "A creamy lactone that defines ripe peach flavor, rounding out fruit cocktails with velvety sweetness.",
+    "flavor_profile": [
+      "peach",
+      "creamy",
+      "fruity",
+      "sweet"
+    ],
+    "cocktails": [],
+    "ingredients": []
+  },
+  {
+    "pubchem_id": 8467,
+    "common_name": "Ethyl vanillin",
+    "molecular_weight": 166.17,
+    "chemical_formula": "C9H10O3",
+    "classification": "Phenolic aldehyde",
+    "boiling_point": "285°C",
+    "density": "1.19 g/cm³",
+    "description": "A vanillin analogue roughly three times stronger than vanillin, giving rich vanilla-cream depth.",
+    "flavor_profile": [
+      "vanilla",
+      "sweet",
+      "creamy"
+    ],
+    "cocktails": [],
+    "ingredients": []
+  },
+  {
+    "pubchem_id": 8369,
+    "common_name": "Maltol",
+    "molecular_weight": 126.11,
+    "chemical_formula": "C6H6O3",
+    "classification": "Pyranone",
+    "boiling_point": "293°C",
+    "density": "1.35 g/cm³",
+    "description": "A sweetness enhancer formed in baked and caramelized foods, adding cozy caramel warmth.",
+    "flavor_profile": [
+      "caramel",
+      "sweet",
+      "cotton candy",
+      "toasty"
+    ],
+    "cocktails": [],
+    "ingredients": []
+  },
+  {
+    "pubchem_id": 460,
+    "common_name": "Guaiacol",
+    "molecular_weight": 124.14,
+    "chemical_formula": "C7H8O2",
+    "classification": "Phenol",
+    "boiling_point": "205°C",
+    "density": "1.11 g/cm³",
+    "description": "A smoky phenol created by charring oak and peat, central to the character of peated whisky.",
+    "flavor_profile": [
+      "smoky",
+      "spicy",
+      "woody",
+      "medicinal"
+    ],
+    "cocktails": [],
+    "ingredients": [
+      {
+        "id": 149,
+        "name": "canadian whisky"
+      }
+    ]
+  },
+  {
+    "pubchem_id": 27866,
+    "common_name": "Rose oxide",
+    "molecular_weight": 154.25,
+    "chemical_formula": "C10H18O",
+    "classification": "Monoterpenoid ether",
+    "boiling_point": "182°C",
+    "density": "0.87 g/cm³",
+    "description": "A green-rose ether found in roses, geraniums, and lychee, providing exotic floral lift.",
+    "flavor_profile": [
+      "rose",
+      "green",
+      "floral",
+      "lychee"
+    ],
+    "cocktails": [],
+    "ingredients": []
   }
 ]

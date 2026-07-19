@@ -4,7 +4,6 @@ import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import Home from './pages/Home';
 import About from './pages/About';
-import Contact from './pages/Contact';
 import FAQs from './pages/FAQs';
 import Ingredients from './pages/Ingredients';
 import Cocktails from './pages/Cocktails';
@@ -20,7 +19,7 @@ import Button from './components/ui/Button';
 const PAGE_PATHS = {
   home: '/',
   about: '/about',
-  contact: '/contact',
+  contact: '/about',
   faqs: '/faqs',
   cocktails: '/cocktails',
   'cocktail-detail': '/cocktails',
@@ -43,7 +42,7 @@ function getCurrentPage(pathname) {
   if (pathname.startsWith('/pairing-explorer')) return 'pairing-explorer';
   if (pathname.startsWith('/network')) return 'network';
   if (pathname.startsWith('/about')) return 'about';
-  if (pathname.startsWith('/contact')) return 'contact';
+  if (pathname.startsWith('/contact')) return 'about';
   if (pathname.startsWith('/faqs')) return 'faqs';
   return 'home';
 }
@@ -183,7 +182,8 @@ export function App() {
             }
           />
           <Route path="/about" element={<About />} />
-          <Route path="/contact" element={<Contact />} />
+          {/* Contact is merged into the About page */}
+          <Route path="/contact" element={<Navigate to="/about" replace />} />
           <Route path="/faqs" element={<FAQs />} />
           <Route
             path="/cocktails"

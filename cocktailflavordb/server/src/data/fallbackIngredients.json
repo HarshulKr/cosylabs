@@ -110,5 +110,213 @@
     "Wikipedia_Link": "https://en.wikipedia.org/wiki/Ron_Zacapa_Centenario",
     "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Ron_Zacapa_Centenario_23_anos.jpg/500px-Ron_Zacapa_Centenario_23_anos.jpg",
     "Frequency": ""
+  },
+  {
+    "Ingredient_ID": 9001,
+    "Ingredient": "white rum",
+    "Generic_Name": "Rum",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Rum",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/A_glass_of_rum.jpg/330px-A_glass_of_rum.jpg",
+    "Frequency": 220
+  },
+  {
+    "Ingredient_ID": 9002,
+    "Ingredient": "bourbon whiskey",
+    "Generic_Name": "Whiskey",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Bourbon_whiskey",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/DecaturBourbons.jpg/330px-DecaturBourbons.jpg",
+    "Frequency": 215
+  },
+  {
+    "Ingredient_ID": 9003,
+    "Ingredient": "scotch whisky",
+    "Generic_Name": "Whisky",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Scotch_whisky",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Bowmore_whisky_12_years.JPG/330px-Bowmore_whisky_12_years.JPG",
+    "Frequency": 210
+  },
+  {
+    "Ingredient_ID": 9004,
+    "Ingredient": "brandy",
+    "Generic_Name": "Brandy",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Brandy",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Cognac_glass.jpg/330px-Cognac_glass.jpg",
+    "Frequency": 205
+  },
+  {
+    "Ingredient_ID": 9005,
+    "Ingredient": "champagne",
+    "Generic_Name": "Sparkling wine",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Champagne",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Glass_of_champagne.jpg/330px-Glass_of_champagne.jpg",
+    "Frequency": 200
+  },
+  {
+    "Ingredient_ID": 9006,
+    "Ingredient": "dry vermouth",
+    "Generic_Name": "Vermouth",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Vermouth",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Four_bottles_of_vermouth.jpg/330px-Four_bottles_of_vermouth.jpg",
+    "Frequency": 195
+  },
+  {
+    "Ingredient_ID": 9007,
+    "Ingredient": "aperol",
+    "Generic_Name": "Liqueur",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Aperol",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Aperol_Logo.svg/330px-Aperol_Logo.svg.png",
+    "Frequency": 190
+  },
+  {
+    "Ingredient_ID": 9008,
+    "Ingredient": "amaretto",
+    "Generic_Name": "Liqueur",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Amaretto",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Amaretto_Bottles_4.JPG/330px-Amaretto_Bottles_4.JPG",
+    "Frequency": 185
+  },
+  {
+    "Ingredient_ID": 9009,
+    "Ingredient": "coffee liqueur",
+    "Generic_Name": "Liqueur",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/List_of_liqueur_brands",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/ManyAmari.jpg/330px-ManyAmari.jpg",
+    "Frequency": 180
+  },
+  {
+    "Ingredient_ID": 9010,
+    "Ingredient": "irish cream",
+    "Generic_Name": "Cream liqueur",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Irish_cream",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Carolans.jpg/330px-Carolans.jpg",
+    "Frequency": 175
+  },
+  {
+    "Ingredient_ID": 9011,
+    "Ingredient": "blue curacao",
+    "Generic_Name": "Liqueur",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Cura%C3%A7ao_(liqueur)",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/2020_Bols_Blue.jpg/330px-2020_Bols_Blue.jpg",
+    "Frequency": 170
+  },
+  {
+    "Ingredient_ID": 9012,
+    "Ingredient": "angostura bitters",
+    "Generic_Name": "Bitters",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Angostura_bitters",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/Angostura_aromatic_bitters_dD.jpg/330px-Angostura_aromatic_bitters_dD.jpg",
+    "Frequency": 165
+  },
+  {
+    "Ingredient_ID": 9013,
+    "Ingredient": "ginger beer",
+    "Generic_Name": "Mixer",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Ginger_beer",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Ginger_beer_bottle_assortment.jpg/330px-Ginger_beer_bottle_assortment.jpg",
+    "Frequency": 160
+  },
+  {
+    "Ingredient_ID": 9014,
+    "Ingredient": "heavy cream",
+    "Generic_Name": "Cream",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Cream",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/01_Mmm..._Apple_Crisp_with_Whipped_Cream.jpg/330px-01_Mmm..._Apple_Crisp_with_Whipped_Cream.jpg",
+    "Frequency": 155
+  },
+  {
+    "Ingredient_ID": 9015,
+    "Ingredient": "espresso",
+    "Generic_Name": "Coffee",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Espresso",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Tazzina_di_caff%C3%A8_a_Ventimiglia.jpg/330px-Tazzina_di_caff%C3%A8_a_Ventimiglia.jpg",
+    "Frequency": 150
+  },
+  {
+    "Ingredient_ID": 9016,
+    "Ingredient": "rosemary",
+    "Generic_Name": "Herb",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Rosemary",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Rosemary_in_bloom.JPG/330px-Rosemary_in_bloom.JPG",
+    "Frequency": 145
+  },
+  {
+    "Ingredient_ID": 9017,
+    "Ingredient": "pineapple juice",
+    "Generic_Name": "Juice",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Pineapple_juice",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Batido_de_pi%C3%B1a.jpg/330px-Batido_de_pi%C3%B1a.jpg",
+    "Frequency": 140
+  },
+  {
+    "Ingredient_ID": 9018,
+    "Ingredient": "cranberry juice",
+    "Generic_Name": "Juice",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Cranberry_juice",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Cranberry_juice_in_a_cup.jpg/330px-Cranberry_juice_in_a_cup.jpg",
+    "Frequency": 135
+  },
+  {
+    "Ingredient_ID": 9019,
+    "Ingredient": "tomato juice",
+    "Generic_Name": "Juice",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Tomato_juice",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Tomato_juice_316744.jpg/330px-Tomato_juice_316744.jpg",
+    "Frequency": 130
+  },
+  {
+    "Ingredient_ID": 9020,
+    "Ingredient": "grapefruit juice",
+    "Generic_Name": "Juice",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Grapefruit_juice",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Israel_Batch_3_%282%29.JPG/330px-Israel_Batch_3_%282%29.JPG",
+    "Frequency": 125
+  },
+  {
+    "Ingredient_ID": 9021,
+    "Ingredient": "apple juice",
+    "Generic_Name": "Juice",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Apple_juice",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Apfelsaft_im_Glas.jpg/330px-Apfelsaft_im_Glas.jpg",
+    "Frequency": 120
+  },
+  {
+    "Ingredient_ID": 9022,
+    "Ingredient": "coconut cream",
+    "Generic_Name": "Coconut",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Coconut_milk",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Cononut_milk.JPG/330px-Cononut_milk.JPG",
+    "Frequency": 115
+  },
+  {
+    "Ingredient_ID": 9023,
+    "Ingredient": "ginger ale",
+    "Generic_Name": "Mixer",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Ginger_ale",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Vernors_ginger_ale.jpg/330px-Vernors_ginger_ale.jpg",
+    "Frequency": 110
+  },
+  {
+    "Ingredient_ID": 9024,
+    "Ingredient": "tonic water",
+    "Generic_Name": "Mixer",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Tonic_water",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Tonic_water_uv.jpg/330px-Tonic_water_uv.jpg",
+    "Frequency": 105
+  },
+  {
+    "Ingredient_ID": 9025,
+    "Ingredient": "cola",
+    "Generic_Name": "Mixer",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Cola",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Glass_of_Cola.jpg/330px-Glass_of_Cola.jpg",
+    "Frequency": 100
+  },
+  {
+    "Ingredient_ID": 9026,
+    "Ingredient": "honey",
+    "Generic_Name": "Sweetener",
+    "Wikipedia_Link": "https://en.wikipedia.org/wiki/Honey",
+    "Wikipedia_Img_Link": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Runny_hunny.jpg/330px-Runny_hunny.jpg",
+    "Frequency": 95
   }
 ]

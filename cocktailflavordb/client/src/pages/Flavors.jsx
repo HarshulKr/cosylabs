@@ -198,7 +198,7 @@ export function Flavors({ onViewFlavor, onShowPlaceholder }) {
                 placeholder="Search flavor compound (e.g. Limonene)..."
                 className="w-full pl-12 pr-6 py-4 bg-white/95 dark:bg-zinc-900/90 backdrop-blur-md border border-white/20 dark:border-zinc-800/80 rounded-full text-base font-medium text-ink dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-accent-coral/40 transition-all shadow-xl"
               />
-              <Search size={20} className="absolute left-4.5 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500" />
+              <Search size={20} className="absolute left-5 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500" />
             </div>
           </form>
         </div>
@@ -252,7 +252,17 @@ export function Flavors({ onViewFlavor, onShowPlaceholder }) {
                   return (
                     <div
                       key={pubchemId}
-                      className="bg-white dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800/80 rounded-[2rem] shadow-sm hover:shadow-md hover:scale-[1.01] transition-all duration-300 flex flex-col justify-between p-5 text-center min-h-[350px]"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`View ${name} profile`}
+                      onClick={() => onViewFlavor && onViewFlavor(pubchemId)}
+                      onKeyDown={(e) => {
+                        if ((e.key === 'Enter' || e.key === ' ') && onViewFlavor) {
+                          e.preventDefault();
+                          onViewFlavor(pubchemId);
+                        }
+                      }}
+                      className="bg-white dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800/80 rounded-[2rem] shadow-sm cursor-pointer hover:shadow-xl hover:border-accent-coral/40 hover:scale-[1.015] transition-all duration-300 flex flex-col justify-between p-5 text-center min-h-[320px] focus:outline-none focus:ring-2 focus:ring-accent-coral/40"
                     >
                       {/* Molecule Image Placeholder */}
                       <div className="w-full h-36 rounded-2xl overflow-hidden bg-zinc-50 dark:bg-zinc-950 flex items-center justify-center p-3 select-none">
@@ -282,22 +292,12 @@ export function Flavors({ onViewFlavor, onShowPlaceholder }) {
                           href={`https://pubchem.ncbi.nlm.nih.gov/compound/${pubchemId}`}
                           target="_blank"
                           rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
                           className="text-[10px] font-bold px-3 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200/80 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-500 dark:text-zinc-400 hover:text-accent-coral dark:hover:text-white transition-all uppercase tracking-wider inline-flex items-center gap-1"
                         >
                           PubChem
                           <ExternalLink size={10} />
                         </a>
-                      </div>
-
-                      {/* View More Trigger Button */}
-                      <div className="mt-5 w-full">
-                        <button
-                          type="button"
-                          onClick={() => onViewFlavor && onViewFlavor(pubchemId)}
-                          className="w-full py-2.5 rounded-xl bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-800/40 dark:hover:bg-zinc-800 border border-zinc-200/40 dark:border-zinc-700/40 text-xs font-bold text-zinc-500 dark:text-zinc-400 hover:text-accent-coral dark:hover:text-white transition-all tracking-wider"
-                        >
-                          View more
-                        </button>
                       </div>
                     </div>
                   );
