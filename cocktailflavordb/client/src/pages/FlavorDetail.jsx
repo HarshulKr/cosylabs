@@ -36,19 +36,12 @@ const getCocktailImage = (cocktail) => {
   if (id && id >= 100000 && id < 110000) {
     return getImageUrl(`allrecipes_${id - 100000}`);
   }
-  return publicAsset('/logo.png');
+  return publicAsset('/cocktails_background.webp');
 };
 
 const getIngredientImage = (ing) => {
-  if (ing.image) return ing.image;
-  
-  const id = Number(ing.id || ing.Ingredient_ID);
-  if (id === 0) return 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Lime_Blossom.jpg/220px-Lime_Blossom.jpg';
-  if (id === 2) return 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/P1030323.JPG/250px-P1030323.JPG';
-  if (id === 3) return 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Orange_juice_1_edit1.jpg/220px-Orange_juice_1_edit1.jpg';
-  if (id === 4) return 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/DecaturGins.jpg/250px-DecaturGins.jpg';
-  
-  return publicAsset('/ingredient_placeholder.jpg');
+  if (!ing) return publicAsset('/inplace.png');
+  return ing.Wikipedia_Img_Link || ing.image || publicAsset('/inplace.png');
 };
 
 function InfoTile({ icon: Icon, label, value }) {
@@ -325,7 +318,7 @@ export function FlavorDetail({ pubchemId, onBack, onViewCocktail, onViewIngredie
                           loading="lazy"
                           className="w-full h-full object-cover group-hover/card:scale-105 transition-all duration-500"
                           onError={(e) => {
-                            e.target.src = publicAsset('/logo.png');
+                            e.target.src = publicAsset('/cocktails_background.webp');
                           }}
                         />
                       </div>

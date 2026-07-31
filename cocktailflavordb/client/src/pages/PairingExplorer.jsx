@@ -32,21 +32,31 @@ const getWikiUrl = (link) => {
   return `https://en.wikipedia.org/wiki/${encodeURIComponent(link)}`;
 };
 
+const isBadCocktailImage = (url) => {
+  if (!url || typeof url !== 'string') return true;
+  const lower = url.toLowerCase();
+  return lower.includes('socialandcocktail') || lower.includes('social_and_cocktail') || lower.includes('social-and-cocktail') || lower.includes('placeholder');
+};
+
 const getCocktailImage = (cocktail) => {
-  if (!cocktail) return publicAsset('/logo.png');
-  if (cocktail.image) return cocktail.image;
+  if (!cocktail) return publicAsset('/cocktails_background.webp');
+  const image = cocktail.image || cocktail.Image_URL || cocktail.image_url;
+  if (image && !isBadCocktailImage(image)) return image;
   const imageId = cocktail.Image_ID || cocktail.image_id || cocktail.imageId;
-  if (imageId) return getImageUrl(imageId);
-  
+  if (imageId && !isBadCocktailImage(imageId)) {
+    const url = getImageUrl(imageId);
+    if (!isBadCocktailImage(url)) return url;
+  }
   const id = cocktail.Cocktail_ID || cocktail.id;
   if (id && id >= 100000 && id < 110000) {
-    return getImageUrl(`allrecipes_${id - 100000}`);
+    const url = getImageUrl(`allrecipes_${id - 100000}`);
+    if (!isBadCocktailImage(url)) return url;
   }
-  return publicAsset('/logo.png');
+  return publicAsset('/cocktails_background.webp');
 };
 
 const getIngredientImage = (ing) => {
-  if (!ing) return publicAsset('/ingredient_placeholder.jpg');
+  if (!ing) return publicAsset('/inplace.png');
   if (ing.image) return ing.image;
   const wikiImg = ing.Wikipedia_Img_Link || ing.wikipedia_img_link;
   if (wikiImg) return wikiImg;
@@ -59,7 +69,7 @@ const getIngredientImage = (ing) => {
   if (id === 12) return 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Mentha_arvensis_2017-09-04_1226.jpg/250px-Mentha_arvensis_2017-09-04_1226.jpg';
   if (id === 53) return 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Mentha_spicata-IMG_6186.jpg/500px-Mentha_spicata-IMG_6186.jpg';
   
-  return publicAsset('/ingredient_placeholder.jpg');
+  return publicAsset('/inplace.png');
 };
 
 const parseMatchScore = (cocktail) => {
@@ -416,6 +426,9 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
                 src={getCocktailImage(selectedCocktail)}
                 alt={selectedCocktail?.Cocktail_Title || selectedCocktail?.name}
                 className="w-full h-full object-cover"
+                onError={(e) => {
+                  e.target.src = publicAsset('/cocktails_background.webp');
+                }}
               />
             </div>
 
@@ -469,6 +482,9 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
                               src={getCocktailImage(item)}
                               alt={title}
                               className="w-full h-full object-cover"
+                              onError={(e) => {
+                                e.target.src = publicAsset('/cocktails_background.webp');
+                              }}
                             />
                           </div>
 
@@ -608,6 +624,9 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
                 src={getIngredientImage(selectedIngredient)}
                 alt={selectedIngredient?.Ingredient || selectedIngredient?.Generic_Name}
                 className="w-full h-full object-cover"
+                onError={(e) => {
+                  e.target.src = publicAsset('/inplace.png');
+                }}
               />
             </div>
 
@@ -660,6 +679,9 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
                               src={getIngredientImage(item)}
                               alt={title}
                               className="w-full h-full object-cover"
+                              onError={(e) => {
+                                e.target.src = publicAsset('/inplace.png');
+                              }}
                             />
                           </div>
 

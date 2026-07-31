@@ -16,10 +16,48 @@ const valueOrSoon = (value) => {
   return String(value).trim();
 };
 
-const getWikiUrl = (link) => {
-  if (!link) return '';
-  if (link.startsWith('http')) return link;
-  return `https://en.wikipedia.org/wiki/${encodeURIComponent(link)}`;
+const INGREDIENT_DESCRIPTIONS = {
+  'lime juice': 'Lime juice is a fresh, tart citrus juice widely used in mixology to provide essential acidity, bright citrus aromas, and balance against sweet and alcoholic components in classic and modern cocktails.',
+  'vodka': 'Vodka is a distilled spirit composed primarily of water and ethanol. Known for its neutral flavor profile and clean finish, it serves as a versatile base spirit across a wide range of cocktail recipes.',
+  'lemon juice': 'Lemon juice is a staple citrus ingredient providing crisp tartness, vibrant acidity, and refreshing botanical notes that balance cocktails such as Sours, Fizzes, and Collinses.',
+  'orange juice': 'Orange juice brings natural sweetness, citrus aroma, and smooth fruity body to cocktails, commonly featured in Highballs, Screwdrivers, and brunch recipes.',
+  'gin': 'Gin is a distilled alcoholic spirit that derives its predominant flavor from juniper berries. It brings complex botanical, piney, and herbal notes to classic cocktails like Martinis and Gin & Tonics.',
+  'triple sec': 'Triple sec is a sweet, clear orange-flavored liqueur made from dried orange peels. It provides bright citrus aroma and fruit sweetness to cocktails like Margaritas and Cosmopolitans.',
+  'tequila': 'Tequila is a distilled beverage made from the blue agave plant in Mexico. It features earthy, agave-forward, and peppery flavor notes essential for Margaritas and Palomas.',
+  'sugar': 'Sugar is a primary sweetening agent used in cocktails to balance citrus acidity and soften spirit strength in classic recipes like the Old Fashioned and Daiquiri.',
+  'grenadine syrup': 'Grenadine syrup is a sweet, ruby-red pomegranate syrup that adds rich berry sweetness, vibrant color, and depth to tropical and non-alcoholic drinks.',
+  'sweet vermouth': 'Sweet vermouth is a fortified, aromatized wine infused with herbs and spices. It contributes rich herbal complexity, subtle bitterness, and dark fruit notes to drinks like the Manhattan and Negroni.',
+  'mint': 'Mint is an aromatic herb providing cooling menthol, herbaceous fragrance, and vibrant fresh notes to muddles, Mojitos, and Juleps.',
+  'mint leaves': 'Mint leaves provide aromatic herbal oils and cooling freshness essential for muddling into cocktails like Mojitos, Mint Juleps, and Smash recipes.',
+  'club soda': 'Club soda is carbonated water infused with minerals, adding effervescence, lightness, and clean dilution to tall highball cocktails.',
+  'bourbon whiskey': 'Bourbon is an American whiskey aged in charred oak barrels. It delivers rich vanilla, caramel, oak, and warm spice flavors to drinks like the Old Fashioned and Manhattan.',
+  'scotch whisky': 'Scotch whisky is a malt or grain whisky made in Scotland, known for complex smoky, peaty, malted grain, and woody flavor characteristics.',
+  'brandy': 'Brandy is a spirit produced by distilling wine, offering warm fruit, oak, and subtle caramel sweetness popular in classic crustas, nogs, and sidecars.',
+  'champagne': 'Champagne is a sparkling wine produced in the Champagne region of France, bringing dry effervescence, delicate bubbles, and festive crispness to Fizzes and Spritzes.',
+  'dry vermouth': 'Dry vermouth is an aromatized, fortified white wine infused with botanicals, providing crisp herbaceousness and subtle acidity essential to the Classic Dry Martini.',
+  'aperol': 'Aperol is an Italian bittersweet aperitif liqueur infused with gentian, rhubarb, and cinchona. It features vibrant orange hue and herbal bitterness key to the Aperol Spritz.',
+  'angostura bitters': 'Angostura bitters is a concentrated aromatic bitter made from gentian, herbs, and spices. Just a few dashes add profound depth, complexity, and aroma to cocktails.',
+  'ginger beer': 'Ginger beer is a spicy, carbonated non-alcoholic beverage brewed with ginger root, delivering fiery warmth and effervescence to Mules and Dark & Stormies.'
+};
+
+const getIngredientDescription = (ingredient) => {
+  if (ingredient?.Description && String(ingredient.Description).trim() !== '' && !ingredient.Description.includes('No description profile available')) {
+    return String(ingredient.Description).trim();
+  }
+  const name = (ingredient?.Ingredient || ingredient?.name || '').toLowerCase().trim();
+  if (INGREDIENT_DESCRIPTIONS[name]) {
+    return INGREDIENT_DESCRIPTIONS[name];
+  }
+  const generic = ingredient?.Generic_Name || ingredient?.category || 'beverage';
+  const nameCap = name ? name.charAt(0).toUpperCase() + name.slice(1) : 'This ingredient';
+  return `${nameCap} is a key ${generic.toLowerCase()} ingredient featured across cocktail recipes in our database. It provides distinct aroma profiles and character that contribute to balanced cocktail craftsmanship.`;
+};
+
+const getWikiUrl = (link, name) => {
+  if (link && link.startsWith('http')) return link;
+  if (link) return `https://en.wikipedia.org/wiki/${encodeURIComponent(link)}`;
+  const searchName = name || 'Ingredient';
+  return `https://en.wikipedia.org/wiki/${encodeURIComponent(searchName)}`;
 };
 
 const getCocktailImage = (cocktail) => {
@@ -224,9 +262,9 @@ export function IngredientDetail({ ingredientRef, onBack, onViewCocktail, onView
 
   const ingredientName = ingredient.Ingredient || 'Ingredient Profile';
   const nameCapitalized = ingredientName.charAt(0).toUpperCase() + ingredientName.slice(1);
-  const imgUrl = ingredient.Wikipedia_Img_Link || publicAsset('/ingredient_placeholder.jpg');
-  const wikiUrl = getWikiUrl(ingredient.Wikipedia_Link);
-  const description = ingredient.Description || 'No description profile available in database repository yet.';
+  const imgUrl = ingredient.Wikipedia_Img_Link || publicAsset('/inplace.png');
+  const wikiUrl = getWikiUrl(ingredient.Wikipedia_Link, nameCapitalized);
+  const description = getIngredientDescription(ingredient);
 
   // Pagination bounds
   const ITEMS_PER_PAGE = 4;
@@ -268,7 +306,7 @@ export function IngredientDetail({ ingredientRef, onBack, onViewCocktail, onView
               alt={nameCapitalized}
               className="w-full h-full object-cover"
               onError={(e) => {
-                e.target.src = publicAsset('/ingredient_placeholder.jpg');
+                e.target.src = publicAsset('/inplace.png');
               }}
             />
           </div>

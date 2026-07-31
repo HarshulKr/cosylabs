@@ -31,21 +31,31 @@ const TOP_COMPOUND_SUGGESTIONS = [
   { id: 'f_9862', name: 'Alpha-Pinene' }
 ];
 
+const isBadCocktailImage = (url) => {
+  if (!url || typeof url !== 'string') return true;
+  const lower = url.toLowerCase();
+  return lower.includes('socialandcocktail') || lower.includes('social_and_cocktail') || lower.includes('social-and-cocktail') || lower.includes('placeholder');
+};
+
 const getCocktailImage = (cocktail) => {
-  if (!cocktail) return publicAsset('/logo.png');
-  if (cocktail.image) return cocktail.image;
+  if (!cocktail) return publicAsset('/cocktails_background.webp');
+  const image = cocktail.image || cocktail.Image_URL || cocktail.image_url;
+  if (image && !isBadCocktailImage(image)) return image;
   const imageId = cocktail.image_id || cocktail.Image_ID || cocktail.imageId;
-  if (imageId) return getImageUrl(imageId);
-  
+  if (imageId && !isBadCocktailImage(imageId)) {
+    const url = getImageUrl(imageId);
+    if (!isBadCocktailImage(url)) return url;
+  }
   const id = cocktail.id || cocktail.Cocktail_ID;
   if (id && id >= 100000 && id < 110000) {
-    return getImageUrl(`allrecipes_${id - 100000}`);
+    const url = getImageUrl(`allrecipes_${id - 100000}`);
+    if (!isBadCocktailImage(url)) return url;
   }
-  return publicAsset('/logo.png');
+  return publicAsset('/cocktails_background.webp');
 };
 
 const getIngredientImage = (ing) => {
-  if (!ing) return publicAsset('/ingredient_placeholder.jpg');
+  if (!ing) return publicAsset('/inplace.png');
   if (ing.image) return ing.image;
   
   const id = Number(ing.id || ing.Ingredient_ID);
@@ -55,7 +65,7 @@ const getIngredientImage = (ing) => {
   if (id === 3 || name === 'orange juice') return 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Orange_juice_1_edit1.jpg/220px-Orange_juice_1_edit1.jpg';
   if (id === 4 || name === 'gin') return 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/DecaturGins.jpg/250px-DecaturGins.jpg';
   
-  return publicAsset('/ingredient_placeholder.jpg');
+  return publicAsset('/inplace.png');
 };
 
 export function FlavorNetwork({ onBack, onViewCocktail, onViewIngredient, onViewFlavor }) {
@@ -493,89 +503,15 @@ export function FlavorNetwork({ onBack, onViewCocktail, onViewIngredient, onView
           </div>
         </GlassCard>
 
-        {/* 5. RELATIONSHIP INSPECTOR */}
-        {selectedNode ? (
-          <GlassCard className="p-6 border border-white/50 dark:border-zinc-800/80 bg-white/60 dark:bg-zinc-900/60 rounded-[2rem] shadow-xl text-left space-y-4 animate-fade-in">
-            <div className="flex items-center justify-between border-b border-zinc-250/20 dark:border-zinc-800/40 pb-2.5 select-none">
-              <div className="flex items-center gap-2">
-                <Info size={16} className="text-accent-coral" />
-                <span className="text-xs uppercase tracking-widest font-black text-accent-coral">
-                  Relationship Inspector
-                </span>
-              </div>
-              <span className={`text-[9px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full
-                ${selectedNode.type === 'cocktail' ? 'bg-node-cocktail/10 text-node-cocktail' : 
-                  selectedNode.type === 'ingredient' ? 'bg-node-ingredient/10 text-node-ingredient' : 'bg-node-compound/10 text-node-compound'}
-              `}>
-                {selectedNode.type}
-              </span>
-            </div>
-
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              <div className="space-y-1">
-                <h4 className="text-xl font-black text-ink dark:text-zinc-200 capitalize">
-                  {selectedNode.name}
-                </h4>
-                
-                {/* Basic Information description snippet */}
-                <div className="text-xs leading-relaxed text-ink-muted dark:text-zinc-400 font-medium">
-                  {selectedNode.type === 'cocktail' && (
-                    <p>
-                      This cocktail is rated ⭐ {parseFloat(details?.rating || 4.5).toFixed(1)} by users. Explore its recipes and connections in the gallery below.
-                    </p>
-                  )}
-                  {selectedNode.type === 'ingredient' && (
-                    <p>
-                      A core ingredient belonging to category "{details?.category || 'Ingredient'}". Mapped to flavor compounds and pairing groups.
-                    </p>
-                  )}
-                  {selectedNode.type === 'compound' && (
-                    <p>
-                      Chemical formula: {details?.formula || 'N/A'} • Molecular Weight: {details?.weight || 'N/A'} g/mol. Represents flavor molecules that create aroma signatures.
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* Action Button: Focus Network on this Node */}
-              <Button
-                variant="secondary"
-                onClick={handleFocusSelected}
-                className="py-1.5 px-4 text-xs font-bold uppercase tracking-wider whitespace-nowrap"
-              >
-                Focus Network
-              </Button>
-            </div>
-
-            {/* Network Statistics for selected node */}
-            <div className="pt-3 border-t border-zinc-200/10 dark:border-zinc-800/20 flex gap-4 select-none">
-              <div className="bg-zinc-100/50 dark:bg-zinc-900/40 px-4 py-2 rounded-xl border border-zinc-200/10 text-center">
-                <span className="text-sm font-extrabold text-ink dark:text-zinc-250">
-                  {graphData.links.filter(l => {
-                    const sourceId = typeof l.source === 'object' ? l.source.id : l.source;
-                    const targetId = typeof l.target === 'object' ? l.target.id : l.target;
-                    return sourceId === selectedNode.id || targetId === selectedNode.id;
-                  }).length}
-                </span>
-                <p className="text-[8px] text-zinc-500 uppercase tracking-wider font-extrabold mt-0.5">Connections</p>
-              </div>
-            </div>
-          </GlassCard>
-        ) : (
-          <GlassCard className="p-6 border border-white/50 dark:border-zinc-800/80 bg-white/60 dark:bg-zinc-900/60 rounded-[2rem] shadow-xl text-center py-12">
-            <p className="text-xs text-zinc-450 italic">Select a node in the graph above to inspect its relationship profile.</p>
-          </GlassCard>
-        )}
-
-        {/* 6. CONNECTED ENTITIES GALLERY */}
+        {/* 5. ASSOCIATED ENTITIES GALLERY */}
         {selectedNode && (
           <GlassCard className="p-6 border border-white/50 dark:border-zinc-800/80 bg-white/60 dark:bg-zinc-900/60 rounded-[2rem] shadow-xl text-left space-y-6">
             <div className="border-b border-zinc-250/20 dark:border-zinc-800/40 pb-3 flex justify-between items-center select-none">
               <div>
                 <h3 className="text-sm uppercase font-extrabold tracking-widest text-ink-muted dark:text-zinc-500">
-                  Connected Entities Gallery
+                  Associated Entities Gallery
                 </h3>
-                <p className="text-[10px] text-zinc-400 mt-0.5">Direct connections for {selectedNode.name}</p>
+                <p className="text-[10px] text-zinc-400 mt-0.5">Direct associated entities for {selectedNode.name}</p>
               </div>
               <span className="text-xs font-semibold text-ink-muted dark:text-zinc-400">
                 Total: {galleryConnections.length}
@@ -625,7 +561,7 @@ export function FlavorNetwork({ onBack, onViewCocktail, onViewIngredient, onView
                                 e.target.src = type === 'compound' 
                                   ? publicAsset('/flavor_placeholder.jpg') 
                                   : type === 'ingredient' 
-                                    ? publicAsset('/ingredient_placeholder.jpg') 
+                                    ? publicAsset('/inplace.png') 
                                     : publicAsset('/logo.png');
                               }}
                             />

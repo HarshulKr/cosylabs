@@ -10,17 +10,27 @@ export const getCocktailTitle = (cocktail) => (
   cocktail?.Cocktail_Title || cocktail?.title || cocktail?.name || 'Unknown Cocktail'
 );
 
+export const isBadCocktailImage = (url) => {
+  if (!url || typeof url !== 'string') return true;
+  const lower = url.toLowerCase();
+  return lower.includes('socialandcocktail') || lower.includes('social_and_cocktail') || lower.includes('social-and-cocktail') || lower.includes('placeholder');
+};
+
 export const getCocktailImage = (cocktail) => {
-  if (!cocktail) return publicAsset('/logo.png');
+  if (!cocktail) return publicAsset('/cocktails_background.webp');
   const image = cocktail.Image_URL || cocktail.image_url || cocktail.image;
-  if (image) return image;
+  if (image && !isBadCocktailImage(image)) return image;
   const imageId = cocktail.Image_ID || cocktail.image_id || cocktail.imageId;
-  if (imageId) return getImageUrl(imageId);
+  if (imageId) {
+    const url = getImageUrl(imageId);
+    if (!isBadCocktailImage(url)) return url;
+  }
   const id = getCocktailId(cocktail);
   if (id && id >= 100000 && id < 110000) {
-    return getImageUrl(`allrecipes_${id - 100000}`);
+    const url = getImageUrl(`allrecipes_${id - 100000}`);
+    if (!isBadCocktailImage(url)) return url;
   }
-  return publicAsset('/logo.png');
+  return publicAsset('/cocktails_background.webp');
 };
 
 /**
@@ -28,13 +38,16 @@ export const getCocktailImage = (cocktail) => {
  * search results, cocktails catalog and carousel). The whole card is
  * clickable — there is no separate "view recipe" button.
  */
-export function CocktailCard({ cocktail, onView }) {
+export function CocktailCard({ cocktail, onView, isDullWhenUnrated = false }) {
   const title = getCocktailTitle(cocktail);
-  const rating = parseFloat(cocktail?.Ratings || cocktail?.rating || 0).toFixed(1);
+  const rawRating = parseFloat(cocktail?.Ratings || cocktail?.rating || 0);
+  const showRating = rawRating > 0;
+  const rating = rawRating.toFixed(1);
   const votes = Number(cocktail?.Votes || cocktail?.votes || 0);
   const category = cocktail?.Categories || cocktail?.Category || cocktail?.category || 'Cocktail';
   const image = getCocktailImage(cocktail);
 
+  const isDull = isDullWhenUnrated && !showRating;
   const activate = () => onView && onView(cocktail);
 
   return (
@@ -49,7 +62,9 @@ export function CocktailCard({ cocktail, onView }) {
           activate();
         }
       }}
-      className="flex flex-col p-4 h-full border border-white/50 dark:border-zinc-800/80 cursor-pointer group/card hover:border-accent-coral/40 hover:shadow-xl hover:scale-[1.015] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-accent-coral/40"
+      className={`flex flex-col p-4 h-full border cursor-pointer group/card hover:border-accent-coral/40 hover:shadow-xl hover:scale-[1.015] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-accent-coral/40 ${
+        isDull ? 'opacity-70 saturate-65 hover:opacity-100 hover:saturate-100 border-zinc-300/40 dark:border-zinc-800/40' : 'border-white/50 dark:border-zinc-800/80'
+      }`}
     >
       {/* Image with rating badge */}
       <div className="w-full h-40 sm:h-44 rounded-xl overflow-hidden relative shadow-inner select-none">
@@ -59,13 +74,19 @@ export function CocktailCard({ cocktail, onView }) {
           loading="lazy"
           className="w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-500"
           onError={(e) => {
-            e.target.src = publicAsset('/logo.png');
+            e.target.src = publicAsset('/cocktails_background.webp');
           }}
         />
-        <div className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-sm text-yellow-400 text-[10px] font-bold flex items-center gap-1">
-          <Star size={9} fill="currentColor" />
-          <span>{rating}</span>
-        </div>
+        {showRating ? (
+          <div className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-sm text-yellow-400 text-[10px] font-bold flex items-center gap-1 shadow-md">
+            <Star size={9} fill="currentColor" />
+            <span>{rating}</span>
+          </div>
+        ) : isDullWhenUnrated ? (
+          <div className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-black/50 backdrop-blur-sm text-zinc-300 text-[9px] font-medium tracking-wider uppercase">
+            Unrated
+          </div>
+        ) : null}
       </div>
 
       {/* Title block */}

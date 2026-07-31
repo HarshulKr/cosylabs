@@ -14,7 +14,7 @@ export const getIngredientName = (ingredient) => (
 export function IngredientCard({ ingredient, onView }) {
   const name = getIngredientName(ingredient);
   const nameCapitalized = name.charAt(0).toUpperCase() + name.slice(1);
-  const image = ingredient?.Wikipedia_Img_Link || publicAsset('/ingredient_placeholder.jpg');
+  const image = ingredient?.Wikipedia_Img_Link || publicAsset('/inplace.png');
   const generic = ingredient?.Generic_Name || 'Ingredient';
   const frequency = Number(ingredient?.Frequency || 0);
 
@@ -41,7 +41,7 @@ export function IngredientCard({ ingredient, onView }) {
           loading="lazy"
           className="w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-500"
           onError={(e) => {
-            e.target.src = publicAsset('/ingredient_placeholder.jpg');
+            e.target.src = publicAsset('/inplace.png');
           }}
         />
       </div>

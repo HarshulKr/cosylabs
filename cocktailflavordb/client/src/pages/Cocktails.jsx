@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
-import { Search, SlidersHorizontal, ChevronRight, ChevronLeft } from 'lucide-react';
+import { Search, SlidersHorizontal, ChevronRight, ChevronLeft, Star } from 'lucide-react';
 import { apiClient } from '../lib/apiClient';
 import { publicAsset } from '../lib/publicAsset';
 import { useSessionState } from '../hooks/useSessionState';
@@ -21,6 +21,14 @@ const CATEGORIES = [
   'Non-Alcoholic'
 ];
 
+const RATINGS = [
+  { label: 'All Ratings', value: 0 },
+  { label: '⭐ 4.5 & above', value: 4.5 },
+  { label: '⭐ 4.0 & above', value: 4.0 },
+  { label: '⭐ 3.5 & above', value: 3.5 },
+  { label: '⭐ 3.0 & above', value: 3.0 }
+];
+
 const TOP_COCKTAILS = ['Old Fashioned', 'Mojito', 'Margarita', 'Martini', 'Whiskey Sour'];
 
 export function Cocktails({ onViewCocktail }) {
@@ -34,6 +42,7 @@ export function Cocktails({ onViewCocktail }) {
   // Search Catalog states
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useSessionState('cocktails_selectedCategory', 'All Category');
+  const [selectedRating, setSelectedRating] = useSessionState('cocktails_selectedRating', 0);
   const [searchResults, setSearchResults] = useState([]);
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchError, setSearchError] = useState(null);
@@ -129,26 +138,81 @@ export function Cocktails({ onViewCocktail }) {
     };
   }, [searchQuery]);
 
-  const executeSearch = async (targetPage = 1, categoryOverride = selectedCategory, queryOverride = searchQuery) => {
+  const executeSearch = async (
+    targetPage = 1,
+    categoryOverride = selectedCategory,
+    queryOverride = searchQuery,
+    ratingOverride = selectedRating
+  ) => {
     setSearchLoading(true);
     setSearchError(null);
     setHasSearched(true);
     setSearchPage(targetPage);
 
     try {
-      const data = await apiClient.get('/cocktails/catalog', {
-        params: {
-          q: queryOverride,
-          category: categoryOverride,
-          page: targetPage,
-          pageSize: 10
+      const minRating = parseFloat(ratingOverride);
+
+      const [catalogRes, topRatedRes] = await Promise.allSettled([
+        apiClient.get('/cocktails/catalog', {
+          params: {
+            q: queryOverride,
+            category: categoryOverride,
+            page: 1,
+            pageSize: 50
+          }
+        }),
+        minRating > 0 ? apiClient.get('/cocktails/top-rated', { params: { limit: 50 } }) : Promise.resolve([])
+      ]);
+
+      const catalogList = catalogRes.status === 'fulfilled' ? (Array.isArray(catalogRes.value) ? catalogRes.value : catalogRes.value?.results || []) : [];
+      const topRatedList = topRatedRes.status === 'fulfilled' ? (Array.isArray(topRatedRes.value) ? topRatedRes.value : []) : [];
+
+      const matchingTopRated = topRatedList.filter(item => {
+        const itemRating = parseFloat(item.Ratings || item.rating || 0);
+        if (itemRating < minRating) return false;
+
+        if (queryOverride.trim()) {
+          const q = queryOverride.toLowerCase().trim();
+          const name = (item.Cocktail_Title || item.title || item.name || '').toLowerCase();
+          if (!name.includes(q)) return false;
+        }
+
+        if (categoryOverride && !/^all\b/i.test(categoryOverride)) {
+          const cat = (item.Categories || item.Category || item.category || '').toLowerCase();
+          const catQuery = categoryOverride.toLowerCase().replace('cocktails', '').trim();
+          if (!cat.includes(catQuery)) return false;
+        }
+
+        return true;
+      });
+
+      const existingIds = new Set(matchingTopRated.map(getCocktailId));
+      const combined = [...matchingTopRated];
+
+      catalogList.forEach(item => {
+        const id = getCocktailId(item);
+        if (!existingIds.has(id)) {
+          const itemRating = parseFloat(item.Ratings || item.rating);
+          if (minRating > 0 && !isNaN(itemRating) && itemRating > 0 && itemRating < minRating) {
+            return;
+          }
+          combined.push(item);
+          existingIds.add(id);
         }
       });
 
-      const list = Array.isArray(data) ? data : data?.results || [];
-      setSearchResults(list);
-      setSearchTotalResults(Array.isArray(data) ? data.length : data?.total_results || list.length);
-      setSearchTotalPages(Array.isArray(data) ? 1 : data?.total_pages || Math.max(1, Math.ceil((data?.total_results || list.length) / 10)));
+      combined.sort((a, b) => {
+        const rA = parseFloat(a.Ratings || a.rating || 0);
+        const rB = parseFloat(b.Ratings || b.rating || 0);
+        return rB - rA;
+      });
+
+      const startIndex = (targetPage - 1) * 12;
+      const paginated = combined.slice(startIndex, startIndex + 12);
+
+      setSearchResults(paginated);
+      setSearchTotalResults(combined.length);
+      setSearchTotalPages(Math.max(1, Math.ceil(combined.length / 12)));
     } catch (error) {
       setSearchError(error.message || 'An error occurred during cocktail search.');
       setSearchResults([]);
@@ -165,7 +229,7 @@ export function Cocktails({ onViewCocktail }) {
 
   const handleCategorySelect = (category) => {
     setSelectedCategory(category);
-    executeSearch(1, category);
+    executeSearch(1, category, searchQuery, selectedRating);
   };
 
   const handleLoadMoreCarousel = () => {
@@ -230,7 +294,7 @@ export function Cocktails({ onViewCocktail }) {
                         e.preventDefault();
                         setSearchQuery(item);
                         setShowSuggestions(false);
-                        executeSearch(1, selectedCategory, item);
+                        executeSearch(1, selectedCategory, item, selectedRating);
                       }}
                       className="w-full text-left px-5 py-3 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-ink-muted hover:text-ink dark:text-zinc-400 dark:hover:text-zinc-200 transition-all select-none"
                     >
@@ -241,20 +305,40 @@ export function Cocktails({ onViewCocktail }) {
               )}
             </div>
 
-            <div className="relative md:w-[245px]">
+            <div className="relative md:w-[200px]">
               <select
                 value={selectedCategory}
                 onChange={(event) => handleCategorySelect(event.target.value)}
-                className="w-full appearance-none pl-11 pr-10 py-3.5 rounded-2xl bg-white/15 dark:bg-black/45 border border-white/25 dark:border-zinc-700/50 backdrop-blur-md focus:outline-none focus:ring-2 focus:ring-accent-coral/40 text-sm font-bold text-white"
+                className="w-full appearance-none pl-11 pr-10 py-3.5 rounded-2xl bg-white/15 dark:bg-black/45 border border-white/25 dark:border-zinc-700/50 backdrop-blur-md focus:outline-none focus:ring-2 focus:ring-accent-coral/40 text-sm font-bold text-white cursor-pointer"
               >
                 {CATEGORIES.map((category) => (
-                  <option key={category} value={category} className="text-ink">
+                  <option key={category} value={category} className="text-ink dark:bg-zinc-900 dark:text-zinc-200">
                     {category}
                   </option>
                 ))}
               </select>
-              <SlidersHorizontal className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-300" size={17} />
+              <SlidersHorizontal className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-300 pointer-events-none" size={17} />
               <ChevronRight className="absolute right-4 top-1/2 -translate-y-1/2 rotate-90 text-zinc-300 pointer-events-none" size={16} />
+            </div>
+
+            <div className="relative md:w-[170px]">
+              <select
+                value={selectedRating}
+                onChange={(event) => {
+                  const val = parseFloat(event.target.value);
+                  setSelectedRating(val);
+                  executeSearch(1, selectedCategory, searchQuery, val);
+                }}
+                className="w-full appearance-none pl-10 pr-8 py-3.5 rounded-2xl bg-white/15 dark:bg-black/45 border border-white/25 dark:border-zinc-700/50 backdrop-blur-md focus:outline-none focus:ring-2 focus:ring-accent-coral/40 text-sm font-bold text-white cursor-pointer"
+              >
+                {RATINGS.map((r) => (
+                  <option key={r.value} value={r.value} className="text-ink dark:bg-zinc-900 dark:text-zinc-200">
+                    {r.label}
+                  </option>
+                ))}
+              </select>
+              <Star className="absolute left-3.5 top-1/2 -translate-y-1/2 text-yellow-400 pointer-events-none" size={16} fill="currentColor" />
+              <ChevronRight className="absolute right-3 top-1/2 -translate-y-1/2 rotate-90 text-zinc-300 pointer-events-none" size={14} />
             </div>
 
             <Button variant="primary" type="submit" className="py-3.5 px-8 text-xs sm:text-sm uppercase tracking-widest font-bold shrink-0">
@@ -312,6 +396,7 @@ export function Cocktails({ onViewCocktail }) {
                     <CocktailCard
                       key={getCocktailId(cocktail)}
                       cocktail={cocktail}
+                      isDullWhenUnrated={selectedRating > 0}
                       onView={() => onViewCocktail(cocktail)}
                     />
                   ))}

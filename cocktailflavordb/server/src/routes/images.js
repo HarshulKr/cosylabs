@@ -11,6 +11,11 @@ router.get('/:imageId', async (req, res) => {
     return res.status(400).send('Invalid image identifier');
   }
 
+  const idLower = imageId.toLowerCase();
+  if (idLower.includes('placeholder') || idLower.includes('socialandcocktail') || idLower.includes('social_and_cocktail')) {
+    return res.status(404).send('Image blocked');
+  }
+
   const baseURL = env.COCKTAILDB_API_BASE_URL;
 
   // Format file name and append fallback extension if missing
