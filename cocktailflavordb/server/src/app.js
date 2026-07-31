@@ -118,6 +118,13 @@ app.use('/api/meta/nutrition-ranges', (req, res, next) => {
   metaRouter(req, res, next);
 });
 
+// 12. Base ingredients metadata routing (/api/meta/base-ingredients -> metaRouter's /base-ingredients)
+app.use('/api/meta/base-ingredients', (req, res, next) => {
+  const queryString = req.originalUrl.includes('?') ? `?${req.originalUrl.split('?')[1]}` : '';
+  req.url = `/base-ingredients${queryString}`;
+  metaRouter(req, res, next);
+});
+
 // Serve static frontend assets in production
 if (process.env.NODE_ENV === 'production') {
   const clientBuildPath = path.resolve(__dirname, '../../client/dist');

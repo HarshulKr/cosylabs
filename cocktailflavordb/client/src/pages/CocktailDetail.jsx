@@ -444,17 +444,17 @@ export function CocktailDetail({ cocktailRef, onBack, onViewIngredient }) {
 
         {/* Nutritional Information Section - forced to strictly two columns */}
         {availableNutritionFields.length > 0 && (
-          <GlassCard className="p-6 border border-white/50 dark:border-zinc-800/80">
-            <h2 className="text-xl font-extrabold text-ink dark:text-zinc-100 mb-5">
+          <GlassCard className="p-6 md:p-8 border border-white/50 dark:border-zinc-800/80">
+            <h2 className="text-2xl font-extrabold text-ink dark:text-zinc-100 mb-6">
               Nutritional Information
             </h2>
-            <div className="grid grid-cols-2 gap-3 max-w-xl">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {availableNutritionFields.map((field) => (
-                <div key={field} className="rounded-xl bg-white/45 dark:bg-zinc-900/60 border border-white/50 dark:border-zinc-800/70 p-4">
-                  <p className="text-[9px] uppercase tracking-widest font-extrabold text-ink-muted dark:text-zinc-500">
+                <div key={field} className="rounded-2xl bg-white/45 dark:bg-zinc-900/60 border border-white/50 dark:border-zinc-800/70 px-5 py-4">
+                  <p className="text-[10px] uppercase tracking-widest font-extrabold text-ink-muted dark:text-zinc-500">
                     {field}
                   </p>
-                  <p className="text-sm font-extrabold text-ink dark:text-zinc-100 mt-1">
+                  <p className="text-lg font-extrabold text-ink dark:text-zinc-100 mt-1.5">
                     {valueOrSoon(nutrition[field] || nutrition[field.replaceAll(' ', '_')] || nutrition[field.toLowerCase()])}
                   </p>
                 </div>

@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useState, useRef } from 'react';
-import { Search, Globe, FileText, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import { apiClient } from '../lib/apiClient';
 import { publicAsset } from '../lib/publicAsset';
 import { useSessionState } from '../hooks/useSessionState';
-import GlassCard from '../components/ui/GlassCard';
+import IngredientCard from '../components/ui/IngredientCard';
 import Button from '../components/ui/Button';
 import ErrorState from '../components/ui/ErrorState';
 import EmptyState from '../components/ui/EmptyState';
@@ -22,12 +22,6 @@ const CATEGORIES = [
 ];
 
 const TOP_INGREDIENTS = ['lime juice', 'vodka', 'lemon juice', 'orange juice', 'gin'];
-
-const getWikiUrl = (link) => {
-  if (!link) return '';
-  if (link.startsWith('http')) return link;
-  return `https://en.wikipedia.org/wiki/${encodeURIComponent(link)}`;
-};
 
 export function Ingredients({ onViewIngredient }) {
   // Carousel states
@@ -354,8 +348,8 @@ export function Ingredients({ onViewIngredient }) {
             </div>
 
             {searchLoading ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-                {[...Array(5)].map((_, index) => (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {[...Array(8)].map((_, index) => (
                   <CardSkeleton key={index} />
                 ))}
               </div>
@@ -365,70 +359,14 @@ export function Ingredients({ onViewIngredient }) {
               <EmptyState message="No matching ingredients found" subMessage="Try another ingredient name or filters." />
             ) : (
               <div className="space-y-8">
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
-                  {searchResults.map((ing) => {
-                    const wikiUrl = getWikiUrl(ing.Wikipedia_Link);
-                    const ingredientName = ing.Ingredient || 'Ingredient';
-                    const nameCapitalized = ingredientName.charAt(0).toUpperCase() + ingredientName.slice(1);
-                    const image = ing.Wikipedia_Img_Link || publicAsset('/ingredient_placeholder.jpg');
-                    
-                    return (
-                      <GlassCard
-                        key={ing.Ingredient_ID}
-                        className="flex flex-col justify-between p-4 border border-white/50 dark:border-zinc-800/80 hover:border-accent-coral/30 hover:scale-[1.01] transition-all duration-300 min-h-[300px]"
-                      >
-                        <div className="space-y-3.5">
-                          {/* Image */}
-                          <div className="w-full h-32 rounded-lg overflow-hidden relative shadow-inner select-none">
-                            <img
-                              src={image}
-                              alt={ingredientName}
-                              loading="lazy"
-                              className="w-full h-full object-cover"
-                              onError={(e) => {
-                                e.target.src = publicAsset('/ingredient_placeholder.jpg');
-                              }}
-                            />
-                          </div>
-
-                          <div className="flex flex-col text-left gap-0.5">
-                            <h4 className="text-xs font-bold text-ink dark:text-zinc-200 line-clamp-2 leading-tight">
-                              {nameCapitalized}
-                            </h4>
-                            <span className="text-[8px] text-ink-muted dark:text-zinc-500 uppercase tracking-widest font-extrabold">
-                              {ing.Generic_Name || 'Generic Ingredient'}
-                            </span>
-                            <span className="text-[9px] text-accent-coral font-bold mt-1">
-                              Used in {ing.Frequency || 0} cocktails
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* Action buttons */}
-                        <div className="flex flex-col gap-1.5 mt-4">
-                          {wikiUrl && (
-                            <a
-                              href={wikiUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="w-full py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-850/50 dark:hover:bg-zinc-800 text-[9px] font-bold uppercase tracking-wider text-ink dark:text-zinc-300 transition-all duration-200 flex items-center justify-center gap-1 border border-zinc-200/10"
-                            >
-                              <Globe size={10} />
-                              <span>Wikipedia</span>
-                            </a>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => onViewIngredient && onViewIngredient(ing.Ingredient_ID)}
-                            className="w-full py-1.5 rounded-lg bg-accent-coral/10 hover:bg-accent-coral text-accent-coral hover:text-white text-[9px] font-bold uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-1"
-                          >
-                            <FileText size={10} />
-                            <span>View Details</span>
-                          </button>
-                        </div>
-                      </GlassCard>
-                    );
-                  })}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  {searchResults.map((ing) => (
+                    <IngredientCard
+                      key={ing.Ingredient_ID}
+                      ingredient={ing}
+                      onView={() => onViewIngredient && onViewIngredient(ing.Ingredient_ID)}
+                    />
+                  ))}
                 </div>
 
                 {/* Pagination - updated format */}
@@ -474,8 +412,8 @@ export function Ingredients({ onViewIngredient }) {
           </div>
 
           {carouselLoading && carouselData.length === 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-              {[...Array(5)].map((_, index) => (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {[...Array(8)].map((_, index) => (
                 <CardSkeleton key={index} />
               ))}
             </div>
@@ -483,68 +421,14 @@ export function Ingredients({ onViewIngredient }) {
             <ErrorState message={carouselError} onRetry={() => fetchCarouselData(1)} />
           ) : (
             <div className="space-y-8">
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
-                {carouselData.map((ing) => {
-                  const wikiUrl = getWikiUrl(ing.Wikipedia_Link);
-                  const ingredientName = ing.Ingredient || 'Ingredient';
-                  const nameCapitalized = ingredientName.charAt(0).toUpperCase() + ingredientName.slice(1);
-                  const image = ing.Wikipedia_Img_Link || publicAsset('/ingredient_placeholder.jpg');
-                  
-                  return (
-                    <GlassCard
-                      key={ing.Ingredient_ID}
-                      className="flex flex-col justify-between p-4 border border-white/50 dark:border-zinc-800/80 hover:border-accent-coral/30 hover:scale-[1.01] transition-all duration-300 min-h-[300px]"
-                    >
-                      <div className="space-y-3.5">
-                        <div className="w-full h-32 rounded-lg overflow-hidden relative shadow-inner select-none">
-                          <img
-                            src={image}
-                            alt={ingredientName}
-                            loading="lazy"
-                            className="w-full h-full object-cover"
-                            onError={(e) => {
-                              e.target.src = publicAsset('/ingredient_placeholder.jpg');
-                            }}
-                          />
-                        </div>
-
-                        <div className="flex flex-col text-left gap-0.5">
-                          <h4 className="text-xs font-bold text-ink dark:text-zinc-200 line-clamp-2 leading-tight">
-                            {nameCapitalized}
-                          </h4>
-                          <span className="text-[8px] text-ink-muted dark:text-zinc-500 uppercase tracking-widest font-extrabold">
-                            {ing.Generic_Name || 'Base Ingredient'}
-                          </span>
-                          <span className="text-[9px] text-accent-coral font-bold mt-1">
-                            Used in {ing.Frequency || 0} recipes
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-col gap-1.5 mt-4">
-                        {wikiUrl && (
-                          <a
-                            href={wikiUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="w-full py-1.5 rounded-lg bg-zinc-150 hover:bg-zinc-250 dark:bg-zinc-850/50 dark:hover:bg-zinc-800 text-[9px] font-bold uppercase tracking-wider text-ink dark:text-zinc-300 transition-all duration-200 flex items-center justify-center gap-1 border border-zinc-200/10 animate-fade-in"
-                          >
-                            <Globe size={10} />
-                            <span>Wikipedia</span>
-                          </a>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => onViewIngredient && onViewIngredient(ing.Ingredient_ID)}
-                          className="w-full py-1.5 rounded-lg bg-accent-coral/10 hover:bg-accent-coral text-accent-coral hover:text-white text-[9px] font-bold uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-1"
-                        >
-                          <FileText size={10} />
-                          <span>View Details</span>
-                        </button>
-                      </div>
-                    </GlassCard>
-                  );
-                })}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {carouselData.map((ing) => (
+                  <IngredientCard
+                    key={ing.Ingredient_ID}
+                    ingredient={ing}
+                    onView={() => onViewIngredient && onViewIngredient(ing.Ingredient_ID)}
+                  />
+                ))}
               </div>
 
               {carouselHasMore && (

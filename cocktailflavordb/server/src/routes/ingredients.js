@@ -38,12 +38,38 @@ const normalizedPage = ({ page, pageSize, list, totalResults }) => ({
   error: null
 });
 
-const matchesCategory = (item, category) => {
-  if (category === 'All') return true;
+// The UI labels the unfiltered option differently across pages ("All",
+// "All Category", ...), so treat any "all*" value as no category filter.
+const isAllCategories = (category) => !category || /^all\b/i.test(String(category).trim());
 
-  const catLower = category.toLowerCase();
+// Keyword sets for the category filter pills shown in the UI. Each entry maps
+// a pill label to the words we look for in an ingredient's name/generic name.
+const CATEGORY_KEYWORDS = {
+  spirit: ['vodka', 'rum', 'gin', 'whisky', 'whiskey', 'bourbon', 'tequila', 'brandy', 'cognac', 'scotch', 'mezcal', 'absinthe', 'spirit', 'cachaca'],
+  liqueur: ['liqueur', 'triple sec', 'curacao', 'schnapps', 'amaretto', 'baileys', 'irish cream', 'kahlua', 'cointreau', 'chambord', 'sambuca', 'creme de'],
+  'wine/aperitif': ['wine', 'vermouth', 'champagne', 'prosecco', 'sherry', 'port', 'aperol', 'campari', 'lillet', 'sparkling', 'aperitif', 'sake'],
+  'mixer/juice': ['juice', 'soda', 'water', 'cola', 'tonic', 'ginger ale', 'ginger beer', 'lemonade', 'mixer', 'milk', 'cream', 'coffee', 'espresso', 'tea'],
+  'herb/spice': ['mint', 'basil', 'rosemary', 'thyme', 'herb', 'spice', 'cinnamon', 'nutmeg', 'clove', 'pepper', 'ginger', 'lavender', 'sage', 'leaf', 'leaves'],
+  'fruit/vegetable': ['fruit', 'lime', 'lemon', 'orange', 'berry', 'apple', 'cherry', 'peach', 'pineapple', 'banana', 'mango', 'cucumber', 'tomato', 'olive', 'coconut', 'grape', 'lychee', 'strawberry'],
+  sweetener: ['sugar', 'honey', 'syrup', 'sweet', 'grenadine', 'agave', 'sweetener', 'maple'],
+  bitter: ['bitter', 'angostura', 'campari', 'aperol', 'amaro', 'fernet'],
+  // Legacy pill labels
+  alcohol: ['vodka', 'rum', 'gin', 'whisky', 'whiskey', 'tequila', 'liqueur', 'wine', 'vermouth', 'beer', 'brandy', 'bourbon', 'champagne', 'spirit', 'alcohol'],
+  juice: ['juice', 'fruit', 'lime', 'lemon', 'orange', 'grape', 'berry', 'apple', 'tomato'],
+  mixer: ['soda', 'water', 'cola', 'tonic', 'ginger ale', 'ginger beer', 'club']
+};
+
+const matchesCategory = (item, category) => {
+  if (isAllCategories(category)) return true;
+
+  const catLower = String(category).toLowerCase().trim();
   const genName = (item.Generic_Name || '').toLowerCase();
   const name = (item.Ingredient || '').toLowerCase();
+
+  const keywords = CATEGORY_KEYWORDS[catLower];
+  if (keywords) {
+    return keywords.some((word) => name.includes(word) || genName.includes(word));
+  }
 
   if (catLower === 'alcohol') {
     return (
@@ -92,6 +118,39 @@ const readFallbackIngredients = async () => {
   const jsonPath = path.resolve(__dirname, '../data/fallbackIngredients.json');
   const rawData = await fs.readFile(jsonPath, 'utf8');
   return JSON.parse(rawData);
+};
+
+/**
+ * Upstream ingredient records only carry an id, name and frequency. Merge in
+ * the curated Wikipedia image/link and generic name when we recognise the
+ * ingredient, so search results look like the rest of the catalogue.
+ */
+const enrichWithCuratedDetails = async (list) => {
+  if (!Array.isArray(list) || list.length === 0) return list;
+
+  let curated;
+  try {
+    curated = await readFallbackIngredients();
+  } catch (err) {
+    console.warn(`Could not read curated ingredients for enrichment: ${err.message}`);
+    return list;
+  }
+
+  const byId = new Map(curated.map((item) => [String(item.Ingredient_ID), item]));
+  const byName = new Map(curated.map((item) => [(item.Ingredient || '').toLowerCase().trim(), item]));
+
+  return list.map((item) => {
+    const name = (item.Ingredient || item.Ingredient_Name || '').toLowerCase().trim();
+    const match = byId.get(String(item.Ingredient_ID)) || byName.get(name);
+    if (!match) return item;
+
+    return {
+      ...item,
+      Generic_Name: item.Generic_Name || match.Generic_Name,
+      Wikipedia_Link: item.Wikipedia_Link || match.Wikipedia_Link,
+      Wikipedia_Img_Link: item.Wikipedia_Img_Link || match.Wikipedia_Img_Link
+    };
+  });
 };
 
 // GET /api/ingredients/frequency (cached)
@@ -182,7 +241,7 @@ router.get('/search', async (req, res, next) => {
         params: {
           ingredient: q,
           page: 1, // Fetch a larger set to allow category filtering if a category is specified
-          page_size: category !== 'All' ? 100 : pageSize
+          page_size: isAllCategories(category) ? pageSize : 100
         }
       });
 
@@ -200,13 +259,23 @@ router.get('/search', async (req, res, next) => {
       });
     }
 
+    // Upstream search records carry no Wikipedia image/link, so fill those in
+    // from the curated list wherever we recognise the ingredient.
+    list = await enrichWithCuratedDetails(list);
+
     // Filter by Category locally
-    if (category !== 'All') {
+    if (!isAllCategories(category)) {
       list = list.filter((item) => matchesCategory(item, category));
     }
 
+    // `has_image` is a preference, not a filter: hiding valid matches purely
+    // because we have no photo for them makes searches look broken. Surface
+    // the illustrated ones first instead.
     if (req.query.has_image === 'true') {
-      list = list.filter((item) => item.Wikipedia_Img_Link);
+      list = [
+        ...list.filter((item) => item.Wikipedia_Img_Link),
+        ...list.filter((item) => !item.Wikipedia_Img_Link)
+      ];
     }
 
     // Paginate filtered results
@@ -230,11 +299,24 @@ const readFallbackFlavors = async () => {
   return JSON.parse(rawData);
 };
 
-// GET /api/ingredients/:id - get ingredient profile details
-router.get('/:id', cache(), async (req, res, next) => {
+// Builds the full ingredient profile. Serves both
+// /api/ingredients/detail?id=&name= and /api/ingredients/:id — the identifier
+// may be a numeric id or an ingredient name.
+const respondWithIngredientProfile = async (req, res, next) => {
   try {
-    const id = req.params.id;
-    
+    const id = String(
+      req.params.id ?? req.query.id ?? req.query.name ?? ''
+    ).trim();
+
+    if (!id) {
+      return res.status(400).json({
+        success: false,
+        data: null,
+        error: 'Ingredient id or name is required'
+      });
+    }
+
+
     // 1. Fetch main ingredient details
     let details = null;
     if (id === '0' || id.toLowerCase().trim() === 'lime juice') {
@@ -420,13 +502,23 @@ router.get('/:id', cache(), async (req, res, next) => {
         cocktails,
         flavorCompounds,
         pairings,
-        flavorWheel
+        // Same values under both names: `flavorWheel` is the original key,
+        // `flavorProfile` is what the detail page reads.
+        flavorWheel,
+        flavorProfile: flavorWheel
       },
       error: null
     });
   } catch (error) {
     next(error);
   }
-});
+};
+
+// GET /api/ingredients/detail?id=53 or ?name=lime%20juice
+// Registered before /:id so "detail" is not treated as an identifier.
+router.get('/detail', cache(), respondWithIngredientProfile);
+
+// GET /api/ingredients/:id - get ingredient profile details
+router.get('/:id', cache(), respondWithIngredientProfile);
 
 export default router;

@@ -47,6 +47,10 @@ const normalizedPage = ({ page, pageSize, list, totalResults }) => ({
   error: null
 });
 
+// The UI labels the unfiltered option differently across pages ("All",
+// "All Category", ...), so treat any "all*" value as no category filter.
+const isAllCategories = (category) => !category || /^all\b/i.test(String(category).trim());
+
 const firstRecord = (responseData) => {
   const list = normalizeCocktailList(responseData);
   if (list.length > 0) return list[0];
@@ -118,8 +122,9 @@ router.get('/catalog', async (req, res, next) => {
     const pageSize = parseInt(req.query.pageSize || req.query.page_size, 10) || 10;
 
     let responseData;
+    const filterByCategory = !isAllCategories(category);
 
-    if (category !== 'All') {
+    if (filterByCategory) {
       responseData = await cocktaildbClient.get('/cocktailRecipe-search/categories', {
         params: {
           category,
@@ -145,9 +150,13 @@ router.get('/catalog', async (req, res, next) => {
 
     let list = normalizeCocktailList(responseData);
 
-    if (q && category !== 'All') {
+    // When a category is applied the upstream call ignores the text query,
+    // so narrow the category page down locally.
+    const filteredLocally = Boolean(q) && filterByCategory;
+
+    if (filteredLocally) {
       const query = q.toLowerCase();
-      list = list.filter((cocktail) => (
+      list = list.filter((cocktail) => String(
         cocktail.Cocktail_Title ||
         cocktail.title ||
         cocktail.name ||
@@ -155,11 +164,11 @@ router.get('/catalog', async (req, res, next) => {
       ).toLowerCase().includes(query));
     }
 
-    const totalResults = q && category !== 'All'
+    const totalResults = filteredLocally
       ? list.length
       : responseData?.total_results || responseData?.total || list.length;
 
-    const paginatedList = q && category !== 'All'
+    const paginatedList = filteredLocally
       ? list.slice((page - 1) * pageSize, page * pageSize)
       : list;
 

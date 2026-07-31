@@ -76,7 +76,7 @@ function IngredientDetailRoute({ onBack, onViewCocktail, onViewFlavor, onViewIng
   return (
     <IngredientDetail
       key={ingredientId}
-      ingredientId={ingredientId}
+      ingredientRef={ingredientId}
       onBack={onBack}
       onViewCocktail={onViewCocktail}
       onViewFlavor={onViewFlavor}

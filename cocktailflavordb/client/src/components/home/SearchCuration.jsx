@@ -3,6 +3,7 @@ import { Search, Tag, X, Star, ArrowRight, ChevronLeft, ChevronRight, Sliders, A
 import { apiClient, getImageUrl } from '../../lib/apiClient';
 import { publicAsset } from '../../lib/publicAsset';
 import GlassCard from '../ui/GlassCard';
+import CocktailCard from '../ui/CocktailCard';
 import Tabs from '../ui/Tabs';
 import Button from '../ui/Button';
 import Pill from '../ui/Pill';
@@ -699,8 +700,8 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
       {/* Results Display Area */}
       <div>
         {loading && (
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4 animate-fade-in">
-            {[...Array(5)].map((_, i) => (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 animate-fade-in">
+            {[...Array(8)].map((_, i) => (
               <CardSkeleton key={i} />
             ))}
           </div>
@@ -721,7 +722,7 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
 
         {!loading && !error && results.length > 0 && (
           <div className="space-y-8 animate-fade-in">
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {results.map((item) => {
                 if (activeTab === 'flavor') {
                   const id = item.pubchem_id;
@@ -766,52 +767,12 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
                   );
                 }
 
-                const id = item.Cocktail_ID || item.id;
-                const title = item.Cocktail_Title || item.name;
-                const rating = parseFloat(item.Ratings || item.rating || 0).toFixed(1);
-                const imageId = item.Image_ID;
-                const imageUrl = getImageUrl(imageId);
-                const category = item.Categories || 'Cocktail';
-
                 return (
-                  <GlassCard
-                    key={id}
-                    className="flex flex-col justify-between p-3.5 border border-white/50 dark:border-zinc-800/80 hover:border-accent-coral/30 hover:scale-[1.01] transition-all duration-300 h-[290px] w-full"
-                  >
-                    <div className="w-full h-32 rounded-lg overflow-hidden relative shadow-inner">
-                      <img
-                        src={imageUrl}
-                        alt={title}
-                        loading="lazy"
-                        className="w-full h-full object-cover"
-                        onError={(e) => {
-                          e.target.src = publicAsset('/logo.png');
-                        }}
-                      />
-                      <div className="absolute top-2 right-2 px-1.5 py-0.5 rounded-full bg-black/60 backdrop-blur-sm text-yellow-400 text-[9px] font-bold flex items-center gap-0.5">
-                        <Star size={8} fill="currentColor" />
-                        <span>{rating}</span>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-col gap-1 mt-2.5 flex-grow select-none">
-                      <h4 className="text-xs font-bold text-ink dark:text-zinc-200 line-clamp-2 leading-tight">
-                        {title}
-                      </h4>
-                      <span className="text-[8px] text-ink-muted dark:text-zinc-500 uppercase tracking-widest font-extrabold">
-                        {category}
-                      </span>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => onShowPlaceholder(title)}
-                      className="w-full py-1.5 mt-2 rounded-lg bg-white/50 hover:bg-accent-coral hover:text-white dark:bg-zinc-800/50 dark:hover:bg-accent-coral text-[9px] font-bold uppercase tracking-wider text-ink dark:text-zinc-300 transition-all duration-300 flex items-center justify-center gap-1 border border-zinc-200/10"
-                    >
-                      <span>View Recipe</span>
-                      <ArrowRight size={10} />
-                    </button>
-                  </GlassCard>
+                  <CocktailCard
+                    key={item.Cocktail_ID || item.id}
+                    cocktail={item}
+                    onView={() => onShowPlaceholder(item)}
+                  />
                 );
               })}
             </div>
