@@ -27,12 +27,14 @@ export function Navbar({ currentPage, onNavigate, onShowPlaceholder }) {
     { label: 'Flavor compounds', href: '#flavor' },
     { label: 'Pairing explorer', href: '#pairing' },
     { label: 'Flavor network', href: '#network' },
+    { label: 'How to use', href: '/how-to-use' },
     { label: 'About', href: '#about' },
     { label: 'FAQs', href: '#faqs' }
   ];
 
   const isActive = (item) => {
     const labelLower = item.label.toLowerCase();
+    if (labelLower === 'how to use') return currentPage === 'how-to-use';
     if (labelLower === 'about') return currentPage === 'about';
     if (labelLower === 'faqs') return currentPage === 'faqs';
     if (labelLower === 'cocktails') return currentPage === 'cocktails';
@@ -46,6 +48,14 @@ export function Navbar({ currentPage, onNavigate, onShowPlaceholder }) {
 
   const handleLinkClick = (e, item) => {
     const labelLower = item.label.toLowerCase();
+
+    if (labelLower === 'how to use') {
+      e.preventDefault();
+      onNavigate('how-to-use');
+      setIsOpen(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     
     if (labelLower === 'about') {
       e.preventDefault();

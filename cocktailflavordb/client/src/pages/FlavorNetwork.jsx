@@ -7,6 +7,30 @@ import NetworkGraph from '../components/network/NetworkGraph';
 import { publicAsset } from '../lib/publicAsset';
 import { useSessionState } from '../hooks/useSessionState';
 
+const TOP_COCKTAIL_SUGGESTIONS = [
+  { id: 'c_100045', name: 'Old Fashioned' },
+  { id: 'c_100003', name: 'Mojito' },
+  { id: 'c_100010', name: 'Margarita' },
+  { id: 'c_100021', name: 'Martini' },
+  { id: 'c_100035', name: 'Whiskey Sour' }
+];
+
+const TOP_INGREDIENT_SUGGESTIONS = [
+  { id: 'i_lime juice', name: 'lime juice' },
+  { id: 'i_vodka', name: 'vodka' },
+  { id: 'i_lemon juice', name: 'lemon juice' },
+  { id: 'i_orange juice', name: 'orange juice' },
+  { id: 'i_gin', name: 'gin' }
+];
+
+const TOP_COMPOUND_SUGGESTIONS = [
+  { id: 'f_223118', name: 'Limonene' },
+  { id: 'f_638011', name: 'Citral' },
+  { id: 'f_6549', name: 'Linalool' },
+  { id: 'f_6314', name: 'Eugenol' },
+  { id: 'f_9862', name: 'Alpha-Pinene' }
+];
+
 const getCocktailImage = (cocktail) => {
   if (!cocktail) return publicAsset('/logo.png');
   if (cocktail.image) return cocktail.image;
@@ -37,7 +61,7 @@ const getIngredientImage = (ing) => {
 export function FlavorNetwork({ onBack, onViewCocktail, onViewIngredient, onViewFlavor }) {
   const [activeTab, setActiveTab] = useSessionState('network_activeTab', 'ingredient'); // 'cocktail' | 'ingredient' | 'compound'
   const [searchQuery, setSearchQuery] = useState('');
-  const [suggestions, setSuggestions] = useState([]);
+  const [suggestions, setSuggestions] = useState(TOP_INGREDIENT_SUGGESTIONS);
   const [showSuggestions, setShowSuggestions] = useState(false);
   
   // Center focal entity state (prefix + id/name)
@@ -119,41 +143,46 @@ export function FlavorNetwork({ onBack, onViewCocktail, onViewIngredient, onView
   const handleTabChange = (tab) => {
     setActiveTab(tab);
     setSearchQuery('');
-    setSuggestions([]);
     if (tab === 'cocktail') {
       setFocalNodeId('c_100003'); // Mojito default
+      setSuggestions(TOP_COCKTAIL_SUGGESTIONS);
     } else if (tab === 'ingredient') {
       setFocalNodeId('i_lime juice'); // Lime Juice default
+      setSuggestions(TOP_INGREDIENT_SUGGESTIONS);
     } else if (tab === 'compound') {
       setFocalNodeId('f_223118'); // Limonene default
+      setSuggestions(TOP_COMPOUND_SUGGESTIONS);
     }
   };
 
   // Search Autocomplete query
   useEffect(() => {
-    if (!searchQuery.trim() || searchQuery.length < 2) {
-      setSuggestions([]);
+    const trimmed = searchQuery.trim();
+    if (!trimmed) {
+      if (activeTab === 'cocktail') setSuggestions(TOP_COCKTAIL_SUGGESTIONS);
+      else if (activeTab === 'ingredient') setSuggestions(TOP_INGREDIENT_SUGGESTIONS);
+      else if (activeTab === 'compound') setSuggestions(TOP_COMPOUND_SUGGESTIONS);
       return;
     }
 
     const delayDebounce = setTimeout(async () => {
       try {
         if (activeTab === 'cocktail') {
-          const res = await apiClient.get(`/cocktails/catalog?q=${encodeURIComponent(searchQuery)}&pageSize=5`);
+          const res = await apiClient.get(`/cocktails/catalog?q=${encodeURIComponent(trimmed)}&pageSize=5`);
           const list = res.list || res.results || res.payload || [];
           setSuggestions(list.map(item => ({
             id: `c_${item.Cocktail_ID || item.id}`,
             name: item.Cocktail_Title || item.name || item.title
           })));
         } else if (activeTab === 'ingredient') {
-          const res = await apiClient.get(`/ingredients/search?q=${encodeURIComponent(searchQuery)}&pageSize=5`);
+          const res = await apiClient.get(`/ingredients/search?q=${encodeURIComponent(trimmed)}&pageSize=5`);
           const list = res.list || res.results || res.payload || [];
           setSuggestions(list.map(item => ({
             id: `i_${item.Ingredient || item.name}`,
             name: item.Ingredient || item.name
           })));
         } else if (activeTab === 'compound') {
-          const res = await apiClient.get(`/flavors/search?q=${encodeURIComponent(searchQuery)}`);
+          const res = await apiClient.get(`/flavors/search?q=${encodeURIComponent(trimmed)}`);
           const list = Array.isArray(res) ? res : (res.payload || res.results || res.data || []);
           setSuggestions(list.slice(0, 5).map(item => ({
             id: `f_${item.pubchem_id}`,
@@ -224,12 +253,10 @@ export function FlavorNetwork({ onBack, onViewCocktail, onViewIngredient, onView
       // Determine relationship type
       let relationship = 'Connected';
       if (details && details.connections) {
-        // If selected node is center, look up other node's relationship
         if (selectedNode.id === graphData.nodes[0]?.id) {
           const conn = details.connections.find(c => c.name.toLowerCase() === otherNode.name.toLowerCase());
           if (conn) relationship = conn.relationship;
         } else {
-          // If selected node is surrounding, and other node is center, look up selected node's relationship
           if (otherNode.id === graphData.nodes[0]?.id) {
             const conn = details.connections.find(c => c.name.toLowerCase() === selectedNode.name.toLowerCase());
             if (conn) relationship = conn.relationship;
@@ -310,7 +337,17 @@ export function FlavorNetwork({ onBack, onViewCocktail, onViewIngredient, onView
                   setShowSuggestions(true);
                 }}
                 onFocus={() => setShowSuggestions(true)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white/50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-accent-coral/30 text-xs font-semibold text-ink dark:text-zinc-200"
+                onBlur={() => setShowSuggestions(false)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    if (suggestions.length > 0) {
+                      setFocalNodeId(suggestions[0].id);
+                      setSearchQuery('');
+                      setShowSuggestions(false);
+                    }
+                  }
+                }}
+                className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white/55 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-accent-coral/30 text-xs font-semibold text-ink dark:text-zinc-200"
               />
               <Search className="absolute left-3.5 top-3 text-ink-muted dark:text-zinc-500" size={14} />
             </div>
@@ -321,7 +358,9 @@ export function FlavorNetwork({ onBack, onViewCocktail, onViewIngredient, onView
                 {suggestions.map((item, idx) => (
                   <button
                     key={idx}
-                    onClick={() => {
+                    type="button"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
                       setFocalNodeId(item.id);
                       setSearchQuery('');
                       setShowSuggestions(false);
@@ -619,7 +658,7 @@ export function FlavorNetwork({ onBack, onViewCocktail, onViewIngredient, onView
                   })}
                 </div>
 
-                {/* Pagination Controls */}
+                {/* Pagination Controls - uniform layout */}
                 {totalGalleryPages > 1 && (
                   <div className="flex items-center justify-center gap-4 pt-4 border-t border-zinc-200/10 dark:border-zinc-800/20 select-none">
                     <Button
@@ -630,8 +669,8 @@ export function FlavorNetwork({ onBack, onViewCocktail, onViewIngredient, onView
                     >
                       Previous
                     </Button>
-                    <span className="text-xs font-bold text-ink dark:text-zinc-300">
-                      Page {galleryPage} / {totalGalleryPages}
+                    <span className="text-xs font-bold text-ink dark:text-zinc-350">
+                      Page {galleryPage}
                     </span>
                     <Button
                       variant="glass"

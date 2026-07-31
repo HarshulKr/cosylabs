@@ -157,14 +157,14 @@ export function FlavorDetail({ pubchemId, onBack, onViewCocktail, onViewIngredie
           </div>
           <div className="flex flex-col justify-between py-1 flex-grow gap-4">
             <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="space-y-1">
                 <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-ink dark:text-zinc-100">
                   {commonName}
                 </h1>
                 {compound.classification && (
-                  <span className="text-[10px] font-bold px-3 py-1.5 rounded-full bg-blue-500/10 text-blue-500 dark:text-cyan-400 border border-blue-500/20 uppercase tracking-widest shrink-0">
-                    {compound.classification}
-                  </span>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-ink-muted dark:text-zinc-500">
+                    Common Name: {compound.classification}
+                  </p>
                 )}
               </div>
               

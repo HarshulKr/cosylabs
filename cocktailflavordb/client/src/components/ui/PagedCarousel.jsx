@@ -4,8 +4,8 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 /**
  * Paged grid carousel: shows `pageSize` children at a time in a grid
  * (4 columns x 2 rows on desktop by default) with prev/next chevrons,
- * clickable page dots, and a "Page X of Y" indicator. Auto-advances
- * unless hovered.
+ * clickable page dots, and a "Page X" indicator. Auto-advances
+ * unless hovered and not on the last page.
  */
 export function PagedCarousel({
   children,
@@ -25,19 +25,27 @@ export function PagedCarousel({
 
   const goTo = useCallback((direction) => {
     setPage((prev) => {
-      if (totalPages <= 1) return prev;
-      return direction === 'next'
-        ? (prev + 1) % totalPages
-        : (prev - 1 + totalPages) % totalPages;
+      if (direction === 'next') {
+        return prev < totalPages - 1 ? prev + 1 : prev;
+      } else {
+        return prev > 0 ? prev - 1 : prev;
+      }
     });
   }, [totalPages]);
 
-  // Auto-advance pages, paused while the user hovers the carousel
+  // Auto-advance pages, paused while the user hovers the carousel or when hitting the last page
   useEffect(() => {
     if (isHovered || totalPages <= 1 || autoRotateInterval <= 0) return;
-    const timer = setInterval(() => goTo('next'), autoRotateInterval);
+    const timer = setInterval(() => {
+      setPage((prev) => {
+        if (prev < totalPages - 1) {
+          return prev + 1;
+        }
+        return prev; // Stop auto-advancing on the last page
+      });
+    }, autoRotateInterval);
     return () => clearInterval(timer);
-  }, [isHovered, totalPages, goTo, autoRotateInterval]);
+  }, [isHovered, totalPages, autoRotateInterval]);
 
   if (items.length === 0) return null;
 
@@ -53,8 +61,13 @@ export function PagedCarousel({
         {totalPages > 1 && (
           <button
             type="button"
+            disabled={page === 0}
             onClick={() => goTo('prev')}
-            className="absolute left-[-16px] md:left-[-24px] top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full flex items-center justify-center glass-pill hover:bg-white/80 dark:hover:bg-zinc-800/90 hover:scale-105 active:scale-95 transition-all duration-300 shadow-md"
+            className={`absolute left-[-16px] md:left-[-24px] top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full flex items-center justify-center glass-pill shadow-md transition-all duration-300 ${
+              page === 0
+                ? 'opacity-40 cursor-not-allowed'
+                : 'hover:bg-white/80 dark:hover:bg-zinc-800/90 hover:scale-105 active:scale-95 cursor-pointer'
+            }`}
             aria-label="Previous page"
           >
             <ChevronLeft size={20} className="text-ink dark:text-zinc-200" />
@@ -68,8 +81,13 @@ export function PagedCarousel({
         {totalPages > 1 && (
           <button
             type="button"
+            disabled={page === totalPages - 1}
             onClick={() => goTo('next')}
-            className="absolute right-[-16px] md:right-[-24px] top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full flex items-center justify-center glass-pill hover:bg-white/80 dark:hover:bg-zinc-800/90 hover:scale-105 active:scale-95 transition-all duration-300 shadow-md"
+            className={`absolute right-[-16px] md:right-[-24px] top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full flex items-center justify-center glass-pill shadow-md transition-all duration-300 ${
+              page === totalPages - 1
+                ? 'opacity-40 cursor-not-allowed'
+                : 'hover:bg-white/80 dark:hover:bg-zinc-800/90 hover:scale-105 active:scale-95 cursor-pointer'
+            }`}
             aria-label="Next page"
           >
             <ChevronRight size={20} className="text-ink dark:text-zinc-200" />
@@ -96,7 +114,7 @@ export function PagedCarousel({
             ))}
           </div>
           <span className="text-xs font-bold text-ink-muted dark:text-zinc-400">
-            Page {page + 1} of {totalPages}
+            Page {page + 1}
           </span>
         </div>
       )}

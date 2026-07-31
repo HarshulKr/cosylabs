@@ -13,6 +13,7 @@ import FlavorDetail from './pages/FlavorDetail';
 import IngredientDetail from './pages/IngredientDetail';
 import PairingExplorer from './pages/PairingExplorer';
 import FlavorNetwork from './pages/FlavorNetwork';
+import HowToUse from './pages/HowToUse';
 import { X, Wrench } from 'lucide-react';
 import Button from './components/ui/Button';
 
@@ -21,6 +22,7 @@ const PAGE_PATHS = {
   about: '/about',
   contact: '/about',
   faqs: '/faqs',
+  'how-to-use': '/how-to-use',
   cocktails: '/cocktails',
   'cocktail-detail': '/cocktails',
   ingredients: '/ingredients',
@@ -41,6 +43,7 @@ function getCurrentPage(pathname) {
   if (pathname.startsWith('/flavors')) return 'flavors';
   if (pathname.startsWith('/pairing-explorer')) return 'pairing-explorer';
   if (pathname.startsWith('/network')) return 'network';
+  if (pathname.startsWith('/how-to-use')) return 'how-to-use';
   if (pathname.startsWith('/about')) return 'about';
   if (pathname.startsWith('/contact')) return 'about';
   if (pathname.startsWith('/faqs')) return 'faqs';
@@ -182,6 +185,7 @@ export function App() {
             }
           />
           <Route path="/about" element={<About />} />
+          <Route path="/how-to-use" element={<HowToUse onNavigate={navigateToPage} />} />
           {/* Contact is merged into the About page */}
           <Route path="/contact" element={<Navigate to="/about" replace />} />
           <Route path="/faqs" element={<FAQs />} />

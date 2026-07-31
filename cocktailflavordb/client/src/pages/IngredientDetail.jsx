@@ -49,141 +49,148 @@ function FlavorRadarChart({ data }) {
     data.fresh || 20
   ];
 
-  const getCoordinates = (value, index) => {
-    const angle = index * (2 * Math.PI / 5) - Math.PI / 2;
-    const distance = (value / 100) * radius;
-    const x = cx + distance * Math.cos(angle);
-    const y = cy + distance * Math.sin(angle);
+  const getCoordinates = (index, value) => {
+    const angle = (Math.PI * 2 / 5) * index - Math.PI / 2;
+    const valPercent = Math.min(100, Math.max(15, value)) / 100;
+    const x = cx + radius * valPercent * Math.cos(angle);
+    const y = cy + radius * valPercent * Math.sin(angle);
     return { x, y };
   };
 
-  const gridPentagons = [25, 50, 75, 100].map((percent) => {
+  const getLabelCoordinates = (index) => {
+    const angle = (Math.PI * 2 / 5) * index - Math.PI / 2;
+    const labelRadius = radius + 24;
+    const x = cx + labelRadius * Math.cos(angle);
+    const y = cy + labelRadius * Math.sin(angle);
+    return { x, y };
+  };
+
+  // Build grid concentric shapes
+  const concentricLevels = [25, 50, 75, 100];
+  const gridShapes = concentricLevels.map(level => {
     const points = axes.map((_, i) => {
-      const { x, y } = getCoordinates(percent, i);
-      return `${x},${y}`;
+      const coord = getCoordinates(i, level);
+      return `${coord.x},${coord.y}`;
     }).join(' ');
     return points;
   });
 
-  const axisLines = axes.map((_, i) => {
-    const outer = getCoordinates(100, i);
-    return { x1: cx, y1: cy, x2: outer.x, y2: outer.y };
-  });
-
-  const polygonPoints = values.map((val, i) => {
-    const { x, y } = getCoordinates(val, i);
-    return `${x},${y}`;
+  // Build data points string
+  const dataPoints = values.map((val, i) => {
+    const coord = getCoordinates(i, val);
+    return `${coord.x},${coord.y}`;
   }).join(' ');
 
-  const getLabelPosition = (index) => {
-    const angle = index * (2 * Math.PI / 5) - Math.PI / 2;
-    const distance = radius + 28;
-    const x = cx + distance * Math.cos(angle);
-    const y = cy + distance * Math.sin(angle);
-    
-    let textAnchor = 'middle';
-    if (Math.cos(angle) > 0.1) textAnchor = 'start';
-    else if (Math.cos(angle) < -0.1) textAnchor = 'end';
-
-    let dy = '0.35em';
-    if (index === 0) dy = '-0.3em';
-    if (index === 2 || index === 3) dy = '0.9em';
-
-    return { x, y, textAnchor, dy };
-  };
-
   return (
-    <div className="w-full flex items-center justify-center p-4">
-      <svg width="380" height="380" className="overflow-visible">
-        <defs>
-          <radialGradient id="radarGrad" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#ef4444" stopOpacity="0.08" />
-            <stop offset="100%" stopColor="#ef4444" stopOpacity="0.32" />
-          </radialGradient>
-        </defs>
+    <svg className="w-full max-w-[380px] h-auto aspect-square filter drop-shadow-md select-none" viewBox="0 0 380 380">
+      <defs>
+        <radialGradient id="radarGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#ef4444" stopOpacity="0.3" />
+          <stop offset="85%" stopColor="#ef4444" stopOpacity="0.08" />
+          <stop offset="100%" stopColor="#ef4444" stopOpacity="0.0" />
+        </radialGradient>
+      </defs>
 
-        {/* Concentric Pentagons */}
-        {gridPentagons.map((points, idx) => (
-          <polygon
-            key={idx}
-            points={points}
-            fill="none"
-            stroke="currentColor"
-            className="text-zinc-300 dark:text-zinc-800"
-            strokeWidth="0.8"
-            strokeDasharray={idx < 3 ? '2 2' : 'none'}
-          />
-        ))}
-
-        {/* Axis Lines */}
-        {axisLines.map((line, idx) => (
-          <line
-            key={idx}
-            x1={line.x1}
-            y1={line.y1}
-            x2={line.x2}
-            y2={line.y2}
-            stroke="currentColor"
-            className="text-zinc-300 dark:text-zinc-850"
-            strokeWidth="0.8"
-          />
-        ))}
-
-        {/* Filled Data Area */}
+      {/* Grid Levels */}
+      {gridShapes.map((points, idx) => (
         <polygon
-          points={polygonPoints}
-          fill="url(#radarGrad)"
-          stroke="#ef4444"
-          strokeWidth="2.2"
-          className="transition-all duration-500 ease-out"
+          key={idx}
+          points={points}
+          className="fill-none stroke-zinc-250/20 dark:stroke-zinc-800/40"
+          strokeWidth="1"
         />
+      ))}
 
-        {/* Data Vertices Dots */}
-        {values.map((val, idx) => {
-          const { x, y } = getCoordinates(val, idx);
-          return (
-            <circle
-              key={idx}
-              cx={x}
-              cy={y}
-              r="4"
-              fill="#ef4444"
-              className="transition-all duration-500 ease-out shadow-sm"
-            />
-          );
-        })}
+      {/* Grid Axes Lines */}
+      {axes.map((_, i) => {
+        const target = getCoordinates(i, 100);
+        return (
+          <line
+            key={i}
+            x1={cx}
+            y1={cy}
+            x2={target.x}
+            y2={target.y}
+            className="stroke-zinc-250/20 dark:stroke-zinc-800/40"
+            strokeWidth="1"
+          />
+        );
+      })}
 
-        {/* Axis Labels */}
-        {axes.map((label, idx) => {
-          const pos = getLabelPosition(idx);
-          return (
-            <text
-              key={idx}
-              x={pos.x}
-              y={pos.y}
-              textAnchor={pos.textAnchor}
-              dy={pos.dy}
-              className="text-[11px] font-extrabold uppercase tracking-wider fill-ink dark:fill-zinc-400 select-none"
-            >
-              {label}
-            </text>
-          );
-        })}
-      </svg>
-    </div>
+      {/* Data Glow Filled Shape */}
+      <polygon
+        points={dataPoints}
+        fill="url(#radarGlow)"
+        className="stroke-accent-coral/75 dark:stroke-accent-coral/90"
+        strokeWidth="2"
+      />
+
+      {/* Data Point Dots */}
+      {values.map((val, i) => {
+        const coord = getCoordinates(i, val);
+        return (
+          <circle
+            key={i}
+            cx={coord.x}
+            cy={coord.y}
+            r="4.5"
+            className="fill-accent-coral stroke-white dark:stroke-zinc-950"
+            strokeWidth="1.5"
+          />
+        );
+      })}
+
+      {/* Labels */}
+      {axes.map((label, i) => {
+        const coord = getLabelCoordinates(i);
+        const anchor = i === 0 ? 'middle' : i === 1 || i === 4 ? 'start' : 'end';
+        const verticalShift = i === 0 ? -2 : i === 2 || i === 3 ? 12 : 5;
+        const horizontalShift = i === 1 ? 5 : i === 4 ? 5 : i === 2 ? -5 : i === 3 ? -5 : 0;
+        
+        return (
+          <text
+            key={i}
+            x={coord.x + horizontalShift}
+            y={coord.y + verticalShift}
+            textAnchor={anchor}
+            className="text-[10px] font-black uppercase tracking-wider fill-ink-muted dark:fill-zinc-400"
+          >
+            {label}
+          </text>
+        );
+      })}
+    </svg>
   );
 }
 
-export function IngredientDetail({ ingredientId, onBack, onViewCocktail, onViewFlavor, onViewIngredient }) {
+export function IngredientDetail({ ingredientRef, onBack, onViewCocktail, onViewFlavor }) {
   const [compoundsPage, setCompoundsPage] = useState(1);
   const [cocktailsPage, setCocktailsPage] = useState(1);
 
   const fetchDetail = useCallback(() => {
-    if (ingredientId === null || ingredientId === undefined || ingredientId === '') {
+    // ingredientRef can be numeric ID or string name
+    let id = null;
+    let name = null;
+    if (typeof ingredientRef === 'number' || !isNaN(Number(ingredientRef))) {
+      id = Number(ingredientRef);
+    } else if (typeof ingredientRef === 'string') {
+      name = ingredientRef;
+    } else if (ingredientRef) {
+      id = ingredientRef.Ingredient_ID || ingredientRef.id;
+      name = ingredientRef.Ingredient || ingredientRef.name || ingredientRef.Generic_Name;
+    }
+
+    if (id === null && !name) {
       return Promise.reject(new Error('No ingredient selected.'));
     }
-    return apiClient.get(`/ingredients/${ingredientId}`);
-  }, [ingredientId]);
+
+    return apiClient.get('/ingredients/detail', {
+      params: {
+        id,
+        name
+      }
+    });
+  }, [ingredientRef]);
 
   const { data, loading, error, execute } = useApi(fetchDetail);
 
@@ -210,40 +217,42 @@ export function IngredientDetail({ ingredientId, onBack, onViewCocktail, onViewF
   }
 
   const ingredient = data?.ingredient || {};
-  const cocktails = data?.cocktails || [];
   const flavorCompounds = data?.flavorCompounds || [];
+  const flavorProfile = data?.flavorProfile || {};
   const pairings = data?.pairings || [];
-  const flavorWheel = data?.flavorWheel || { floral: 20, citrus: 20, woody: 20, spicy: 20, fresh: 20 };
+  const cocktails = data?.cocktails || [];
 
-  const name = ingredient.Ingredient || ingredient.Ingredient_Name || 'Unknown Ingredient';
-  const nameCapitalized = name.charAt(0).toUpperCase() + name.slice(1);
-  const wikiUrl = getWikiUrl(ingredient.Wikipedia_Link);
+  const ingredientName = ingredient.Ingredient || 'Ingredient Profile';
+  const nameCapitalized = ingredientName.charAt(0).toUpperCase() + ingredientName.slice(1);
   const imgUrl = ingredient.Wikipedia_Img_Link || publicAsset('/ingredient_placeholder.jpg');
-  const description = ingredient.Description || `A versatile ingredient widely used in mixology. Its unique chemical properties contribute depth, aroma, and complexity to a variety of beverage profiles.`;
+  const wikiUrl = getWikiUrl(ingredient.Wikipedia_Link);
+  const description = ingredient.Description || 'No description profile available in database repository yet.';
 
-  // Compounds pagination settings
-  const COMPOUNDS_PER_PAGE = 8;
-  const totalCompoundsPages = Math.max(1, Math.ceil(flavorCompounds.length / COMPOUNDS_PER_PAGE));
-  const startCompoundsIndex = (compoundsPage - 1) * COMPOUNDS_PER_PAGE;
-  const paginatedCompounds = flavorCompounds.slice(startCompoundsIndex, startCompoundsIndex + COMPOUNDS_PER_PAGE);
+  // Pagination bounds
+  const ITEMS_PER_PAGE = 4;
+  
+  const totalCompoundsPages = Math.ceil(flavorCompounds.length / ITEMS_PER_PAGE);
+  const paginatedCompounds = flavorCompounds.slice(
+    (compoundsPage - 1) * ITEMS_PER_PAGE,
+    (compoundsPage - 1) * ITEMS_PER_PAGE + ITEMS_PER_PAGE
+  );
 
-  // Cocktails pagination settings
-  const COCKTAILS_PER_PAGE = 4;
-  const totalCocktailsPages = Math.max(1, Math.ceil(cocktails.length / COCKTAILS_PER_PAGE));
-  const startCocktailsIndex = (cocktailsPage - 1) * COCKTAILS_PER_PAGE;
-  const paginatedCocktails = cocktails.slice(startCocktailsIndex, startCocktailsIndex + COCKTAILS_PER_PAGE);
+  const totalCocktailsPages = Math.ceil(cocktails.length / ITEMS_PER_PAGE);
+  const paginatedCocktails = cocktails.slice(
+    (cocktailsPage - 1) * ITEMS_PER_PAGE,
+    (cocktailsPage - 1) * ITEMS_PER_PAGE + ITEMS_PER_PAGE
+  );
 
   return (
     <div className="w-full pt-20 pb-16 animate-fade-in flex flex-col min-h-screen">
       
-      {/* HEADER navigation */}
-      <section className="max-w-6xl w-full mx-auto px-6 mb-6">
+      {/* HEADER CONTROLS */}
+      <section className="max-w-6xl w-full mx-auto px-6 mb-6 select-none">
         <button
-          type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-ink hover:text-accent-coral dark:text-zinc-400 dark:hover:text-white transition-colors"
+          className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-ink hover:text-accent-coral dark:text-zinc-400 dark:hover:text-white transition-colors"
         >
-          <ArrowLeft size={15} />
+          <ArrowLeft size={12} />
           Back to Ingredients
         </button>
       </section>
@@ -265,13 +274,15 @@ export function IngredientDetail({ ingredientId, onBack, onViewCocktail, onViewF
           </div>
           <div className="flex flex-col justify-between py-1 flex-grow gap-4">
             <div className="space-y-3">
-              <div className="flex flex-wrap items-baseline justify-between gap-4">
+              <div className="space-y-1">
                 <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-ink dark:text-zinc-100 capitalize">
                   {nameCapitalized}
                 </h1>
-                <span className="text-[9px] font-bold px-3 py-1.5 rounded-full bg-accent-coral/10 text-accent-coral border border-accent-coral/20 uppercase tracking-widest shrink-0">
-                  {ingredient.Generic_Name || 'Generic Name'}
-                </span>
+                {ingredient.Generic_Name && (
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-ink-muted dark:text-zinc-550">
+                    Common Name: {ingredient.Generic_Name}
+                  </p>
+                )}
               </div>
               <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400">
                 Used in {valueOrSoon(ingredient.Frequency)} cocktails
@@ -298,45 +309,71 @@ export function IngredientDetail({ ingredientId, onBack, onViewCocktail, onViewF
         {flavorCompounds.length > 0 && (
           <GlassCard className="p-6 border border-white/50 dark:border-zinc-800/80 bg-white/60 dark:bg-zinc-900/60 rounded-[2rem] shadow-xl flex flex-col items-center gap-4 text-center">
             <h3 className="text-sm uppercase font-extrabold tracking-widest text-ink-muted dark:text-zinc-500 border-b border-zinc-250/20 dark:border-zinc-800/40 pb-2 w-full">
-              Flavor Wheel Profile
+              Ingredient Flavor Profile Chart
             </h3>
-            <div className="w-full flex justify-center py-4">
-              <FlavorRadarChart data={flavorWheel} />
+            <div className="flex flex-col md:flex-row items-center justify-center gap-10 w-full pt-4">
+              <FlavorRadarChart data={flavorProfile} />
+              <div className="text-left space-y-4 max-w-sm flex-grow">
+                <span className="text-[9px] font-bold px-3 py-1 rounded-full bg-blue-500/10 text-blue-500 dark:text-cyan-400 uppercase tracking-widest border border-blue-500/20">
+                  Molecular profile
+                </span>
+                <h4 className="text-lg font-black text-ink dark:text-zinc-200 leading-tight">
+                  Organoleptic Taste Spectrum
+                </h4>
+                <p className="text-xs text-ink-muted dark:text-zinc-400 leading-relaxed">
+                  We chart five primary taste vectors based on chemical weight frequency. This provides a structural fingerprint of compatible molecules in related ingredients.
+                </p>
+                <div className="grid grid-cols-2 gap-2 text-[10px] font-bold text-zinc-550 dark:text-zinc-400">
+                  <div className="flex justify-between border-b border-zinc-200/10 pb-1">
+                    <span>Floral:</span>
+                    <span>{flavorProfile.floral || 20}%</span>
+                  </div>
+                  <div className="flex justify-between border-b border-zinc-200/10 pb-1">
+                    <span>Citrus:</span>
+                    <span>{flavorProfile.citrus || 20}%</span>
+                  </div>
+                  <div className="flex justify-between border-b border-zinc-200/10 pb-1">
+                    <span>Woody:</span>
+                    <span>{flavorProfile.woody || 20}%</span>
+                  </div>
+                  <div className="flex justify-between border-b border-zinc-200/10 pb-1">
+                    <span>Spicy:</span>
+                    <span>{flavorProfile.spicy || 20}%</span>
+                  </div>
+                  <div className="flex justify-between border-b border-zinc-200/10 pb-1 col-span-2">
+                    <span>Fresh:</span>
+                    <span>{flavorProfile.fresh || 20}%</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </GlassCard>
         )}
 
-        {/* 3. Pairs Well With Section (Positioned prominently right after Flavor Wheel) */}
-        <GlassCard className="p-6 border border-white/50 dark:border-zinc-800/80 bg-white/60 dark:bg-zinc-900/60 rounded-[2rem] shadow-xl text-left space-y-6">
-          <div className="border-b border-zinc-250/20 dark:border-zinc-800/40 pb-3 flex justify-between items-center">
-            <h3 className="text-sm uppercase font-extrabold tracking-widest text-ink-muted dark:text-zinc-500">
-              Pairs Well With
+        {/* 3. Ingredient Pairings Section (Only displayed if mapping exists) */}
+        {pairings.length > 0 && (
+          <GlassCard className="p-6 border border-white/50 dark:border-zinc-800/80 bg-white/60 dark:bg-zinc-900/60 rounded-[2rem] shadow-xl text-left space-y-6">
+            <h3 className="text-sm uppercase font-extrabold tracking-widest text-ink-muted dark:text-zinc-500 border-b border-zinc-250/20 dark:border-zinc-800/40 pb-2">
+              Harmonious Ingredient Pairings ({pairings.length})
             </h3>
-            <span className="text-[10px] text-zinc-450 dark:text-zinc-400 font-medium">Computed based on shared flavor compounds</span>
-          </div>
-
-          {pairings.length === 0 ? (
-            <p className="text-xs text-zinc-400 italic">
-              No flavor pairings found. Pairings are computed based on shared flavor compounds, and this ingredient does not have any mapped compounds in our profile database.
-            </p>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-5 gap-4">
-              {pairings.map((pair, idx) => (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+              {pairings.slice(0, 4).map((pair, idx) => (
                 <div
                   key={idx}
-                  className="p-4 rounded-2xl bg-white/45 dark:bg-zinc-900/60 border border-white/50 dark:border-zinc-800/75 flex flex-col justify-between gap-4 transition-all duration-300 hover:border-accent-coral/30"
+                  onClick={() => onViewIngredient && onViewIngredient(pair.Ingredient_ID || pair.id || pair.name)}
+                  className="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-150 dark:border-zinc-800/85 hover:border-accent-coral/30 hover:scale-[1.015] transition-all duration-300 flex flex-col justify-between cursor-pointer group min-h-[120px] select-none"
                 >
                   <div className="space-y-1">
-                    <span className="text-[9px] text-zinc-400 dark:text-zinc-500 uppercase tracking-widest font-extrabold block">
+                    <span className="text-[7.5px] uppercase tracking-wider font-extrabold text-accent-coral bg-accent-coral/10 px-1.5 py-0.5 rounded-md inline-block">
                       {pair.category || 'Ingredient'}
                     </span>
-                    <h4 className="text-xs font-bold text-ink dark:text-zinc-200 capitalize truncate">
+                    <h4 className="text-sm font-extrabold text-ink dark:text-zinc-200 line-clamp-1 leading-tight group-hover:text-accent-coral transition-colors capitalize">
                       {pair.name}
                     </h4>
                   </div>
-                  
-                  <div className="space-y-1.5 mt-2">
-                    <div className="flex justify-between items-center text-[9px] font-extrabold text-accent-coral">
+
+                  <div className="space-y-1.5 mt-3">
+                    <div className="flex justify-between text-[9px] font-bold text-zinc-500 dark:text-zinc-400">
                       <span>Match</span>
                       <span>{pair.match}%</span>
                     </div>
@@ -350,8 +387,8 @@ export function IngredientDetail({ ingredientId, onBack, onViewCocktail, onViewF
                 </div>
               ))}
             </div>
-          )}
-        </GlassCard>
+          </GlassCard>
+        )}
 
         {/* 4. Flavor Compounds Section (Only displayed if mapping exists) */}
         {flavorCompounds.length > 0 && (
@@ -370,18 +407,31 @@ export function IngredientDetail({ ingredientId, onBack, onViewCocktail, onViewF
                   <div
                     key={pubchemId}
                     onClick={() => onViewFlavor && onViewFlavor(pubchemId)}
-                    className="bg-white dark:bg-zinc-900 border border-zinc-150 dark:border-zinc-800/80 rounded-2xl shadow-sm hover:shadow-md hover:scale-[1.015] transition-all duration-300 flex flex-col justify-between p-4 text-center cursor-pointer min-h-[160px]"
+                    className="bg-white dark:bg-zinc-900 border border-zinc-150 dark:border-zinc-800/80 rounded-2xl shadow-sm hover:shadow-md hover:scale-[1.015] transition-all duration-300 flex flex-col justify-between p-4 text-center cursor-pointer min-h-[260px]"
                   >
                     <div>
                       <span className="text-[8px] text-zinc-400 dark:text-zinc-500 uppercase tracking-widest font-extrabold block">
                         Compound
                       </span>
-                      <h4 className="text-sm font-extrabold text-ink dark:text-zinc-200 mt-1.5 line-clamp-2">
+                      <h4 className="text-sm font-extrabold text-ink dark:text-zinc-200 mt-1 line-clamp-1 truncate">
                         {name}
                       </h4>
                     </div>
+
+                    {/* Change 11 Actual chemical structure image */}
+                    <div className="w-full h-24 my-2.5 rounded-xl overflow-hidden bg-zinc-55 dark:bg-zinc-950 flex items-center justify-center p-2 select-none border border-zinc-200/10 shadow-inner">
+                      <img
+                        src={`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${pubchemId}/PNG`}
+                        alt={name}
+                        loading="lazy"
+                        className="max-h-full max-w-full object-contain dark:invert"
+                        onError={(e) => {
+                          e.target.src = publicAsset('/flavor_placeholder.jpg');
+                        }}
+                      />
+                    </div>
                     
-                    <div className="flex gap-2 justify-center mt-4">
+                    <div className="flex gap-2 justify-center mt-2">
                       <span className="text-[9px] font-bold px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                         Wt: {weight}
                       </span>
@@ -394,7 +444,7 @@ export function IngredientDetail({ ingredientId, onBack, onViewCocktail, onViewF
               })}
             </div>
 
-            {/* Pagination Controls for Compounds */}
+            {/* Pagination Controls for Compounds - updated layout */}
             {totalCompoundsPages > 1 && (
               <div className="flex items-center justify-center gap-4 pt-4 border-t border-zinc-200/10 dark:border-zinc-800/20 select-none">
                 <Button
@@ -405,8 +455,8 @@ export function IngredientDetail({ ingredientId, onBack, onViewCocktail, onViewF
                 >
                   Previous
                 </Button>
-                <span className="text-xs font-bold text-ink dark:text-zinc-300">
-                  Page {compoundsPage} / {totalCompoundsPages}
+                <span className="text-xs font-bold text-ink dark:text-zinc-350">
+                  Page {compoundsPage}
                 </span>
                 <Button
                   variant="glass"
@@ -449,10 +499,10 @@ export function IngredientDetail({ ingredientId, onBack, onViewCocktail, onViewF
                     <div
                       key={id || idx}
                       onClick={() => onViewCocktail && onViewCocktail(cocktail)}
-                      className="flex flex-col p-3 rounded-[1.5rem] bg-white dark:bg-zinc-900 border border-zinc-150 dark:border-zinc-800/80 hover:border-accent-coral/30 hover:scale-[1.015] transition-all duration-300 min-h-[240px] justify-between cursor-pointer group"
+                      className="flex flex-col p-3 rounded-[1.5rem] bg-white dark:bg-zinc-900 border border-zinc-150 dark:border-zinc-800/80 hover:border-accent-coral/30 hover:scale-[1.015] transition-all duration-300 min-h-[240px] justify-between cursor-pointer group select-none"
                     >
                       <div className="space-y-3">
-                        <div className="w-full h-28 rounded-xl overflow-hidden bg-zinc-50 dark:bg-zinc-950 select-none shadow-inner border border-zinc-100 dark:border-zinc-800/40 shrink-0">
+                        <div className="w-full h-28 rounded-xl overflow-hidden bg-zinc-55 dark:bg-zinc-950 select-none shadow-inner border border-zinc-100 dark:border-zinc-800/40 shrink-0">
                           <img
                             src={img}
                             alt={title}
@@ -480,7 +530,7 @@ export function IngredientDetail({ ingredientId, onBack, onViewCocktail, onViewF
                 })}
               </div>
 
-              {/* Pagination Controls for Cocktails */}
+              {/* Pagination Controls for Cocktails - updated layout */}
               {totalCocktailsPages > 1 && (
                 <div className="flex items-center justify-center gap-4 pt-4 border-t border-zinc-200/10 dark:border-zinc-800/20 select-none">
                   <Button
@@ -491,8 +541,8 @@ export function IngredientDetail({ ingredientId, onBack, onViewCocktail, onViewF
                   >
                     Previous
                   </Button>
-                  <span className="text-xs font-bold text-ink dark:text-zinc-300">
-                    Page {cocktailsPage} / {totalCocktailsPages}
+                  <span className="text-xs font-bold text-ink dark:text-zinc-350">
+                    Page {cocktailsPage}
                   </span>
                   <Button
                     variant="glass"
@@ -509,7 +559,6 @@ export function IngredientDetail({ ingredientId, onBack, onViewCocktail, onViewF
         </GlassCard>
 
       </div>
-
     </div>
   );
 }

@@ -10,6 +10,10 @@ import Skeleton, { CardSkeleton } from '../ui/Skeleton';
 import EmptyState from '../ui/EmptyState';
 import ErrorState from '../ui/ErrorState';
 
+const TOP_COCKTAILS = ['Old Fashioned', 'Mojito', 'Margarita', 'Martini', 'Whiskey Sour'];
+const TOP_INGREDIENTS = ['lime juice', 'vodka', 'lemon juice', 'orange juice', 'gin'];
+const TOP_COMPOUNDS = ['Limonene', 'Citral', 'Linalool', 'Eugenol', 'Alpha-Pinene'];
+
 export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
   const [activeTab, setActiveTab] = useState('title');
   const [featureFlags, setFeatureFlags] = useState({ flavorCompoundSearch: false });
@@ -24,7 +28,7 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
 
   // Tab 1: Title Search States
   const [titleQuery, setTitleQuery] = useState('');
-  const [suggestions, setSuggestions] = useState([]);
+  const [suggestions, setSuggestions] = useState(TOP_COCKTAILS);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const suggestTimeoutRef = useRef(null);
   const abortControllerRef = useRef(null);
@@ -32,11 +36,21 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
   // Tab 2: Ingredients States
   const [usedInput, setUsedInput] = useState('');
   const [usedIngredients, setUsedIngredients] = useState([]);
+  const [usedSuggestions, setUsedSuggestions] = useState(TOP_INGREDIENTS);
+  const [showUsedSuggestions, setShowUsedSuggestions] = useState(false);
+  const usedSuggestTimeoutRef = useRef(null);
+
   const [notUsedInput, setNotUsedInput] = useState('');
   const [notUsedIngredients, setNotUsedIngredients] = useState([]);
+  const [notUsedSuggestions, setNotUsedSuggestions] = useState(TOP_INGREDIENTS);
+  const [showNotUsedSuggestions, setShowNotUsedSuggestions] = useState(false);
+  const notUsedSuggestTimeoutRef = useRef(null);
 
   // Tab 3: Flavor States
   const [flavorQuery, setFlavorQuery] = useState('');
+  const [flavorSuggestions, setFlavorSuggestions] = useState(TOP_COMPOUNDS);
+  const [showFlavorSuggestions, setShowFlavorSuggestions] = useState(false);
+  const flavorSuggestTimeoutRef = useRef(null);
 
   // Tab 4: Nutrition States
   const [nutritionBounds, setNutritionBounds] = useState({
@@ -46,7 +60,6 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
     Fat: { min: 0, max: 50 }
   });
 
-  // Active selected ranges
   const [nutritionRanges, setNutritionRanges] = useState({
     calories: { min: 0, max: 1000 },
     carbohydrates: { min: 0, max: 200 },
@@ -56,12 +69,10 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
 
   // 1. Fetch feature flags and nutrition limits on mount
   useEffect(() => {
-    // Get feature flags
     apiClient.get('/features')
       .then(data => setFeatureFlags(data))
       .catch(err => console.warn('Could not load feature flags:', err.message));
 
-    // Get nutrition min/max ranges
     apiClient.get('/meta/nutrition-ranges')
       .then(bounds => {
         if (bounds) {
@@ -77,19 +88,19 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
       .catch(err => console.warn('Could not load nutrition metadata bounds:', err.message));
   }, []);
 
-  // 2. Autocomplete Suggestions Debounce
+  // 2. Autocomplete Suggestions Debounce - Title Search
   useEffect(() => {
-    if (activeTab !== 'title' || titleQuery.trim().length < 2) {
-      setSuggestions([]);
+    if (activeTab !== 'title') return;
+    const trimmed = titleQuery.trim();
+    if (!trimmed) {
+      setSuggestions(TOP_COCKTAILS);
       return;
     }
 
-    if (suggestTimeoutRef.current) {
-      clearTimeout(suggestTimeoutRef.current);
-    }
+    if (suggestTimeoutRef.current) clearTimeout(suggestTimeoutRef.current);
 
     suggestTimeoutRef.current = setTimeout(() => {
-      apiClient.get(`/cocktails/suggest?q=${encodeURIComponent(titleQuery)}`)
+      apiClient.get(`/cocktails/suggest?q=${encodeURIComponent(trimmed)}`)
         .then(data => {
           if (data && Array.isArray(data.cocktails)) {
             const titles = data.cocktails.map(c => c.Cocktail_Title || c.title || c.name);
@@ -101,14 +112,91 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
           }
         })
         .catch(() => setSuggestions([]));
-    }, 300);
+    }, 250);
 
     return () => {
       if (suggestTimeoutRef.current) clearTimeout(suggestTimeoutRef.current);
     };
   }, [titleQuery, activeTab]);
 
-  // Tabs structure
+  // Autocomplete Suggestions Debounce - Used Ingredients
+  useEffect(() => {
+    if (activeTab !== 'ingredient') return;
+    const trimmed = usedInput.trim();
+    if (!trimmed) {
+      setUsedSuggestions(TOP_INGREDIENTS);
+      return;
+    }
+
+    if (usedSuggestTimeoutRef.current) clearTimeout(usedSuggestTimeoutRef.current);
+
+    usedSuggestTimeoutRef.current = setTimeout(() => {
+      apiClient.get(`/ingredients/search?q=${encodeURIComponent(trimmed)}&pageSize=5`)
+        .then(data => {
+          const list = data.list || data.results || data.payload || [];
+          const names = list.map(item => item.Ingredient || item.name);
+          setUsedSuggestions(names.slice(0, 5));
+        })
+        .catch(() => setUsedSuggestions([]));
+    }, 250);
+
+    return () => {
+      if (usedSuggestTimeoutRef.current) clearTimeout(usedSuggestTimeoutRef.current);
+    };
+  }, [usedInput, activeTab]);
+
+  // Autocomplete Suggestions Debounce - Not Used Ingredients
+  useEffect(() => {
+    if (activeTab !== 'ingredient') return;
+    const trimmed = notUsedInput.trim();
+    if (!trimmed) {
+      setNotUsedSuggestions(TOP_INGREDIENTS);
+      return;
+    }
+
+    if (notUsedSuggestTimeoutRef.current) clearTimeout(notUsedSuggestTimeoutRef.current);
+
+    notUsedSuggestTimeoutRef.current = setTimeout(() => {
+      apiClient.get(`/ingredients/search?q=${encodeURIComponent(trimmed)}&pageSize=5`)
+        .then(data => {
+          const list = data.list || data.results || data.payload || [];
+          const names = list.map(item => item.Ingredient || item.name);
+          setNotUsedSuggestions(names.slice(0, 5));
+        })
+        .catch(() => setNotUsedSuggestions([]));
+    }, 250);
+
+    return () => {
+      if (notUsedSuggestTimeoutRef.current) clearTimeout(notUsedSuggestTimeoutRef.current);
+    };
+  }, [notUsedInput, activeTab]);
+
+  // Autocomplete Suggestions Debounce - Compound Search
+  useEffect(() => {
+    if (activeTab !== 'flavor') return;
+    const trimmed = flavorQuery.trim();
+    if (!trimmed) {
+      setFlavorSuggestions(TOP_COMPOUNDS);
+      return;
+    }
+
+    if (flavorSuggestTimeoutRef.current) clearTimeout(flavorSuggestTimeoutRef.current);
+
+    flavorSuggestTimeoutRef.current = setTimeout(() => {
+      apiClient.get(`/flavors/search?q=${encodeURIComponent(trimmed)}`)
+        .then(data => {
+          const list = Array.isArray(data) ? data : (data.payload || data.results || data.data || []);
+          const names = list.map(item => item.common_name);
+          setFlavorSuggestions(names.slice(0, 5));
+        })
+        .catch(() => setFlavorSuggestions([]));
+    }, 250);
+
+    return () => {
+      if (flavorSuggestTimeoutRef.current) clearTimeout(flavorSuggestTimeoutRef.current);
+    };
+  }, [flavorQuery, activeTab]);
+
   const tabs = [
     { id: 'title', label: 'Title Search' },
     { id: 'ingredient', label: 'By Ingredient' },
@@ -116,9 +204,8 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
     { id: 'nutrition', label: 'Nutritional Value' }
   ];
 
-  // 3. Search Executer
-  const executeSearch = async (targetPage = 1) => {
-    // Cancel any in-flight requests from this component
+  // Search Executer
+  const executeSearch = async (targetPage = 1, queryOverride = null) => {
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
     }
@@ -136,7 +223,8 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
       const opts = { signal: controller.signal };
 
       if (activeTab === 'title') {
-        data = await apiClient.get(`/cocktails/search/title?q=${encodeURIComponent(titleQuery)}`, opts);
+        const qVal = queryOverride !== null ? queryOverride : titleQuery;
+        data = await apiClient.get(`/cocktails/search/title?q=${encodeURIComponent(qVal)}`, opts);
       } else if (activeTab === 'ingredient') {
         data = await apiClient.post('/cocktails/search/ingredients', {
           used: usedIngredients,
@@ -144,7 +232,8 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
           page: targetPage
         }, opts);
       } else if (activeTab === 'flavor') {
-        data = await apiClient.get(`/flavors/search?q=${encodeURIComponent(flavorQuery)}`, opts);
+        const qVal = queryOverride !== null ? queryOverride : flavorQuery;
+        data = await apiClient.get(`/flavors/search?q=${encodeURIComponent(qVal)}`, opts);
       } else if (activeTab === 'nutrition') {
         data = await apiClient.post('/cocktails/search/nutrition-all', {
           energy: nutritionRanges.calories,
@@ -157,7 +246,6 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
 
       if (controller.signal.aborted) return;
 
-      // Unpack response lists
       let list = [];
       if (Array.isArray(data)) {
         list = data;
@@ -172,7 +260,7 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
       setResults(list);
       setHasMore(list.length >= 10);
     } catch (err) {
-      if (err.name === 'AbortError') return; // Silently ignore cancelled requests
+      if (err.name === 'AbortError') return;
       setError(err.message || 'An error occurred while executing the search.');
       setResults([]);
       setHasMore(false);
@@ -183,7 +271,6 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
     }
   };
 
-  // Perform single slider field search
   const handleSingleNutritionSearch = async (field, rangeKey) => {
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
@@ -234,22 +321,24 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
     }
   };
 
-  // Tag Add Helpers
-  const addUsedIngredient = () => {
-    if (usedInput.trim() && !usedIngredients.includes(usedInput.trim())) {
-      setUsedIngredients([...usedIngredients, usedInput.trim()]);
+  const addUsedIngredient = (nameToUse = null) => {
+    const val = (nameToUse || usedInput).trim();
+    if (val && !usedIngredients.includes(val)) {
+      setUsedIngredients([...usedIngredients, val]);
       setUsedInput('');
+      setShowUsedSuggestions(false);
     }
   };
 
-  const addNotUsedIngredient = () => {
-    if (notUsedInput.trim() && !notUsedIngredients.includes(notUsedInput.trim())) {
-      setNotUsedIngredients([...notUsedIngredients, notUsedInput.trim()]);
+  const addNotUsedIngredient = (nameToUse = null) => {
+    const val = (nameToUse || notUsedInput).trim();
+    if (val && !notUsedIngredients.includes(val)) {
+      setNotUsedIngredients([...notUsedIngredients, val]);
       setNotUsedInput('');
+      setShowNotUsedSuggestions(false);
     }
   };
 
-  // Paging controls
   const handlePageChange = (direction) => {
     const nextPage = direction === 'next' ? currentPage + 1 : currentPage - 1;
     if (nextPage > 0) {
@@ -259,14 +348,13 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
 
   return (
     <section className="py-12 w-full max-w-6xl mx-auto px-6" id="search-curation">
-      <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-ink dark:text-zinc-100 mb-2 text-center">
+      <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-ink dark:text-zinc-100 mb-2 text-center select-none">
         Search Through Our Curation
       </h2>
-      <p className="text-sm text-ink-muted dark:text-zinc-400 mb-8 leading-relaxed max-w-lg mx-auto text-center">
+      <p className="text-sm text-ink-muted dark:text-zinc-400 mb-8 leading-relaxed max-w-lg mx-auto text-center select-none">
         Filter cocktails by ingredients, nutritional profiles, and chemical flavor matches.
       </p>
 
-      {/* Glass card panel containing tabs; fixed panel height keeps the card size constant across tabs */}
       <GlassCard className="p-5 md:p-7 border border-white/50 dark:border-zinc-800/80 mb-10">
         <Tabs
           tabs={tabs}
@@ -281,7 +369,6 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
         />
 
         <div className="md:min-h-[200px]">
-
           {/* Tab Panel 1: Title Search */}
           {activeTab === 'title' && (
             <div className="space-y-4 animate-fade-in relative">
@@ -297,21 +384,27 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
                       setSearched(false);
                     }}
                     onFocus={() => setShowSuggestions(true)}
-                    onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+                    onBlur={() => setShowSuggestions(false)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        executeSearch(1);
+                        setShowSuggestions(false);
+                      }
+                    }}
                     className="w-full px-5 py-3 rounded-2xl bg-white/50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-accent-coral/30 text-sm font-medium text-ink dark:text-zinc-200"
                   />
 
-                  {/* Suggestions Dropdown */}
                   {showSuggestions && suggestions.length > 0 && (
                     <div className="absolute top-[52px] left-0 right-0 z-30 bg-white/95 dark:bg-zinc-900/95 border border-zinc-100 dark:border-zinc-800 rounded-2xl shadow-xl backdrop-blur-md overflow-hidden animate-fade-in">
                       {suggestions.map((item, idx) => (
                         <button
                           key={idx}
-                          onClick={() => {
+                          type="button"
+                          onMouseDown={(e) => {
+                            e.preventDefault();
                             setTitleQuery(item);
                             setShowSuggestions(false);
-                            // Trigger search immediately
-                            setTimeout(() => executeSearch(1), 50);
+                            executeSearch(1, item);
                           }}
                           className="w-full text-left px-5 py-3 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-ink-muted hover:text-ink dark:text-zinc-400 dark:hover:text-zinc-200 transition-all select-none"
                         >
@@ -321,7 +414,7 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
                     </div>
                   )}
                 </div>
-                <Button variant="primary" onClick={() => executeSearch(1)} className="px-8 py-3">
+                <Button variant="primary" onClick={() => executeSearch(1)} className="px-8 py-3 shrink-0">
                   <Search size={16} />
                   Search Title
                 </Button>
@@ -334,24 +427,52 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
             <div className="space-y-6 animate-fade-in">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Ingredient Used input */}
-                <div className="space-y-2">
-                  <label className="text-[10px] uppercase tracking-widest font-extrabold text-ink-muted dark:text-zinc-500">
+                <div className="space-y-2 relative">
+                  <label className="text-[10px] uppercase tracking-widest font-extrabold text-ink-muted dark:text-zinc-500 block">
                     Ingredients Used
                   </label>
                   <div className="flex gap-2">
-                    <input
-                      type="text"
-                      placeholder="e.g. Vodka (press Enter)"
-                      value={usedInput}
-                      onChange={(e) => setUsedInput(e.target.value)}
-                      onKeyDown={(e) => e.key === 'Enter' && addUsedIngredient()}
-                      className="flex-grow px-4 py-2 text-xs rounded-xl bg-white/50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-accent-coral/30 font-medium text-ink dark:text-zinc-200"
-                    />
-                    <Button variant="secondary" onClick={addUsedIngredient} className="py-2 px-4 text-xs">
+                    <div className="flex-grow relative">
+                      <input
+                        type="text"
+                        placeholder="e.g. Vodka (press Enter)"
+                        value={usedInput}
+                        onChange={(e) => {
+                          setUsedInput(e.target.value);
+                          setShowUsedSuggestions(true);
+                        }}
+                        onFocus={() => setShowUsedSuggestions(true)}
+                        onBlur={() => setShowUsedSuggestions(false)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            addUsedIngredient();
+                          }
+                        }}
+                        className="w-full px-4 py-2 text-xs rounded-xl bg-white/50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-accent-coral/30 font-medium text-ink dark:text-zinc-200"
+                      />
+
+                      {showUsedSuggestions && usedSuggestions.length > 0 && (
+                        <div className="absolute top-[38px] left-0 right-0 z-35 bg-white/95 dark:bg-zinc-900/95 border border-zinc-150 dark:border-zinc-800 rounded-xl shadow-lg backdrop-blur-md overflow-hidden animate-fade-in">
+                          {usedSuggestions.map((item, idx) => (
+                            <button
+                              key={idx}
+                              type="button"
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                addUsedIngredient(item);
+                              }}
+                              className="w-full text-left px-4 py-2 hover:bg-zinc-150 dark:hover:bg-zinc-800 text-[11px] font-semibold text-ink-muted hover:text-ink dark:text-zinc-400 dark:hover:text-zinc-200 transition-all select-none"
+                            >
+                              {item}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    <Button variant="secondary" onClick={() => addUsedIngredient()} className="py-2 px-4 text-xs shrink-0">
                       Add
                     </Button>
                   </div>
-                  {/* List tags */}
                   <div className="flex gap-1.5 flex-wrap pt-2">
                     {usedIngredients.map((ing) => (
                       <Pill key={ing} active className="flex items-center gap-1">
@@ -370,20 +491,49 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
                 </div>
 
                 {/* Ingredient Not Used input */}
-                <div className="space-y-2">
-                  <label className="text-[10px] uppercase tracking-widest font-extrabold text-ink-muted dark:text-zinc-500">
+                <div className="space-y-2 relative">
+                  <label className="text-[10px] uppercase tracking-widest font-extrabold text-ink-muted dark:text-zinc-500 block">
                     Ingredients Not Used
                   </label>
                   <div className="flex gap-2">
-                    <input
-                      type="text"
-                      placeholder="e.g. Gin (press Enter)"
-                      value={notUsedInput}
-                      onChange={(e) => setNotUsedInput(e.target.value)}
-                      onKeyDown={(e) => e.key === 'Enter' && addNotUsedIngredient()}
-                      className="flex-grow px-4 py-2 text-xs rounded-xl bg-white/50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-accent-coral/30 font-medium text-ink dark:text-zinc-200"
-                    />
-                    <Button variant="secondary" onClick={addNotUsedIngredient} className="py-2 px-4 text-xs">
+                    <div className="flex-grow relative">
+                      <input
+                        type="text"
+                        placeholder="e.g. Gin (press Enter)"
+                        value={notUsedInput}
+                        onChange={(e) => {
+                          setNotUsedInput(e.target.value);
+                          setShowNotUsedSuggestions(true);
+                        }}
+                        onFocus={() => setShowNotUsedSuggestions(true)}
+                        onBlur={() => setShowNotUsedSuggestions(false)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            addNotUsedIngredient();
+                          }
+                        }}
+                        className="w-full px-4 py-2 text-xs rounded-xl bg-white/50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-accent-coral/30 font-medium text-ink dark:text-zinc-200"
+                      />
+
+                      {showNotUsedSuggestions && notUsedSuggestions.length > 0 && (
+                        <div className="absolute top-[38px] left-0 right-0 z-35 bg-white/95 dark:bg-zinc-900/95 border border-zinc-150 dark:border-zinc-800 rounded-xl shadow-lg backdrop-blur-md overflow-hidden animate-fade-in">
+                          {notUsedSuggestions.map((item, idx) => (
+                            <button
+                              key={idx}
+                              type="button"
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                addNotUsedIngredient(item);
+                              }}
+                              className="w-full text-left px-4 py-2 hover:bg-zinc-150 dark:hover:bg-zinc-800 text-[11px] font-semibold text-ink-muted hover:text-ink dark:text-zinc-400 dark:hover:text-zinc-200 transition-all select-none"
+                            >
+                              {item}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    <Button variant="secondary" onClick={() => addNotUsedIngredient()} className="py-2 px-4 text-xs shrink-0">
                       Add
                     </Button>
                   </div>
@@ -414,18 +564,51 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
             </div>
           )}
 
-          {/* Tab Panel 3: Flavor Compound (Disabled/Stub State) */}
+          {/* Tab Panel 3: Flavor Compound Search */}
           {activeTab === 'flavor' && (
-            <div className="space-y-4 animate-fade-in">
+            <div className="space-y-4 animate-fade-in relative">
               <div className="flex flex-col md:flex-row gap-3">
-                <input
-                  type="text"
-                  placeholder="e.g. Limonene"
-                  value={flavorQuery}
-                  onChange={(e) => setFlavorQuery(e.target.value)}
-                  className="flex-grow px-5 py-3 rounded-2xl bg-white/50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-accent-coral/30 text-sm font-medium text-ink dark:text-zinc-200"
-                />
-                <Button variant="primary" onClick={() => executeSearch(1)} className="px-8 py-3">
+                <div className="flex-grow relative">
+                  <input
+                    type="text"
+                    placeholder="e.g. Limonene"
+                    value={flavorQuery}
+                    onChange={(e) => {
+                      setFlavorQuery(e.target.value);
+                      setShowFlavorSuggestions(true);
+                    }}
+                    onFocus={() => setShowFlavorSuggestions(true)}
+                    onBlur={() => setShowFlavorSuggestions(false)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        executeSearch(1);
+                        setShowFlavorSuggestions(false);
+                      }
+                    }}
+                    className="w-full px-5 py-3 rounded-2xl bg-white/50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-700/60 focus:outline-none focus:ring-2 focus:ring-accent-coral/30 text-sm font-medium text-ink dark:text-zinc-200"
+                  />
+
+                  {showFlavorSuggestions && flavorSuggestions.length > 0 && (
+                    <div className="absolute top-[52px] left-0 right-0 z-30 bg-white/95 dark:bg-zinc-900/95 border border-zinc-100 dark:border-zinc-800 rounded-2xl shadow-xl backdrop-blur-md overflow-hidden animate-fade-in">
+                      {flavorSuggestions.map((item, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            setFlavorQuery(item);
+                            setShowFlavorSuggestions(false);
+                            executeSearch(1, item);
+                          }}
+                          className="w-full text-left px-5 py-3 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-ink-muted hover:text-ink dark:text-zinc-400 dark:hover:text-zinc-200 transition-all select-none"
+                        >
+                          {item}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <Button variant="primary" onClick={() => executeSearch(1)} className="px-8 py-3 shrink-0">
                   <Search size={16} />
                   Search Compounds
                 </Button>
@@ -633,7 +816,7 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
               })}
             </div>
 
-            {/* Pagination controls */}
+            {/* Pagination controls - updated uniform styling */}
             <div className="flex items-center justify-center gap-4 select-none pt-4">
               <Button
                 variant="glass"
@@ -644,7 +827,7 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
                 <ChevronLeft size={14} />
                 Previous
               </Button>
-              <span className="text-xs font-bold text-ink dark:text-zinc-300">
+              <span className="text-xs font-bold text-ink dark:text-zinc-350">
                 Page {currentPage}
               </span>
               <Button

@@ -10,6 +10,22 @@ import Button from '../components/ui/Button';
 const DEFAULT_COCKTAIL = { Cocktail_ID: 100045, title: 'Old Fashioned', name: 'Old Fashioned', Cocktail_Title: 'Old Fashioned', Categories: 'Classic', Ratings: 4.6, Votes: 1200 };
 const DEFAULT_INGREDIENT = { Ingredient_ID: 53, Ingredient: 'mint leaves', Generic_Name: 'Herb', Wikipedia_Img_Link: '' };
 
+const TOP_COCKTAILS = [
+  { Cocktail_ID: 100045, title: 'Old Fashioned', name: 'Old Fashioned', Cocktail_Title: 'Old Fashioned', Categories: 'Classic', Ratings: 4.6, Votes: 1200 },
+  { Cocktail_ID: 100003, title: 'Mojito', name: 'Mojito', Cocktail_Title: 'Mojito', Categories: 'Classic', Ratings: 4.7, Votes: 850 },
+  { Cocktail_ID: 100010, title: 'Margarita', name: 'Margarita', Cocktail_Title: 'Margarita', Categories: 'Classic', Ratings: 4.5, Votes: 900 },
+  { Cocktail_ID: 100021, title: 'Martini', name: 'Martini', Cocktail_Title: 'Martini', Categories: 'Classic', Ratings: 4.4, Votes: 700 },
+  { Cocktail_ID: 100035, title: 'Whiskey Sour', name: 'Whiskey Sour', Cocktail_Title: 'Whiskey Sour', Categories: 'Classic', Ratings: 4.6, Votes: 650 }
+];
+
+const TOP_INGREDIENTS = [
+  { Ingredient_ID: 0, Ingredient: 'lime juice', Generic_Name: 'Lime', Wikipedia_Img_Link: '' },
+  { Ingredient_ID: 1, Ingredient: 'vodka', Generic_Name: 'Vodka', Wikipedia_Img_Link: '' },
+  { Ingredient_ID: 2, Ingredient: 'lemon juice', Generic_Name: 'Lemon', Wikipedia_Img_Link: '' },
+  { Ingredient_ID: 3, Ingredient: 'orange juice', Generic_Name: 'Orange Juice', Wikipedia_Img_Link: '' },
+  { Ingredient_ID: 4, Ingredient: 'gin', Generic_Name: 'Gin', Wikipedia_Img_Link: '' }
+];
+
 const getWikiUrl = (link) => {
   if (!link) return '';
   if (link.startsWith('http')) return link;
@@ -17,6 +33,7 @@ const getWikiUrl = (link) => {
 };
 
 const getCocktailImage = (cocktail) => {
+  if (!cocktail) return publicAsset('/logo.png');
   if (cocktail.image) return cocktail.image;
   const imageId = cocktail.Image_ID || cocktail.image_id || cocktail.imageId;
   if (imageId) return getImageUrl(imageId);
@@ -29,6 +46,7 @@ const getCocktailImage = (cocktail) => {
 };
 
 const getIngredientImage = (ing) => {
+  if (!ing) return publicAsset('/ingredient_placeholder.jpg');
   if (ing.image) return ing.image;
   const wikiImg = ing.Wikipedia_Img_Link || ing.wikipedia_img_link;
   if (wikiImg) return wikiImg;
@@ -45,6 +63,7 @@ const getIngredientImage = (ing) => {
 };
 
 const parseMatchScore = (cocktail) => {
+  if (!cocktail) return 65;
   if (cocktail.match) return cocktail.match;
   const reason = (cocktail.reason || '').toLowerCase();
   if (reason.includes('5 shared')) return 96;
@@ -101,15 +120,10 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
   const [activeTab, setActiveTab] = useSessionState('pairing_activeTab', initialTab);
   const [showHelp, setShowHelp] = useState(false);
 
-  // The URL (?tab=) is the source of truth when arriving on the page
-  useEffect(() => {
-    setActiveTab(initialTab);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialTab]);
-
   // COCKTAIL EXPLORER STATES
   const [cocktailQuery, setCocktailQuery] = useState('');
-  const [cocktailSuggestions, setCocktailSuggestions] = useState([]);
+  const [cocktailSuggestions, setCocktailSuggestions] = useState(TOP_COCKTAILS);
+  const [showCocktailSuggestions, setShowCocktailSuggestions] = useState(false);
   const [selectedCocktail, setSelectedCocktail] = useSessionState('pairing_selectedCocktail', DEFAULT_COCKTAIL);
   const [relatedCocktails, setRelatedCocktails] = useSessionState('pairing_relatedCocktails', []);
   const [cocktailLoading, setCocktailLoading] = useState(false);
@@ -117,7 +131,8 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
 
   // INGREDIENT EXPLORER STATES
   const [ingredientQuery, setIngredientQuery] = useState('');
-  const [ingredientSuggestions, setIngredientSuggestions] = useState([]);
+  const [ingredientSuggestions, setIngredientSuggestions] = useState(TOP_INGREDIENTS);
+  const [showIngredientSuggestions, setShowIngredientSuggestions] = useState(false);
   const [selectedIngredient, setSelectedIngredient] = useSessionState('pairing_selectedIngredient', DEFAULT_INGREDIENT);
   const [relatedIngredients, setRelatedIngredients] = useSessionState('pairing_relatedIngredients', []);
   const [ingredientLoading, setIngredientLoading] = useState(false);
@@ -142,24 +157,6 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
     }
   }, [cocktailLoading, ingredientLoading]);
 
-  // Search references for closing dropdowns
-  const cocktailSearchRef = useRef(null);
-  const ingredientSearchRef = useRef(null);
-
-  // Close dropdowns on outside clicks
-  useEffect(() => {
-    const handleOutsideClick = (e) => {
-      if (cocktailSearchRef.current && !cocktailSearchRef.current.contains(e.target)) {
-        setCocktailSuggestions([]);
-      }
-      if (ingredientSearchRef.current && !ingredientSearchRef.current.contains(e.target)) {
-        setIngredientSuggestions([]);
-      }
-    };
-    document.addEventListener('mousedown', handleOutsideClick);
-    return () => document.removeEventListener('mousedown', handleOutsideClick);
-  }, []);
-
   // --- 1. FETCH RELATED COCKTAILS ---
   const fetchRelatedCocktails = async (cocktail) => {
     const id = cocktail.Cocktail_ID || cocktail.id;
@@ -167,14 +164,11 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
     
     setCocktailLoading(true);
     try {
-      // 1. Fetch related cocktails list
       const res = await apiClient.get(`/cocktails/${id}/related?limit=6`);
       const list = res || [];
       setRelatedCocktails(list);
 
-      // 2. Fetch shared ingredients for each cocktail (to list them in the cards)
       const title = cocktail.Cocktail_Title || cocktail.title || cocktail.name;
-      // Get base cocktail ingredients first
       const baseDetails = await apiClient.get('/cocktails/detail', { params: { id, title } });
       const baseIngs = baseDetails?.ingredients || [];
       const baseNames = Array.from(new Set(baseIngs.map(ing => (ing.Ingredient || ing.name || '').toLowerCase().trim())));
@@ -185,7 +179,6 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
         try {
           const details = await apiClient.get('/cocktails/detail', { params: { id: item.Cocktail_ID, title: itemTitle } });
           const itemIngs = details?.ingredients || [];
-          // Filter matching ones and de-duplicate names
           const matched = Array.from(new Set(
             itemIngs.filter(ing => 
               baseNames.includes((ing.Ingredient || ing.name || '').toLowerCase().trim())
@@ -213,7 +206,6 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
     try {
       const res = await apiClient.get(`/ingredients/${id}`);
       const info = res || {};
-      // Details response returns pairings (similar ingredients) and flavorCompounds list
       setSelectedIngredient(info.ingredient || ingredient);
       setRelatedIngredients(info.pairings || []);
     } catch (err) {
@@ -225,22 +217,27 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
 
   // Initial loads
   useEffect(() => {
-    fetchRelatedCocktails(selectedCocktail);
+    if (selectedCocktail && (!relatedCocktails || relatedCocktails.length === 0)) {
+      fetchRelatedCocktails(selectedCocktail);
+    }
   }, []);
 
   useEffect(() => {
-    fetchIngredientPairings(selectedIngredient);
+    if (selectedIngredient && (!relatedIngredients || relatedIngredients.length === 0)) {
+      fetchIngredientPairings(selectedIngredient);
+    }
   }, []);
 
   // --- AUTOCOMPLETE COCKTAIL ---
   useEffect(() => {
-    if (!cocktailQuery.trim()) {
-      setCocktailSuggestions([]);
+    const trimmed = cocktailQuery.trim();
+    if (!trimmed) {
+      setCocktailSuggestions(TOP_COCKTAILS);
       return;
     }
     const delayDebounce = setTimeout(async () => {
       try {
-        const res = await apiClient.get(`/cocktails/catalog?q=${encodeURIComponent(cocktailQuery)}&pageSize=5`);
+        const res = await apiClient.get(`/cocktails/catalog?q=${encodeURIComponent(trimmed)}&pageSize=5`);
         const list = res.list || res.results || res.payload || res.data || [];
         setCocktailSuggestions(list);
       } catch (e) {
@@ -252,13 +249,14 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
 
   // --- AUTOCOMPLETE INGREDIENT ---
   useEffect(() => {
-    if (!ingredientQuery.trim()) {
-      setIngredientSuggestions([]);
+    const trimmed = ingredientQuery.trim();
+    if (!trimmed) {
+      setIngredientSuggestions(TOP_INGREDIENTS);
       return;
     }
     const delayDebounce = setTimeout(async () => {
       try {
-        const res = await apiClient.get(`/ingredients/search?q=${encodeURIComponent(ingredientQuery)}&pageSize=5`);
+        const res = await apiClient.get(`/ingredients/search?q=${encodeURIComponent(trimmed)}&pageSize=5`);
         const list = res.list || res.results || res.payload || res.data || [];
         setIngredientSuggestions(list);
       } catch (e) {
@@ -278,6 +276,13 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
       {/* HEADER SECTION */}
       <section className="max-w-6xl w-full mx-auto px-6 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 select-none">
         <div className="space-y-1">
+          <button
+            onClick={onBack}
+            className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-ink hover:text-accent-coral dark:text-zinc-400 dark:hover:text-white transition-colors mb-2"
+          >
+            <ArrowLeft size={12} />
+            Back
+          </button>
           <h1 className="text-3xl md:text-4xl font-extrabold text-ink dark:text-zinc-100 flex items-center gap-2">
             <Sparkles className="text-accent-coral" size={26} />
             Pairing Explorer
@@ -288,8 +293,7 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
         </div>
 
         <div className="flex items-center gap-3">
-          {/* Cocktail / Ingredient view switcher */}
-          <div className="flex bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/50 dark:border-zinc-800 p-1 rounded-xl">
+          <div className="flex lg:hidden bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/50 dark:border-zinc-800 p-1 rounded-xl">
             <button
               onClick={() => setActiveTab('cocktail')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
@@ -323,35 +327,52 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
         </div>
       </section>
 
-      {/* MAIN LAYOUT: one pairing view at a time, switched by the tabs above */}
-      <section className="max-w-6xl w-full mx-auto px-6">
-
+      {/* MAIN LAYOUT COLS */}
+      <section className="max-w-6xl w-full mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-8">
+        
         {/* ======================================================== */}
-        {/* COCKTAIL PAIRINGS VIEW */}
+        {/* LEFT COLUMN: COCKTAIL PAIRINGS */}
         {/* ======================================================== */}
-        <div className={`space-y-6 animate-fade-in ${activeTab === 'cocktail' ? 'block' : 'hidden'}`}>
+        <div className={`space-y-6 ${activeTab === 'cocktail' ? 'block' : 'hidden lg:block'}`}>
           <div className="space-y-1">
-            <h2 className="text-lg font-extrabold text-ink dark:text-zinc-100 flex items-center gap-1.5">
+            <h2 className="text-lg font-extrabold text-ink dark:text-zinc-100 flex items-center gap-1.5 select-none">
               Cocktail Pairings
             </h2>
-            <p className="text-[11px] text-ink-muted dark:text-zinc-400">
+            <p className="text-[11px] text-ink-muted dark:text-zinc-400 select-none">
               Find cocktails with similar ingredients
             </p>
           </div>
 
           {/* Autocomplete Search input */}
-          <div className="relative" ref={cocktailSearchRef}>
+          <div className="relative">
             <div className="relative w-full">
               <Search className="absolute left-4 top-3 text-ink-muted dark:text-zinc-500" size={16} />
               <input
                 type="text"
                 placeholder="Search for a cocktail..."
                 value={cocktailQuery}
-                onChange={(e) => setCocktailQuery(e.target.value)}
+                onChange={(e) => {
+                  setCocktailQuery(e.target.value);
+                  setShowCocktailSuggestions(true);
+                }}
+                onFocus={() => setShowCocktailSuggestions(true)}
+                onBlur={() => setShowCocktailSuggestions(false)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    if (cocktailSuggestions.length > 0) {
+                      const first = cocktailSuggestions[0];
+                      setSelectedCocktail(first);
+                      setCocktailQuery('');
+                      setShowCocktailSuggestions(false);
+                      fetchRelatedCocktails(first);
+                    }
+                  }
+                }}
                 className="w-full pl-11 pr-10 py-3 rounded-2xl bg-white/55 dark:bg-zinc-900/60 border border-white/60 dark:border-zinc-800/80 text-xs font-bold text-ink dark:text-zinc-200 placeholder-zinc-400 focus:outline-none focus:border-accent-coral/50 transition-all shadow-inner"
               />
               {cocktailQuery && (
                 <button
+                  type="button"
                   onClick={() => setCocktailQuery('')}
                   className="absolute right-4 top-3.5 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
                 >
@@ -361,7 +382,7 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
             </div>
 
             {/* Autocomplete Suggestions list */}
-            {cocktailSuggestions.length > 0 && (
+            {showCocktailSuggestions && cocktailSuggestions.length > 0 && (
               <div className="absolute left-0 right-0 mt-1.5 z-30 max-h-56 overflow-y-auto rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/50 dark:border-zinc-800 shadow-2xl p-1.5 flex flex-col gap-0.5">
                 {cocktailSuggestions.map((item) => {
                   const id = item.Cocktail_ID || item.id;
@@ -369,13 +390,15 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
                   return (
                     <button
                       key={id}
-                      onClick={() => {
+                      type="button"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
                         setSelectedCocktail(item);
                         setCocktailQuery('');
-                        setCocktailSuggestions([]);
+                        setShowCocktailSuggestions(false);
                         fetchRelatedCocktails(item);
                       }}
-                      className="w-full text-left px-4 py-2.5 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-850 text-xs font-bold text-ink dark:text-zinc-300 transition-colors flex justify-between items-center"
+                      className="w-full text-left px-4 py-2.5 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-850 text-xs font-bold text-ink dark:text-zinc-300 transition-colors flex justify-between items-center select-none"
                     >
                       <span>{title}</span>
                       <ArrowRight size={11} className="text-zinc-400" />
@@ -391,7 +414,7 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
             <div className="w-full sm:w-28 h-28 rounded-2xl overflow-hidden bg-zinc-100 dark:bg-zinc-950 relative shadow-inner select-none border border-zinc-200/20 dark:border-zinc-800/40 shrink-0">
               <img
                 src={getCocktailImage(selectedCocktail)}
-                alt={selectedCocktail.Cocktail_Title || selectedCocktail.name}
+                alt={selectedCocktail?.Cocktail_Title || selectedCocktail?.name}
                 className="w-full h-full object-cover"
               />
             </div>
@@ -399,12 +422,12 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
             <div className="flex-grow space-y-2 text-center sm:text-left">
               <span className="text-[8px] uppercase tracking-widest font-extrabold text-accent-coral">Selected Cocktail</span>
               <h3 className="text-xl font-extrabold text-ink dark:text-zinc-150 leading-tight truncate">
-                {selectedCocktail.Cocktail_Title || selectedCocktail.title || selectedCocktail.name}
+                {selectedCocktail?.Cocktail_Title || selectedCocktail?.title || selectedCocktail?.name}
               </h3>
               <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap text-[10px] font-bold text-zinc-400">
-                <span>{selectedCocktail.Categories || selectedCocktail.category || 'Cocktail'}</span>
+                <span>{selectedCocktail?.Categories || selectedCocktail?.category || 'Cocktail'}</span>
                 <span>•</span>
-                <span>⭐ {parseFloat(selectedCocktail.Ratings || selectedCocktail.rating || 4.5).toFixed(1)} ({selectedCocktail.Votes || '120'} votes)</span>
+                <span>⭐ {parseFloat(selectedCocktail?.Ratings || selectedCocktail?.rating || 4.5).toFixed(1)} ({selectedCocktail?.Votes || '120'} votes)</span>
               </div>
             </div>
 
@@ -418,7 +441,7 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
             </h3>
 
             {cocktailLoading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {[...Array(4)].map((_, i) => (
                   <div key={i} className="h-44 bg-zinc-200/50 dark:bg-zinc-900/40 border border-zinc-350/10 rounded-[2rem] animate-pulse" />
                 ))}
@@ -428,7 +451,7 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
                 No similar cocktails found. Try selecting another cocktail!
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {relatedCocktails.map((item) => {
                   const score = parseMatchScore(item);
                   const title = item.Cocktail_Title || item.name || item.title;
@@ -500,33 +523,50 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
         </div>
 
         {/* ======================================================== */}
-        {/* INGREDIENT PAIRINGS VIEW */}
+        {/* RIGHT COLUMN: INGREDIENT PAIRINGS */}
         {/* ======================================================== */}
-        <div className={`space-y-6 animate-fade-in ${activeTab === 'ingredient' ? 'block' : 'hidden'}`}>
+        <div className={`space-y-6 ${activeTab === 'ingredient' ? 'block' : 'hidden lg:block'}`}>
           <div className="space-y-1">
-            <h2 className="text-lg font-extrabold text-ink dark:text-zinc-100 flex items-center gap-1.5">
+            <h2 className="text-lg font-extrabold text-ink dark:text-zinc-100 flex items-center gap-1.5 select-none">
               Ingredient Pairings
             </h2>
-            <p className="text-[11px] text-ink-muted dark:text-zinc-400">
+            <p className="text-[11px] text-ink-muted dark:text-zinc-400 select-none">
               Find ingredients with similar flavor compounds
             </p>
           </div>
 
           {/* Autocomplete Search input */}
-          <div className="relative" ref={ingredientSearchRef}>
+          <div className="relative">
             <div className="relative w-full">
               <Search className="absolute left-4 top-3 text-ink-muted dark:text-zinc-500" size={16} />
               <input
                 type="text"
                 placeholder="Search for an ingredient..."
                 value={ingredientQuery}
-                onChange={(e) => setIngredientQuery(e.target.value)}
+                onChange={(e) => {
+                  setIngredientQuery(e.target.value);
+                  setShowIngredientSuggestions(true);
+                }}
+                onFocus={() => setShowIngredientSuggestions(true)}
+                onBlur={() => setShowIngredientSuggestions(false)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    if (ingredientSuggestions.length > 0) {
+                      const first = ingredientSuggestions[0];
+                      setSelectedIngredient(first);
+                      setIngredientQuery('');
+                      setShowIngredientSuggestions(false);
+                      fetchIngredientPairings(first);
+                    }
+                  }
+                }}
                 className="w-full pl-11 pr-10 py-3 rounded-2xl bg-white/55 dark:bg-zinc-900/60 border border-white/60 dark:border-zinc-800/80 text-xs font-bold text-ink dark:text-zinc-200 placeholder-zinc-400 focus:outline-none focus:border-accent-coral/50 transition-all shadow-inner"
               />
               {ingredientQuery && (
                 <button
+                  type="button"
                   onClick={() => setIngredientQuery('')}
-                  className="absolute right-4 top-3.5 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                  className="absolute right-4 top-3.5 text-zinc-400 hover:text-zinc-650 dark:hover:text-zinc-200"
                 >
                   <X size={13} />
                 </button>
@@ -534,7 +574,7 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
             </div>
 
             {/* Autocomplete Suggestions list */}
-            {ingredientSuggestions.length > 0 && (
+            {showIngredientSuggestions && ingredientSuggestions.length > 0 && (
               <div className="absolute left-0 right-0 mt-1.5 z-30 max-h-56 overflow-y-auto rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/50 dark:border-zinc-800 shadow-2xl p-1.5 flex flex-col gap-0.5">
                 {ingredientSuggestions.map((item) => {
                   const id = item.Ingredient_ID || item.id;
@@ -542,13 +582,15 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
                   return (
                     <button
                       key={id}
-                      onClick={() => {
+                      type="button"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
                         setSelectedIngredient(item);
                         setIngredientQuery('');
-                        setIngredientSuggestions([]);
+                        setShowIngredientSuggestions(false);
                         fetchIngredientPairings(item);
                       }}
-                      className="w-full text-left px-4 py-2.5 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-850 text-xs font-bold text-ink dark:text-zinc-300 transition-colors flex justify-between items-center"
+                      className="w-full text-left px-4 py-2.5 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-850 text-xs font-bold text-ink dark:text-zinc-300 transition-colors flex justify-between items-center select-none"
                     >
                       <span className="capitalize">{title}</span>
                       <ArrowRight size={11} className="text-zinc-400" />
@@ -564,7 +606,7 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
             <div className="w-full sm:w-28 h-28 rounded-2xl overflow-hidden bg-zinc-100 dark:bg-zinc-950 relative shadow-inner select-none border border-zinc-200/20 dark:border-zinc-800/40 shrink-0">
               <img
                 src={getIngredientImage(selectedIngredient)}
-                alt={selectedIngredient.Ingredient || selectedIngredient.Generic_Name}
+                alt={selectedIngredient?.Ingredient || selectedIngredient?.Generic_Name}
                 className="w-full h-full object-cover"
               />
             </div>
@@ -572,14 +614,14 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
             <div className="flex-grow space-y-2 text-center sm:text-left">
               <span className="text-[8px] uppercase tracking-widest font-extrabold text-accent-coral">Selected Ingredient</span>
               <h3 className="text-xl font-extrabold text-ink dark:text-zinc-150 leading-tight truncate capitalize">
-                {selectedIngredient.Ingredient || selectedIngredient.Generic_Name}
+                {selectedIngredient?.Ingredient || selectedIngredient?.Generic_Name}
               </h3>
               <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap text-[10px] font-bold text-zinc-400">
                 <span className="bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 rounded-md uppercase tracking-wider text-[8px] border border-zinc-250/20 dark:border-zinc-700/10">
-                  {selectedIngredient.Generic_Name || 'Ingredient'}
+                  {selectedIngredient?.Generic_Name || 'Ingredient'}
                 </span>
                 <span>•</span>
-                <span>Used in {selectedIngredient.Frequency || '10'} cocktails</span>
+                <span>Used in {selectedIngredient?.Frequency || '10'} cocktails</span>
               </div>
             </div>
 
@@ -593,7 +635,7 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
             </h3>
 
             {ingredientLoading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {[...Array(4)].map((_, i) => (
                   <div key={i} className="h-44 bg-zinc-200/50 dark:bg-zinc-900/40 border border-zinc-350/10 rounded-[2rem] animate-pulse" />
                 ))}
@@ -642,7 +684,6 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
 
                       <button
                         onClick={async () => {
-                          // Find this ingredient's ID by search before calling detail view
                           try {
                             const res = await apiClient.get(`/ingredients/search?q=${encodeURIComponent(title)}&pageSize=1`);
                             const list = res.results || res.payload || res.data || [];
@@ -719,7 +760,7 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
             >
               <X size={20} />
             </button>
-
+ 
             <div className="text-left space-y-1">
               <span className="text-[9px] uppercase font-bold tracking-widest text-accent-coral">Explanation</span>
               <h3 className="text-lg font-extrabold text-ink dark:text-zinc-200">

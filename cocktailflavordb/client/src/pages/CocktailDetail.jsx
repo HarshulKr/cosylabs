@@ -100,6 +100,13 @@ const escapeRegex = (str) => str.replace(/[/\-\\^$*+?.()|[\]{}]/g, '\\$&');
 function InteractiveInstructions({ text, ingredients, onViewIngredient }) {
   if (!text) return null;
 
+  // Split text by full stop followed by space (or end of text)
+  const sentences = text
+    .split(/\.(?:\s+|$)/)
+    .map(s => s.trim())
+    .filter(Boolean)
+    .map(s => s.endsWith('.') ? s : s + '.');
+
   // Prepare ingredients to match
   const ingredientTerms = ingredients
     .map(item => {
@@ -124,77 +131,87 @@ function InteractiveInstructions({ text, ingredients, onViewIngredient }) {
     patterns.push(`(?<utensil>\\b(${escapedUtensils.join('|')})\\b)`);
   }
 
-  if (patterns.length === 0) {
-    return <p className="text-sm leading-7 text-ink-muted dark:text-zinc-400 whitespace-pre-line">{text}</p>;
-  }
+  const regex = patterns.length > 0 ? new RegExp(patterns.join('|'), 'gi') : null;
 
-  const regex = new RegExp(patterns.join('|'), 'gi');
-  const parts = [];
-  let lastIndex = 0;
-  const matches = [...text.matchAll(regex)];
+  const parseSentence = (sentenceText) => {
+    if (!regex) return sentenceText;
+    const parts = [];
+    let lastIndex = 0;
+    const matches = [...sentenceText.matchAll(regex)];
 
-  for (const match of matches) {
-    const matchText = match[0];
-    const matchIndex = match.index;
+    for (const match of matches) {
+      const matchText = match[0];
+      const matchIndex = match.index;
 
-    // Add preceding text
-    if (matchIndex > lastIndex) {
-      parts.push(text.substring(lastIndex, matchIndex));
-    }
+      if (matchIndex > lastIndex) {
+        parts.push(sentenceText.substring(lastIndex, matchIndex));
+      }
 
-    const groups = match.groups || {};
-    if (groups.ingredient) {
-      const ingredientObj = ingredients.find(item => {
-        const name = getIngredientName(item) || '';
-        return name.toLowerCase().trim() === matchText.toLowerCase().trim();
-      });
-      const id = ingredientObj?.Ingredient_ID || ingredientObj?.id;
+      const groups = match.groups || {};
+      if (groups.ingredient) {
+        const ingredientObj = ingredients.find(item => {
+          const name = getIngredientName(item) || '';
+          return name.toLowerCase().trim() === matchText.toLowerCase().trim();
+        });
+        const id = ingredientObj?.Ingredient_ID || ingredientObj?.id || getIngredientName(ingredientObj);
 
-      if (id) {
+        if (id) {
+          parts.push(
+            <button
+              key={matchIndex}
+              type="button"
+              onClick={() => onViewIngredient && onViewIngredient(id)}
+              className="text-accent-coral font-bold hover:underline cursor-pointer transition-all inline-block align-baseline"
+            >
+              {matchText}
+            </button>
+          );
+        } else {
+          parts.push(
+            <span key={matchIndex} className="text-accent-coral font-semibold">
+              {matchText}
+            </span>
+          );
+        }
+      } else if (groups.action) {
         parts.push(
-          <button
-            key={matchIndex}
-            type="button"
-            onClick={() => onViewIngredient && onViewIngredient(id)}
-            className="text-accent-coral font-bold hover:underline cursor-pointer transition-all inline-block align-baseline"
-          >
-            {matchText}
-          </button>
-        );
-      } else {
-        parts.push(
-          <span key={matchIndex} className="text-accent-coral font-semibold">
+          <span key={matchIndex} className="text-blue-600 dark:text-blue-400 font-semibold px-0.5">
             {matchText}
           </span>
         );
+      } else if (groups.utensil) {
+        parts.push(
+          <span key={matchIndex} className="text-emerald-600 dark:text-emerald-450 font-semibold px-0.5">
+            {matchText}
+          </span>
+        );
+      } else {
+        parts.push(matchText);
       }
-    } else if (groups.action) {
-      parts.push(
-        <span key={matchIndex} className="text-blue-600 dark:text-blue-400 font-semibold px-0.5">
-          {matchText}
-        </span>
-      );
-    } else if (groups.utensil) {
-      parts.push(
-        <span key={matchIndex} className="text-amber-600 dark:text-amber-500 font-semibold px-0.5">
-          {matchText}
-        </span>
-      );
-    } else {
-      parts.push(matchText);
+
+      lastIndex = matchIndex + matchText.length;
     }
 
-    lastIndex = matchIndex + matchText.length;
-  }
+    if (lastIndex < sentenceText.length) {
+      parts.push(sentenceText.substring(lastIndex));
+    }
 
-  if (lastIndex < text.length) {
-    parts.push(text.substring(lastIndex));
-  }
+    return parts;
+  };
 
   return (
-    <p className="text-sm leading-7 text-ink-muted dark:text-zinc-400 whitespace-pre-line">
-      {parts}
-    </p>
+    <div className="space-y-3.5 text-left">
+      {sentences.map((sentence, idx) => (
+        <div key={idx} className="flex items-start gap-3.5 px-4.5 py-4 rounded-2xl bg-white/45 dark:bg-zinc-900/40 border border-white/50 dark:border-zinc-800/70 shadow-sm transition-all duration-300 hover:bg-white/55 dark:hover:bg-zinc-900/60">
+          <span className="flex-shrink-0 w-6 h-6 rounded-full bg-accent-coral/10 text-accent-coral flex items-center justify-center text-xs font-black select-none border border-accent-coral/20">
+            {idx + 1}
+          </span>
+          <p className="text-sm leading-6 text-ink-muted dark:text-zinc-350 font-semibold pt-0.5 flex-grow">
+            {parseSentence(sentence)}
+          </p>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -271,41 +288,67 @@ export function CocktailDetail({ cocktailRef, onBack, onViewIngredient }) {
 
   return (
     <div className="w-full pt-16 animate-fade-in flex flex-col min-h-screen">
-      <section className="relative min-h-[420px] flex items-end overflow-hidden">
-        <div className="absolute inset-0">
+      
+      {/* Redesigned Blurry Split Header */}
+      <section className="relative min-h-[440px] flex items-center overflow-hidden py-12">
+        {/* Blurry background image backdrop */}
+        <div className="absolute inset-0 pointer-events-none select-none overflow-hidden">
           <img
             src={image}
-            alt={title}
-            className="w-full h-full object-cover"
-            onError={(event) => {
-              event.currentTarget.src = publicAsset('/cocktails_background.webp');
+            alt=""
+            className="w-full h-full object-cover opacity-60 dark:opacity-40 blur-[60px] scale-110"
+            onError={(e) => {
+              e.currentTarget.src = publicAsset('/cocktails_background.webp');
             }}
           />
+          <div className="absolute inset-0 bg-cream/10 dark:bg-zinc-950/60" />
+          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-cream dark:from-zinc-950 to-transparent" />
         </div>
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/65 to-black/15" />
 
-        <div className="relative max-w-6xl w-full mx-auto px-6 py-10 text-white">
-          <button
-            type="button"
-            onClick={onBack}
-            className="mb-8 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-zinc-200 hover:text-white transition-colors"
-          >
-            <ArrowLeft size={15} />
-            Back to Cocktails
-          </button>
+        <div className="relative max-w-6xl w-full mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-8 z-10">
+          <div className="flex-grow text-left space-y-4">
+            <button
+              type="button"
+              onClick={onBack}
+              className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-ink/75 hover:text-ink dark:text-zinc-300 dark:hover:text-white transition-colors"
+            >
+              <ArrowLeft size={15} />
+              Back to Cocktails
+            </button>
 
-          <div className="max-w-3xl space-y-3">
-            <span className="text-[10px] uppercase tracking-widest font-extrabold text-accent-coral">
-              Cocktail Details
-            </span>
-            <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight animate-fade-in">
-              {title}
-            </h1>
-            {isAvailable(cocktail.Categories || cocktail.Category || cocktail.category) && (
-              <p className="text-sm text-zinc-200 max-w-2xl leading-relaxed">
-                {cocktail.Categories || cocktail.Category || cocktail.category}
-              </p>
-            )}
+            <div className="space-y-3">
+              {isAvailable(cocktail.Categories || cocktail.Category || cocktail.category) && (
+                <span className="inline-block px-3 py-1 rounded-full bg-white/30 dark:bg-white/10 text-xs font-bold uppercase tracking-wider text-ink/80 dark:text-zinc-200 border border-ink/10 dark:border-white/15">
+                  {cocktail.Categories || cocktail.Category || cocktail.category}
+                </span>
+              )}
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-ink dark:text-white">
+                {title}
+              </h1>
+
+              {/* Ratings and Votes with dark theme contrast compatibility */}
+              {isAvailable(cocktail.Ratings || cocktail.rating) && (
+                <div className="flex items-center gap-2 text-ink/80 dark:text-zinc-150 text-base md:text-lg font-extrabold mt-2 select-none">
+                  <Star className="text-amber-550 fill-amber-500" size={20} />
+                  <span>{parseFloat(cocktail.Ratings || cocktail.rating).toFixed(1)}</span>
+                  {isAvailable(cocktail.Votes || cocktail.votes) && (
+                    <span className="text-ink-muted dark:text-zinc-450 font-medium">({cocktail.Votes || cocktail.votes} votes)</span>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Clean Rounded Card Image container - matches screenshot 2 */}
+          <div className="w-full max-w-[400px] h-60 sm:h-64 rounded-[2.5rem] overflow-hidden shadow-2xl dark:shadow-black/50 border border-white/40 dark:border-zinc-800/40 shrink-0 flex items-center justify-center select-none group bg-white/10 dark:bg-black/20 backdrop-blur-xs">
+            <img
+              src={image}
+              alt={title}
+              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-103"
+              onError={(event) => {
+                event.currentTarget.src = publicAsset('/cocktails_background.webp');
+              }}
+            />
           </div>
         </div>
       </section>
@@ -317,7 +360,7 @@ export function CocktailDetail({ cocktailRef, onBack, onViewIngredient }) {
             <InfoTile icon={Martini} label="Category" value={cocktail.Categories || cocktail.Category || cocktail.category} />
           )}
           {isAvailable(cocktail.Servings || cocktail.Yield || cocktail.yield) && (
-            <InfoTile icon={Users} label="Yield" value={cocktail.Servings || cocktail.Yield || cocktail.yield} />
+            <InfoTile icon={Users} label="Servings" value={cocktail.Servings || cocktail.Yield || cocktail.yield} />
           )}
           {isAvailable(cocktail.Prep_Time || cocktail.prepTime) && (
             <InfoTile icon={Clock} label="Prep Time" value={cocktail.Prep_Time || cocktail.prepTime} />
@@ -328,12 +371,6 @@ export function CocktailDetail({ cocktailRef, onBack, onViewIngredient }) {
           {isAvailable(cocktail.Total_Time || cocktail.totalTime) && (
             <InfoTile icon={Clock} label="Total Time" value={cocktail.Total_Time || cocktail.totalTime} />
           )}
-          {isAvailable(cocktail.Ratings || cocktail.rating) && (
-            <InfoTile icon={Star} label="Rating" value={cocktail.Ratings || cocktail.rating} />
-          )}
-          {isAvailable(cocktail.Votes || cocktail.votes) && (
-            <InfoTile icon={Star} label="Votes" value={cocktail.Votes || cocktail.votes} />
-          )}
           {isAvailable(nutrition.Calories || nutrition.calories) && (
             <InfoTile icon={Flame} label="Calories" value={nutrition.Calories || nutrition.calories} />
           )}
@@ -342,7 +379,6 @@ export function CocktailDetail({ cocktailRef, onBack, onViewIngredient }) {
         {/* Instructions Section - stacked vertically */}
         <GlassCard className="p-6 border border-white/50 dark:border-zinc-800/80">
           <div className="flex items-center gap-2 mb-5">
-            <ListChecks size={18} className="text-accent-coral" />
             <h2 className="text-xl font-extrabold text-ink dark:text-zinc-100">Instructions</h2>
           </div>
           <InteractiveInstructions
@@ -363,6 +399,7 @@ export function CocktailDetail({ cocktailRef, onBack, onViewIngredient }) {
               {ingredients.map((item, index) => {
                 const ingredientName = getIngredientName(item);
                 const id = item?.Ingredient_ID || item?.id;
+                const targetId = id || ingredientName;
                 const hasFlavorMapping = item?.hasFlavorMapping;
 
                 return (
@@ -371,10 +408,10 @@ export function CocktailDetail({ cocktailRef, onBack, onViewIngredient }) {
                     className="flex items-center justify-between gap-4 px-4 py-3 rounded-xl bg-white/45 dark:bg-zinc-900/60 border border-white/50 dark:border-zinc-800/70 transition-all duration-300"
                   >
                     <div className="flex items-center gap-1.5 min-w-0">
-                      {id ? (
+                      {targetId ? (
                         <button
                           type="button"
-                          onClick={() => onViewIngredient && onViewIngredient(id)}
+                          onClick={() => onViewIngredient && onViewIngredient(targetId)}
                           className="text-sm font-bold text-accent-coral hover:underline cursor-pointer text-left truncate"
                         >
                           {valueOrSoon(ingredientName)}
@@ -405,13 +442,13 @@ export function CocktailDetail({ cocktailRef, onBack, onViewIngredient }) {
           )}
         </GlassCard>
 
-        {/* Nutritional Information Section - stacked vertically, only if available */}
+        {/* Nutritional Information Section - forced to strictly two columns */}
         {availableNutritionFields.length > 0 && (
           <GlassCard className="p-6 border border-white/50 dark:border-zinc-800/80">
             <h2 className="text-xl font-extrabold text-ink dark:text-zinc-100 mb-5">
               Nutritional Information
             </h2>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 gap-3 max-w-xl">
               {availableNutritionFields.map((field) => (
                 <div key={field} className="rounded-xl bg-white/45 dark:bg-zinc-900/60 border border-white/50 dark:border-zinc-800/70 p-4">
                   <p className="text-[9px] uppercase tracking-widest font-extrabold text-ink-muted dark:text-zinc-500">

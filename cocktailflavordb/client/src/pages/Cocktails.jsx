@@ -1,151 +1,130 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, RefreshCw, Search, SlidersHorizontal, Star } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
+import { Search, SlidersHorizontal, ChevronRight, ChevronLeft, Star } from 'lucide-react';
 import { apiClient, getImageUrl } from '../lib/apiClient';
-import { useSessionState } from '../hooks/useSessionState';
 import { publicAsset } from '../lib/publicAsset';
+import { useSessionState } from '../hooks/useSessionState';
 import GlassCard from '../components/ui/GlassCard';
 import Button from '../components/ui/Button';
-import PagedCarousel from '../components/ui/PagedCarousel';
-import { CardSkeleton } from '../components/ui/Skeleton';
-import EmptyState from '../components/ui/EmptyState';
 import ErrorState from '../components/ui/ErrorState';
+import EmptyState from '../components/ui/EmptyState';
+import { CardSkeleton } from '../components/ui/Skeleton';
 
 const CATEGORIES = [
-  'All',
-  'Beer Cocktails',
-  'Blended Cocktails',
-  'Bloody Marys',
-  'Bourbon Drinks',
-  'Champagne Drinks',
-  'Cosmopolitans',
-  'Daiquiris',
-  'Drink Flavoring & Simple Syrups',
-  'Gin Drinks',
-  'Hurricanes',
-  'Margaritas',
-  'Martinis',
-  'Mojitos',
-  'Rum Drinks',
-  'Tequila Drinks',
-  'Vodka Drinks',
-  'Whiskey Drinks'
+  'All Category',
+  'Classic',
+  'Modern',
+  'Tropical',
+  'Sour',
+  'Creamy',
+  'Strong',
+  'Fruity',
+  'Non-Alcoholic'
 ];
 
-const getCocktailId = (cocktail) => cocktail.Cocktail_ID || cocktail.id || cocktail.Cocktail_Title || cocktail.name;
-const getCocktailTitle = (cocktail) => cocktail.Cocktail_Title || cocktail.title || cocktail.name || 'Untitled Cocktail';
-const getCocktailCategory = (cocktail) => cocktail.Categories || cocktail.Category || cocktail.category || 'Cocktail';
-const getCocktailRating = (cocktail) => Number(cocktail.Ratings || cocktail.rating || 0);
-const getCocktailVotes = (cocktail) => Number(
-  cocktail.Votes ||
-  cocktail.votes ||
-  cocktail.No_of_Votes ||
-  cocktail.Number_of_Votes ||
-  cocktail.vote_count ||
-  0
-);
+const TOP_COCKTAILS = ['Old Fashioned', 'Mojito', 'Margarita', 'Martini', 'Whiskey Sour'];
+
+const getCocktailId = (cocktail) => cocktail?.Cocktail_ID || cocktail?.id;
 
 const getCocktailImage = (cocktail) => {
-  if (cocktail.Image_URL || cocktail.image_url || cocktail.image) {
-    return cocktail.Image_URL || cocktail.image_url || cocktail.image;
+  if (!cocktail) return publicAsset('/logo.png');
+  const image = cocktail.Image_URL || cocktail.image_url || cocktail.image;
+  if (image) return image;
+  const imageId = cocktail.Image_ID || cocktail.image_id || cocktail.imageId;
+  if (imageId) return getImageUrl(imageId);
+  const id = getCocktailId(cocktail);
+  if (id && id >= 100000 && id < 110000) {
+    return getImageUrl(`allrecipes_${id - 100000}`);
   }
-
-  const imageId = cocktail.Image_ID || cocktail.imageId;
-  return getImageUrl(imageId);
+  return publicAsset('/logo.png');
 };
 
-function CocktailCard({ cocktail, compact = false, onView }) {
-  const title = getCocktailTitle(cocktail);
-  const category = getCocktailCategory(cocktail);
-  const rating = getCocktailRating(cocktail);
-  const votes = getCocktailVotes(cocktail);
+function CocktailCard({ cocktail, onView }) {
+  const title = cocktail?.Cocktail_Title || cocktail?.title || cocktail?.name || 'Unknown Cocktail';
+  const rating = parseFloat(cocktail?.Ratings || cocktail?.rating || 0).toFixed(1);
+  const votes = cocktail?.Votes || cocktail?.votes || 0;
   const image = getCocktailImage(cocktail);
+  const category = cocktail?.Categories || cocktail?.Category || cocktail?.category || 'Cocktail';
 
   return (
     <GlassCard
-      role="button"
-      tabIndex={0}
-      aria-label={`View ${title} recipe`}
-      onClick={() => onView(title)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onView(title);
-        }
-      }}
-      className={`flex flex-col border border-white/50 dark:border-zinc-800/80 cursor-pointer group/card hover:border-accent-coral/40 hover:shadow-xl hover:scale-[1.015] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-accent-coral/40 ${
-        compact ? 'p-3.5' : 'min-h-[300px] p-4'
-      }`}
+      onClick={onView}
+      className="flex flex-col justify-between p-4 border border-white/50 dark:border-zinc-800/80 hover:border-accent-coral/30 hover:scale-[1.01] hover:shadow-lg transition-all duration-300 h-[285px] cursor-pointer text-left group"
     >
-      <div className="space-y-3">
-        <div className={`${compact ? 'h-40 sm:h-44' : 'h-36'} w-full rounded-xl overflow-hidden relative shadow-inner bg-zinc-100 dark:bg-zinc-900`}>
-          <img
-            src={image}
-            alt={title}
-            loading="lazy"
-            className="w-full h-full object-cover group-hover/card:scale-105 transition-all duration-500"
-            onError={(event) => {
-              event.currentTarget.src = publicAsset('/logo.png');
-            }}
-          />
-
-          <div className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-sm text-yellow-300 text-[10px] font-bold flex items-center gap-1">
-            <Star size={9} fill="currentColor" />
-            <span>{rating ? rating.toFixed(1) : 'New'}</span>
-          </div>
-        </div>
-
-        <div className="flex flex-col text-center gap-1 select-none">
-          <h3 className={`${compact ? 'text-sm' : 'text-sm'} font-extrabold text-ink dark:text-zinc-100 line-clamp-2 leading-tight`}>
-            {title}
-          </h3>
-          <span className="text-[8px] text-ink-muted dark:text-zinc-500 uppercase tracking-widest font-extrabold line-clamp-1">
-            {category}
-          </span>
-          <span className="text-[9px] text-accent-coral font-bold">
-            {votes ? `${votes.toLocaleString()} votes` : 'Community rated'}
-          </span>
+      <div className="w-full h-32 rounded-xl overflow-hidden relative shadow-inner select-none">
+        <img
+          src={image}
+          alt={title}
+          loading="lazy"
+          className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500"
+          onError={(e) => {
+            e.target.src = publicAsset('/logo.png');
+          }}
+        />
+        <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-sm text-yellow-400 text-[10px] font-bold flex items-center gap-0.5">
+          <Star size={9} fill="currentColor" />
+          <span>{rating}</span>
         </div>
       </div>
+
+      <div className="flex flex-col gap-1 mt-3 flex-grow select-none">
+        <span className="text-[8px] text-ink-muted dark:text-zinc-500 uppercase tracking-widest font-extrabold">
+          {category}
+        </span>
+        <h3 className="text-sm font-black text-ink dark:text-zinc-200 line-clamp-2 leading-tight group-hover:text-accent-coral transition-colors">
+          {title}
+        </h3>
+        <p className="text-[9px] font-semibold text-zinc-450 dark:text-zinc-500 mt-0.5">
+          {votes} votes
+        </p>
+      </div>
+
+      <button
+        type="button"
+        className="w-full py-2 mt-2 rounded-xl bg-white/50 hover:bg-accent-coral hover:text-white dark:bg-zinc-850/50 dark:hover:bg-accent-coral text-[9px] font-bold uppercase tracking-wider text-ink dark:text-zinc-300 transition-all duration-300 flex items-center justify-center gap-1 border border-zinc-200/10"
+      >
+        <span>View Recipe</span>
+        <ChevronRight size={10} />
+      </button>
     </GlassCard>
   );
 }
 
 export function Cocktails({ onViewCocktail }) {
-  const [carouselPage, setCarouselPage] = useState(1);
-  const [carouselCocktails, setCarouselCocktails] = useState([]);
+  // Carousel states
+  const [carouselCocktails, setCarouselCocktails] = useSessionState('cocktails_carouselList', []);
   const [carouselLoading, setCarouselLoading] = useState(false);
   const [carouselError, setCarouselError] = useState(null);
-  const [carouselHasMore, setCarouselHasMore] = useState(true);
+  const [carouselPage, setCarouselPage] = useSessionState('cocktails_carouselPage', 1);
+  const [carouselHasMore, setCarouselHasMore] = useSessionState('cocktails_carouselHasMore', false);
 
-  const [searchQuery, setSearchQuery] = useSessionState('cocktails_searchQuery', '');
-  const [selectedCategory, setSelectedCategory] = useSessionState('cocktails_selectedCategory', 'All');
-  const [searchResults, setSearchResults] = useSessionState('cocktails_searchResults', []);
+  // Search Catalog states
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useSessionState('cocktails_selectedCategory', 'All Category');
+  const [searchResults, setSearchResults] = useState([]);
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchError, setSearchError] = useState(null);
-  const [searchPage, setSearchPage] = useSessionState('cocktails_searchPage', 1);
-  const [searchTotalResults, setSearchTotalResults] = useSessionState('cocktails_searchTotalResults', 0);
-  const [searchTotalPages, setSearchTotalPages] = useSessionState('cocktails_searchTotalPages', 1);
-  const [hasSearched, setHasSearched] = useSessionState('cocktails_hasSearched', false);
+  const [searchPage, setSearchPage] = useState(1);
+  const [searchTotalPages, setSearchTotalPages] = useState(1);
+  const [searchTotalResults, setSearchTotalResults] = useState(0);
+  const [hasSearched, setHasSearched] = useState(false);
 
-  // Scroll preservation
+  // Autocomplete Suggestions states
+  const [suggestions, setSuggestions] = useState(TOP_COCKTAILS);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const suggestTimeoutRef = useRef(null);
+
+  const searchContainerRef = useRef(null);
+
+  // Close suggestions on outside click
   useEffect(() => {
-    const handleScroll = () => {
-      sessionStorage.setItem('cocktails_scroll', window.scrollY.toString());
+    const handleOutsideClick = (e) => {
+      if (searchContainerRef.current && !searchContainerRef.current.contains(e.target)) {
+        setShowSuggestions(false);
+      }
     };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, []);
-
-  useEffect(() => {
-    const savedScroll = sessionStorage.getItem('cocktails_scroll');
-    if (savedScroll && !searchLoading && !carouselLoading) {
-      const y = parseInt(savedScroll, 10);
-      const timer = setTimeout(() => {
-        window.scrollTo(0, y);
-      }, 150);
-      return () => clearTimeout(timer);
-    }
-  }, [searchLoading, carouselLoading]);
 
   const featuredCategories = useMemo(() => CATEGORIES.slice(1, 7), []);
 
@@ -181,10 +160,42 @@ export function Cocktails({ onViewCocktail }) {
   }, []);
 
   useEffect(() => {
-    fetchVoteRankedCocktails(1);
+    if (!carouselCocktails || carouselCocktails.length === 0) {
+      fetchVoteRankedCocktails(1);
+    }
   }, [fetchVoteRankedCocktails]);
 
-  const executeSearch = async (targetPage = 1, categoryOverride = selectedCategory) => {
+  // Autocomplete suggestions debouncer
+  useEffect(() => {
+    const trimmed = searchQuery.trim();
+    if (!trimmed) {
+      setSuggestions(TOP_COCKTAILS);
+      return;
+    }
+
+    if (suggestTimeoutRef.current) clearTimeout(suggestTimeoutRef.current);
+
+    suggestTimeoutRef.current = setTimeout(() => {
+      apiClient.get(`/cocktails/suggest?q=${encodeURIComponent(trimmed)}`)
+        .then(data => {
+          if (data && Array.isArray(data.cocktails)) {
+            const titles = data.cocktails.map(c => c.Cocktail_Title || c.title || c.name);
+            setSuggestions(titles.slice(0, 5));
+          } else if (Array.isArray(data)) {
+            setSuggestions(data.slice(0, 5));
+          } else {
+            setSuggestions([]);
+          }
+        })
+        .catch(() => setSuggestions([]));
+    }, 250);
+
+    return () => {
+      if (suggestTimeoutRef.current) clearTimeout(suggestTimeoutRef.current);
+    };
+  }, [searchQuery]);
+
+  const executeSearch = async (targetPage = 1, categoryOverride = selectedCategory, queryOverride = searchQuery) => {
     setSearchLoading(true);
     setSearchError(null);
     setHasSearched(true);
@@ -193,7 +204,7 @@ export function Cocktails({ onViewCocktail }) {
     try {
       const data = await apiClient.get('/cocktails/catalog', {
         params: {
-          q: searchQuery,
+          q: queryOverride,
           category: categoryOverride,
           page: targetPage,
           pageSize: 10
@@ -215,6 +226,7 @@ export function Cocktails({ onViewCocktail }) {
   const handleSearchSubmit = (event) => {
     event.preventDefault();
     executeSearch(1);
+    setShowSuggestions(false);
   };
 
   const handleCategorySelect = (category) => {
@@ -250,7 +262,7 @@ export function Cocktails({ onViewCocktail }) {
             </p>
           </div>
 
-          <form onSubmit={handleSearchSubmit} className="w-full max-w-3xl flex flex-col md:flex-row gap-3">
+          <form onSubmit={handleSearchSubmit} className="w-full max-w-3xl flex flex-col md:flex-row gap-3 relative" ref={searchContainerRef}>
             <div className="flex-grow relative">
               <input
                 type="text"
@@ -259,10 +271,40 @@ export function Cocktails({ onViewCocktail }) {
                 onChange={(event) => {
                   setSearchQuery(event.target.value);
                   setHasSearched(false);
+                  setShowSuggestions(true);
+                }}
+                onFocus={() => setShowSuggestions(true)}
+                onBlur={() => setShowSuggestions(false)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    executeSearch(1);
+                    setShowSuggestions(false);
+                  }
                 }}
                 className="w-full pl-12 pr-5 py-3.5 rounded-2xl bg-white/15 dark:bg-black/45 border border-white/25 dark:border-zinc-700/50 backdrop-blur-md focus:outline-none focus:ring-2 focus:ring-accent-coral/40 text-sm font-semibold text-white placeholder-zinc-300"
               />
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-300" size={18} />
+
+              {/* Suggestions list dropdown */}
+              {showSuggestions && suggestions.length > 0 && (
+                <div className="absolute top-[56px] left-0 right-0 z-30 bg-white/95 dark:bg-zinc-900/95 border border-zinc-150 dark:border-zinc-800 rounded-2xl shadow-xl backdrop-blur-md overflow-hidden animate-fade-in text-left">
+                  {suggestions.map((item, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        setSearchQuery(item);
+                        setShowSuggestions(false);
+                        executeSearch(1, selectedCategory, item);
+                      }}
+                      className="w-full text-left px-5 py-3 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-ink-muted hover:text-ink dark:text-zinc-400 dark:hover:text-zinc-200 transition-all select-none"
+                    >
+                      {item}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="relative md:w-[245px]">
@@ -352,7 +394,7 @@ export function Cocktails({ onViewCocktail }) {
                     Previous
                   </Button>
                   <span className="text-xs font-bold text-ink dark:text-zinc-300">
-                    Page {searchPage} / {searchTotalPages}
+                    Page {searchPage}
                   </span>
                   <Button
                     variant="glass"
@@ -369,55 +411,52 @@ export function Cocktails({ onViewCocktail }) {
           </section>
         )}
 
-        <section className="space-y-6 select-none animate-fade-in">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between border-b border-zinc-200/50 dark:border-zinc-800/80 pb-3 gap-2">
-            <div className="text-left space-y-0.5">
+        {/* Highest Rated Cocktails Carousel */}
+        <section className="space-y-6 text-left">
+          <div className="flex justify-between items-end border-b border-zinc-250/20 dark:border-zinc-800/40 pb-3 select-none">
+            <div className="space-y-0.5">
               <h2 className="text-xl md:text-2xl font-extrabold text-ink dark:text-zinc-100">
-                Try the highest rated cocktails
+                Highest Rated Cocktails
               </h2>
               <p className="text-[11px] text-ink-muted dark:text-zinc-400 font-medium">
-                Community favorites ranked by user votes.
+                Community favorites and highly rated recipe catalogs
               </p>
             </div>
-
-            {carouselHasMore && (
-              <button
-                type="button"
-                onClick={handleLoadMoreCarousel}
-                disabled={carouselLoading}
-                className="text-xs font-bold text-accent-coral hover:underline focus:outline-none flex items-center gap-1 disabled:opacity-50"
-              >
-                {carouselLoading ? (
-                  <RefreshCw className="animate-spin" size={13} />
-                ) : (
-                  <>
-                    <span>Load More</span>
-                    <ArrowRight size={13} />
-                  </>
-                )}
-              </button>
-            )}
           </div>
 
           {carouselLoading && carouselCocktails.length === 0 ? (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {[...Array(8)].map((_, index) => (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
+              {[...Array(5)].map((_, index) => (
                 <CardSkeleton key={index} />
               ))}
             </div>
-          ) : carouselError ? (
+          ) : carouselError && carouselCocktails.length === 0 ? (
             <ErrorState message={carouselError} onRetry={() => fetchVoteRankedCocktails(1)} />
           ) : (
-            <PagedCarousel>
-              {carouselCocktails.map((cocktail) => (
-                <CocktailCard
-                  key={getCocktailId(cocktail)}
-                  cocktail={cocktail}
-                  compact
-                  onView={() => onViewCocktail(cocktail)}
-                />
-              ))}
-            </PagedCarousel>
+            <div className="space-y-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
+                {carouselCocktails.map((cocktail) => (
+                  <CocktailCard
+                    key={getCocktailId(cocktail)}
+                    cocktail={cocktail}
+                    onView={() => onViewCocktail(cocktail)}
+                  />
+                ))}
+              </div>
+
+              {carouselHasMore && (
+                <div className="flex justify-center select-none pt-4">
+                  <Button
+                    variant="secondary"
+                    onClick={handleLoadMoreCarousel}
+                    disabled={carouselLoading}
+                    className="py-2.5 px-8 text-xs font-bold uppercase tracking-widest"
+                  >
+                    {carouselLoading ? 'Loading...' : 'Load More Cocktails'}
+                  </Button>
+                </div>
+              )}
+            </div>
           )}
         </section>
       </div>
