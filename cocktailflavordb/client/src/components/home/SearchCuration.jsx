@@ -1,38 +1,26 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, Tag, X, Star, ArrowRight, ChevronLeft, ChevronRight, Sliders, AlertCircle } from 'lucide-react';
-import { apiClient, getImageUrl } from '../../lib/apiClient';
-import { publicAsset } from '../../lib/publicAsset';
+import { useNavigate } from 'react-router-dom';
+import { Search, X, Sliders } from 'lucide-react';
+import { apiClient } from '../../lib/apiClient';
 import GlassCard from '../ui/GlassCard';
-import CocktailCard from '../ui/CocktailCard';
 import Tabs from '../ui/Tabs';
 import Button from '../ui/Button';
 import Pill from '../ui/Pill';
-import Skeleton, { CardSkeleton } from '../ui/Skeleton';
-import EmptyState from '../ui/EmptyState';
-import ErrorState from '../ui/ErrorState';
 
 const TOP_COCKTAILS = ['Old Fashioned', 'Mojito', 'Margarita', 'Martini', 'Whiskey Sour'];
 const TOP_INGREDIENTS = ['lime juice', 'vodka', 'lemon juice', 'orange juice', 'gin'];
 const TOP_COMPOUNDS = ['Limonene', 'Citral', 'Linalool', 'Eugenol', 'Alpha-Pinene'];
 
 export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('title');
   const [featureFlags, setFeatureFlags] = useState({ flavorCompoundSearch: false });
-
-  // Results & Pagination States
-  const [results, setResults] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [hasMore, setHasMore] = useState(false);
-  const [searched, setSearched] = useState(false);
 
   // Tab 1: Title Search States
   const [titleQuery, setTitleQuery] = useState('');
   const [suggestions, setSuggestions] = useState(TOP_COCKTAILS);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const suggestTimeoutRef = useRef(null);
-  const abortControllerRef = useRef(null);
 
   // Tab 2: Ingredients States
   const [usedInput, setUsedInput] = useState('');
@@ -205,121 +193,47 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
     { id: 'nutrition', label: 'Nutritional Value' }
   ];
 
-  // Search Executer
-  const executeSearch = async (targetPage = 1, queryOverride = null) => {
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
-    const controller = new AbortController();
-    abortControllerRef.current = controller;
+  // Searches run on their own /search page so results keep a shareable URL and
+  // survive back-navigation from a cocktail's detail page.
+  const goToResults = (params) => {
+    navigate(`/search?${new URLSearchParams(params).toString()}`);
+  };
 
-    setLoading(true);
-    setError(null);
-    setResults([]);
-    setCurrentPage(targetPage);
-    setSearched(true);
-
-    try {
-      let data = [];
-      const opts = { signal: controller.signal };
-
-      if (activeTab === 'title') {
-        const qVal = queryOverride !== null ? queryOverride : titleQuery;
-        data = await apiClient.get(`/cocktails/search/title?q=${encodeURIComponent(qVal)}`, opts);
-      } else if (activeTab === 'ingredient') {
-        data = await apiClient.post('/cocktails/search/ingredients', {
-          used: usedIngredients,
-          notUsed: notUsedIngredients,
-          page: targetPage
-        }, opts);
-      } else if (activeTab === 'flavor') {
-        const qVal = queryOverride !== null ? queryOverride : flavorQuery;
-        data = await apiClient.get(`/flavors/search?q=${encodeURIComponent(qVal)}`, opts);
-      } else if (activeTab === 'nutrition') {
-        data = await apiClient.post('/cocktails/search/nutrition-all', {
-          energy: nutritionRanges.calories,
-          carbohydrates: nutritionRanges.carbohydrates,
-          protein: nutritionRanges.protein,
-          fat: nutritionRanges.fat,
-          page: targetPage
-        }, opts);
-      }
-
-      if (controller.signal.aborted) return;
-
-      let list = [];
-      if (Array.isArray(data)) {
-        list = data;
-      } else if (data && typeof data === 'object') {
-        list = data.payload || data.results || data.data || [];
-      }
-
-      if (!Array.isArray(list)) {
-        list = [];
-      }
-
-      setResults(list);
-      setHasMore(list.length >= 10);
-    } catch (err) {
-      if (err.name === 'AbortError') return;
-      setError(err.message || 'An error occurred while executing the search.');
-      setResults([]);
-      setHasMore(false);
-    } finally {
-      if (!controller.signal.aborted) {
-        setLoading(false);
-      }
+  const executeSearch = (queryOverride = null) => {
+    if (activeTab === 'title') {
+      const q = (queryOverride !== null ? queryOverride : titleQuery).trim();
+      if (!q) return;
+      goToResults({ type: 'title', q });
+    } else if (activeTab === 'ingredient') {
+      if (usedIngredients.length === 0 && notUsedIngredients.length === 0) return;
+      goToResults({
+        type: 'ingredient',
+        used: usedIngredients.join(','),
+        notUsed: notUsedIngredients.join(',')
+      });
+    } else if (activeTab === 'flavor') {
+      const q = (queryOverride !== null ? queryOverride : flavorQuery).trim();
+      if (!q) return;
+      goToResults({ type: 'flavor', q });
+    } else if (activeTab === 'nutrition') {
+      goToResults({
+        type: 'nutrition',
+        calories: `${nutritionRanges.calories.min}-${nutritionRanges.calories.max}`,
+        carbohydrates: `${nutritionRanges.carbohydrates.min}-${nutritionRanges.carbohydrates.max}`,
+        protein: `${nutritionRanges.protein.min}-${nutritionRanges.protein.max}`,
+        fat: `${nutritionRanges.fat.min}-${nutritionRanges.fat.max}`
+      });
     }
   };
 
-  const handleSingleNutritionSearch = async (field, rangeKey) => {
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
-    const controller = new AbortController();
-    abortControllerRef.current = controller;
-
-    setLoading(true);
-    setError(null);
-    setResults([]);
-    setCurrentPage(1);
-    setHasMore(false);
-    setSearched(true);
-
-    try {
-      const range = nutritionRanges[rangeKey];
-      const data = await apiClient.get(`/cocktails/search/nutrition`, {
-        params: {
-          field,
-          min: range.min,
-          max: range.max
-        },
-        signal: controller.signal
-      });
-
-      if (controller.signal.aborted) return;
-
-      let list = [];
-      if (Array.isArray(data)) {
-        list = data;
-      } else if (data && typeof data === 'object') {
-        list = data.payload || data.results || data.data || [];
-      }
-
-      if (!Array.isArray(list)) {
-        list = [];
-      }
-
-      setResults(list);
-      setHasMore(list.length >= 10);
-    } catch (err) {
-      if (err.name === 'AbortError') return;
-      setError(err.message || 'Failed search on single nutrition boundary.');
-    } finally {
-      if (!controller.signal.aborted) {
-        setLoading(false);
-      }
-    }
+  const handleSingleNutritionSearch = (field, rangeKey) => {
+    const range = nutritionRanges[rangeKey];
+    goToResults({
+      type: 'nutrition-field',
+      field,
+      min: range.min,
+      max: range.max
+    });
   };
 
   const addUsedIngredient = (nameToUse = null) => {
@@ -340,13 +254,6 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
     }
   };
 
-  const handlePageChange = (direction) => {
-    const nextPage = direction === 'next' ? currentPage + 1 : currentPage - 1;
-    if (nextPage > 0) {
-      executeSearch(nextPage);
-    }
-  };
-
   return (
     <section className="py-12 w-full max-w-6xl mx-auto px-6" id="search-curation">
       <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-ink dark:text-zinc-100 mb-2 text-center select-none">
@@ -360,12 +267,7 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
         <Tabs
           tabs={tabs}
           activeTab={activeTab}
-          onChange={(tab) => {
-            setActiveTab(tab);
-            setResults([]);
-            setError(null);
-            setSearched(false);
-          }}
+          onChange={(tab) => setActiveTab(tab)}
           className="mb-6 md:justify-center"
         />
 
@@ -388,7 +290,7 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
                     onBlur={() => setShowSuggestions(false)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
-                        executeSearch(1);
+                        executeSearch();
                         setShowSuggestions(false);
                       }
                     }}
@@ -405,7 +307,7 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
                             e.preventDefault();
                             setTitleQuery(item);
                             setShowSuggestions(false);
-                            executeSearch(1, item);
+                            executeSearch(item);
                           }}
                           className="w-full text-left px-5 py-3 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-ink-muted hover:text-ink dark:text-zinc-400 dark:hover:text-zinc-200 transition-all select-none"
                         >
@@ -415,7 +317,7 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
                     </div>
                   )}
                 </div>
-                <Button variant="primary" onClick={() => executeSearch(1)} className="px-8 py-3 shrink-0">
+                <Button variant="primary" onClick={() => executeSearch()} className="px-8 py-3 shrink-0">
                   <Search size={16} />
                   Search Title
                 </Button>
@@ -557,7 +459,7 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
               </div>
 
               <div className="flex justify-end pt-2 border-t border-zinc-200/25">
-                <Button variant="primary" onClick={() => executeSearch(1)} className="px-8 py-3">
+                <Button variant="primary" onClick={() => executeSearch()} className="px-8 py-3">
                   <Search size={16} />
                   Search Ingredients
                 </Button>
@@ -582,7 +484,7 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
                     onBlur={() => setShowFlavorSuggestions(false)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
-                        executeSearch(1);
+                        executeSearch();
                         setShowFlavorSuggestions(false);
                       }
                     }}
@@ -599,7 +501,7 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
                             e.preventDefault();
                             setFlavorQuery(item);
                             setShowFlavorSuggestions(false);
-                            executeSearch(1, item);
+                            executeSearch(item);
                           }}
                           className="w-full text-left px-5 py-3 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-ink-muted hover:text-ink dark:text-zinc-400 dark:hover:text-zinc-200 transition-all select-none"
                         >
@@ -609,7 +511,7 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
                     </div>
                   )}
                 </div>
-                <Button variant="primary" onClick={() => executeSearch(1)} className="px-8 py-3 shrink-0">
+                <Button variant="primary" onClick={() => executeSearch()} className="px-8 py-3 shrink-0">
                   <Search size={16} />
                   Search Compounds
                 </Button>
@@ -687,7 +589,7 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
               </div>
 
               <div className="flex justify-end pt-2 border-t border-zinc-200/25">
-                <Button variant="primary" onClick={() => executeSearch(1)} className="px-8 py-3">
+                <Button variant="primary" onClick={() => executeSearch()} className="px-8 py-3">
                   <Sliders size={16} />
                   Search All Fields
                 </Button>
@@ -697,119 +599,6 @@ export function SearchCuration({ onShowPlaceholder, onViewFlavor }) {
         </div>
       </GlassCard>
 
-      {/* Results Display Area */}
-      <div>
-        {loading && (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 animate-fade-in">
-            {[...Array(8)].map((_, i) => (
-              <CardSkeleton key={i} />
-            ))}
-          </div>
-        )}
-
-        {error && (
-          <div className="animate-fade-in">
-            {error.includes('coming soon') ? (
-              <EmptyState
-                message="Flavor compound search is coming soon"
-                subMessage="This feature is not supported by the upstream database API yet. We will make it available as soon as it ships."
-              />
-            ) : (
-              <ErrorState message={error} onRetry={() => executeSearch(currentPage)} />
-            )}
-          </div>
-        )}
-
-        {!loading && !error && results.length > 0 && (
-          <div className="space-y-8 animate-fade-in">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {results.map((item) => {
-                if (activeTab === 'flavor') {
-                  const id = item.pubchem_id;
-                  const name = item.common_name || 'Unknown Compound';
-                  const weight = item.molecular_weight || 'N/A';
-
-                  return (
-                    <GlassCard
-                      key={id}
-                      className="flex flex-col justify-between p-3.5 border border-white/50 dark:border-zinc-800/80 hover:border-accent-coral/30 hover:scale-[1.01] transition-all duration-300 h-[290px] w-full"
-                    >
-                      <div className="w-full h-32 rounded-lg overflow-hidden bg-white dark:bg-zinc-950 flex items-center justify-center p-2 relative shadow-inner select-none">
-                        <img
-                          src={`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${id}/PNG`}
-                          alt={name}
-                          loading="lazy"
-                          className="max-h-full max-w-full object-contain dark:invert"
-                          onError={(e) => {
-                            e.target.src = publicAsset('/flavor_placeholder.jpg');
-                          }}
-                        />
-                      </div>
-
-                      <div className="flex flex-col gap-1 mt-2.5 flex-grow select-none text-left">
-                        <h4 className="text-xs font-bold text-ink dark:text-zinc-200 truncate px-1">
-                          {name}
-                        </h4>
-                        <span className="text-[8px] text-ink-muted dark:text-zinc-500 uppercase tracking-widest font-extrabold px-1">
-                          Wt: {weight}
-                        </span>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => onViewFlavor && onViewFlavor(id)}
-                        className="w-full py-1.5 mt-2 rounded-lg bg-white/50 hover:bg-accent-coral hover:text-white dark:bg-zinc-800/50 dark:hover:bg-accent-coral text-[9px] font-bold uppercase tracking-wider text-ink dark:text-zinc-300 transition-all duration-300 flex items-center justify-center gap-1 border border-zinc-200/10"
-                      >
-                        <span>View Profile</span>
-                        <ArrowRight size={10} />
-                      </button>
-                    </GlassCard>
-                  );
-                }
-
-                return (
-                  <CocktailCard
-                    key={item.Cocktail_ID || item.id}
-                    cocktail={item}
-                    onView={() => onShowPlaceholder(item)}
-                  />
-                );
-              })}
-            </div>
-
-            {/* Pagination controls - updated uniform styling */}
-            <div className="flex items-center justify-center gap-4 select-none pt-4">
-              <Button
-                variant="glass"
-                disabled={currentPage === 1}
-                onClick={() => handlePageChange('prev')}
-                className="py-1.5 px-4 text-xs font-bold uppercase tracking-wider"
-              >
-                <ChevronLeft size={14} />
-                Previous
-              </Button>
-              <span className="text-xs font-bold text-ink dark:text-zinc-350">
-                Page {currentPage}
-              </span>
-              <Button
-                variant="glass"
-                disabled={!hasMore}
-                onClick={() => handlePageChange('next')}
-                className="py-1.5 px-4 text-xs font-bold uppercase tracking-wider"
-              >
-                Next
-                <ChevronRight size={14} />
-              </Button>
-            </div>
-          </div>
-        )}
-
-        {!loading && !error && results.length === 0 && searched && (
-          <div className="animate-fade-in">
-            <EmptyState />
-          </div>
-        )}
-      </div>
     </section>
   );
 }

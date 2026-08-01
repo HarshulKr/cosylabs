@@ -12,6 +12,7 @@ import Flavors from './pages/Flavors';
 import FlavorDetail from './pages/FlavorDetail';
 import IngredientDetail from './pages/IngredientDetail';
 import PairingExplorer from './pages/PairingExplorer';
+import SearchResults from './pages/SearchResults';
 import FlavorNetwork from './pages/FlavorNetwork';
 import HowToUse from './pages/HowToUse';
 import { X, Wrench } from 'lucide-react';
@@ -25,6 +26,7 @@ const PAGE_PATHS = {
   'how-to-use': '/how-to-use',
   cocktails: '/cocktails',
   'cocktail-detail': '/cocktails',
+  search: '/search',
   ingredients: '/ingredients',
   'ingredient-detail': '/ingredients',
   flavors: '/flavors',
@@ -42,6 +44,7 @@ function getCurrentPage(pathname) {
   if (pathname.startsWith('/flavors/')) return 'flavor-detail';
   if (pathname.startsWith('/flavors')) return 'flavors';
   if (pathname.startsWith('/pairing-explorer')) return 'pairing-explorer';
+  if (pathname.startsWith('/search')) return 'search';
   if (pathname.startsWith('/network')) return 'network';
   if (pathname.startsWith('/how-to-use')) return 'how-to-use';
   if (pathname.startsWith('/about')) return 'about';
@@ -239,6 +242,16 @@ export function App() {
                 onViewCocktail={openCocktailDetail}
                 onViewFlavor={openFlavorDetail}
                 onViewIngredient={openIngredientDetail}
+              />
+            }
+          />
+          <Route
+            path="/search"
+            element={
+              <SearchResults
+                onBack={() => navigate('/')}
+                onViewCocktail={openCocktailDetail}
+                onViewFlavor={openFlavorDetail}
               />
             }
           />
