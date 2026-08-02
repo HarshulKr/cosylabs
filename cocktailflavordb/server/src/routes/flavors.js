@@ -43,6 +43,10 @@ const getFlavorById = async (pubchemId) => {
   return fallbacks.find(f => String(f.pubchem_id) === String(pubchemId)) || null;
 };
 
+// A compound is only surfaced once we can say which ingredients carry it —
+// listing compounds with no ingredient associations is a dead end for users.
+const hasIngredients = (compound) => Array.isArray(compound?.ingredients) && compound.ingredients.length > 0;
+
 const enrichIngredients = async (ingredients = []) => {
   const fallbacks = await readFallbackIngredients();
   return ingredients.map((item) => {
@@ -120,6 +124,20 @@ router.get('/search', cache(), async (req, res, next) => {
           totalCount = list.length;
         }
 
+        // Keep only compounds we can tie to at least one ingredient. Upstream
+        // records carry no ingredient list, so fall back to our curated data
+        // to decide.
+        if (list.length > 0) {
+          const curated = await readFallbackFlavors();
+          const curatedWithIngredients = new Set(
+            curated.filter(hasIngredients).map((item) => String(item.pubchem_id))
+          );
+          list = list.filter((item) => (
+            hasIngredients(item) || curatedWithIngredients.has(String(item.pubchem_id))
+          ));
+          totalCount = list.length;
+        }
+
         if (list.length > 0) {
           return res.json({
             success: true,
@@ -138,13 +156,14 @@ router.get('/search', cache(), async (req, res, next) => {
       }
     }
 
-    // Fallback or empty query discover mode
+    // Fallback or empty query discover mode. Compounds with no known
+    // ingredients are never listed.
     const fallbacks = await readFallbackFlavors();
-    let filtered = fallbacks;
+    let filtered = fallbacks.filter(hasIngredients);
 
     if (q.trim()) {
       const qLower = q.toLowerCase();
-      filtered = fallbacks.filter(f => 
+      filtered = filtered.filter(f =>
         (f.common_name || '').toLowerCase().includes(qLower) ||
         (f.flavor_profile || []).some(profile => profile.toLowerCase().includes(qLower))
       );
@@ -231,7 +250,7 @@ router.get('/:pubchemId', cache(), async (req, res, next) => {
       const fallbacks = await readFallbackFlavors();
       const profile = new Set((compound.flavor_profile || []).map(p => p.toLowerCase()));
       similar = fallbacks
-        .filter(f => String(f.pubchem_id) !== String(pubchemId))
+        .filter(f => String(f.pubchem_id) !== String(pubchemId) && hasIngredients(f))
         .map(f => ({
           ...f,
           similarity_score: (f.flavor_profile || []).filter(p => profile.has(p.toLowerCase())).length
@@ -239,6 +258,16 @@ router.get('/:pubchemId', cache(), async (req, res, next) => {
         .filter(f => f.similarity_score > 0)
         .sort((a, b) => b.similarity_score - a.similarity_score)
         .slice(0, 6);
+    }
+
+    // Compounds we cannot tie to any ingredient are treated as not present,
+    // matching the search listings which never surface them.
+    if (ingredients.length === 0) {
+      return res.status(404).json({
+        success: false,
+        data: null,
+        error: 'Flavor compound not found'
+      });
     }
 
     return res.json({

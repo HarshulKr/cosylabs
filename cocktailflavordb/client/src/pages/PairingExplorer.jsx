@@ -130,6 +130,17 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
   const [activeTab, setActiveTab] = useSessionState('pairing_activeTab', initialTab);
   const [showHelp, setShowHelp] = useState(false);
 
+  // The URL (?tab=) wins over the remembered tab when arriving on the page
+  useEffect(() => {
+    setActiveTab(initialTab);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialTab]);
+
+  const switchTab = (tab) => {
+    setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   // COCKTAIL EXPLORER STATES
   const [cocktailQuery, setCocktailQuery] = useState('');
   const [cocktailSuggestions, setCocktailSuggestions] = useState(TOP_COCKTAILS);
@@ -303,10 +314,13 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex lg:hidden bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/50 dark:border-zinc-800 p-1 rounded-xl">
+          {/* Switch between the cocktail and ingredient pairing views */}
+          <div className="flex bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/50 dark:border-zinc-800 p-1 rounded-xl select-none">
             <button
-              onClick={() => setActiveTab('cocktail')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              type="button"
+              aria-pressed={activeTab === 'cocktail'}
+              onClick={() => switchTab('cocktail')}
+              className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${
                 activeTab === 'cocktail'
                   ? 'bg-white dark:bg-zinc-800 shadow text-accent-coral'
                   : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
@@ -315,8 +329,10 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
               Cocktails
             </button>
             <button
-              onClick={() => setActiveTab('ingredient')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              type="button"
+              aria-pressed={activeTab === 'ingredient'}
+              onClick={() => switchTab('ingredient')}
+              className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${
                 activeTab === 'ingredient'
                   ? 'bg-white dark:bg-zinc-800 shadow text-accent-coral'
                   : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
@@ -337,13 +353,13 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
         </div>
       </section>
 
-      {/* MAIN LAYOUT COLS */}
-      <section className="max-w-6xl w-full mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-8">
-        
+      {/* MAIN LAYOUT: one pairing view at a time, chosen by the switcher above */}
+      <section className="max-w-6xl w-full mx-auto px-6">
+
         {/* ======================================================== */}
-        {/* LEFT COLUMN: COCKTAIL PAIRINGS */}
+        {/* COCKTAIL PAIRINGS VIEW */}
         {/* ======================================================== */}
-        <div className={`space-y-6 ${activeTab === 'cocktail' ? 'block' : 'hidden lg:block'}`}>
+        <div className={`space-y-6 animate-fade-in ${activeTab === 'cocktail' ? 'block' : 'hidden'}`}>
           <div className="space-y-1">
             <h2 className="text-lg font-extrabold text-ink dark:text-zinc-100 flex items-center gap-1.5 select-none">
               Cocktail Pairings
@@ -454,7 +470,7 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
             </h3>
 
             {cocktailLoading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {[...Array(4)].map((_, i) => (
                   <div key={i} className="h-44 bg-zinc-200/50 dark:bg-zinc-900/40 border border-zinc-350/10 rounded-[2rem] animate-pulse" />
                 ))}
@@ -464,7 +480,7 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
                 No similar cocktails found. Try selecting another cocktail!
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {relatedCocktails.map((item) => {
                   const score = parseMatchScore(item);
                   const title = item.Cocktail_Title || item.name || item.title;
@@ -539,9 +555,9 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
         </div>
 
         {/* ======================================================== */}
-        {/* RIGHT COLUMN: INGREDIENT PAIRINGS */}
+        {/* INGREDIENT PAIRINGS VIEW */}
         {/* ======================================================== */}
-        <div className={`space-y-6 ${activeTab === 'ingredient' ? 'block' : 'hidden lg:block'}`}>
+        <div className={`space-y-6 animate-fade-in ${activeTab === 'ingredient' ? 'block' : 'hidden'}`}>
           <div className="space-y-1">
             <h2 className="text-lg font-extrabold text-ink dark:text-zinc-100 flex items-center gap-1.5 select-none">
               Ingredient Pairings
@@ -654,7 +670,7 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
             </h3>
 
             {ingredientLoading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {[...Array(4)].map((_, i) => (
                   <div key={i} className="h-44 bg-zinc-200/50 dark:bg-zinc-900/40 border border-zinc-350/10 rounded-[2rem] animate-pulse" />
                 ))}
@@ -748,7 +764,7 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
           <div className="flex gap-3 flex-wrap">
             <button
               onClick={() => {
-                setActiveTab('cocktail');
+                switchTab('cocktail');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               className="px-4 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900/60 dark:hover:bg-zinc-800/80 border border-zinc-200/15 dark:border-zinc-800/60 text-xs font-bold text-ink dark:text-zinc-300 flex items-center gap-1 transition-all"
@@ -757,7 +773,7 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
             </button>
             <button
               onClick={() => {
-                setActiveTab('ingredient');
+                switchTab('ingredient');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               className="px-4 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900/60 dark:hover:bg-zinc-800/80 border border-zinc-200/15 dark:border-zinc-800/60 text-xs font-bold text-ink dark:text-zinc-300 flex items-center gap-1 transition-all"

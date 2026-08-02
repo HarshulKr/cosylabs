@@ -503,7 +503,12 @@
       "warm"
     ],
     "cocktails": [],
-    "ingredients": []
+    "ingredients": [
+      {
+        "id": 9012,
+        "name": "angostura bitters"
+      }
+    ]
   },
   {
     "pubchem_id": 637563,
@@ -577,7 +582,12 @@
       "apple"
     ],
     "cocktails": [],
-    "ingredients": []
+    "ingredients": [
+      {
+        "id": 9021,
+        "name": "apple juice"
+      }
+    ]
   },
   {
     "pubchem_id": 5281167,
@@ -644,7 +654,16 @@
       "sweet"
     ],
     "cocktails": [],
-    "ingredients": []
+    "ingredients": [
+      {
+        "id": 9014,
+        "name": "heavy cream"
+      },
+      {
+        "id": 9010,
+        "name": "irish cream"
+      }
+    ]
   },
   {
     "pubchem_id": 31265,
@@ -662,7 +681,16 @@
       "sweet"
     ],
     "cocktails": [],
-    "ingredients": []
+    "ingredients": [
+      {
+        "id": 9021,
+        "name": "apple juice"
+      },
+      {
+        "id": 9017,
+        "name": "pineapple juice"
+      }
+    ]
   },
   {
     "pubchem_id": 454,
@@ -776,7 +804,12 @@
       "medicinal"
     ],
     "cocktails": [],
-    "ingredients": []
+    "ingredients": [
+      {
+        "id": 9016,
+        "name": "rosemary"
+      }
+    ]
   },
   {
     "pubchem_id": 5281515,
@@ -794,7 +827,16 @@
       "peppery"
     ],
     "cocktails": [],
-    "ingredients": []
+    "ingredients": [
+      {
+        "id": 9016,
+        "name": "rosemary"
+      },
+      {
+        "id": 9012,
+        "name": "angostura bitters"
+      }
+    ]
   },
   {
     "pubchem_id": 31253,
@@ -812,7 +854,12 @@
       "balsamic"
     ],
     "cocktails": [],
-    "ingredients": []
+    "ingredients": [
+      {
+        "id": 4,
+        "name": "gin"
+      }
+    ]
   },
   {
     "pubchem_id": 17100,
@@ -876,7 +923,12 @@
       "citrus"
     ],
     "cocktails": [],
-    "ingredients": []
+    "ingredients": [
+      {
+        "id": 2,
+        "name": "lemon juice"
+      }
+    ]
   },
   {
     "pubchem_id": 6054,
@@ -894,7 +946,16 @@
       "sweet"
     ],
     "cocktails": [],
-    "ingredients": []
+    "ingredients": [
+      {
+        "id": 9026,
+        "name": "honey"
+      },
+      {
+        "id": 9005,
+        "name": "champagne"
+      }
+    ]
   },
   {
     "pubchem_id": 244,
@@ -912,7 +973,12 @@
       "fruity"
     ],
     "cocktails": [],
-    "ingredients": []
+    "ingredients": [
+      {
+        "id": 9004,
+        "name": "brandy"
+      }
+    ]
   },
   {
     "pubchem_id": 21648,
@@ -965,7 +1031,16 @@
       "creamy"
     ],
     "cocktails": [],
-    "ingredients": []
+    "ingredients": [
+      {
+        "id": 9010,
+        "name": "irish cream"
+      },
+      {
+        "id": 9009,
+        "name": "coffee liqueur"
+      }
+    ]
   },
   {
     "pubchem_id": 8369,
@@ -983,7 +1058,16 @@
       "toasty"
     ],
     "cocktails": [],
-    "ingredients": []
+    "ingredients": [
+      {
+        "id": 9002,
+        "name": "bourbon whiskey"
+      },
+      {
+        "id": 9015,
+        "name": "espresso"
+      }
+    ]
   },
   {
     "pubchem_id": 460,
