@@ -119,7 +119,7 @@ function MatchGauge({ score }) {
         />
       </svg>
       <div className="absolute text-center">
-        <p className="text-xs font-black text-ink dark:text-zinc-150 leading-none">{score}%</p>
+        <p className="text-xs font-black text-ink dark:text-zinc-100 leading-none">{score}%</p>
         <p className="text-[6px] font-black uppercase tracking-wider text-ink-muted dark:text-zinc-500 leading-none mt-0.5">Match</p>
       </div>
     </div>
@@ -434,7 +434,7 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
 
             <div className="flex-grow space-y-2 text-center sm:text-left">
               <span className="text-[8px] uppercase tracking-widest font-extrabold text-accent-coral">Selected Cocktail</span>
-              <h3 className="text-xl font-extrabold text-ink dark:text-zinc-150 leading-tight truncate">
+              <h3 className="text-xl font-extrabold text-ink dark:text-zinc-100 leading-tight truncate">
                 {selectedCocktail?.Cocktail_Title || selectedCocktail?.title || selectedCocktail?.name}
               </h3>
               <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap text-[10px] font-bold text-zinc-400">
@@ -632,7 +632,7 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
 
             <div className="flex-grow space-y-2 text-center sm:text-left">
               <span className="text-[8px] uppercase tracking-widest font-extrabold text-accent-coral">Selected Ingredient</span>
-              <h3 className="text-xl font-extrabold text-ink dark:text-zinc-150 leading-tight truncate capitalize">
+              <h3 className="text-xl font-extrabold text-ink dark:text-zinc-100 leading-tight truncate capitalize">
                 {selectedIngredient?.Ingredient || selectedIngredient?.Generic_Name}
               </h3>
               <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap text-[10px] font-bold text-zinc-400">
@@ -739,7 +739,7 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
               <Sparkles size={20} />
             </div>
             <div className="space-y-1">
-              <h4 className="text-sm font-extrabold text-ink dark:text-zinc-150">How Pairing Works</h4>
+              <h4 className="text-sm font-extrabold text-ink dark:text-zinc-100">How Pairing Works</h4>
               <p className="text-xs text-ink-muted dark:text-zinc-400 leading-relaxed max-w-2xl">
                 We analyze shared ingredients between cocktails and shared flavor compounds between ingredients to calculate similarity scores and find the best matches for you.
               </p>

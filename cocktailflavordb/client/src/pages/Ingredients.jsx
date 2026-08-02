@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import { apiClient } from '../lib/apiClient';
 import { publicAsset } from '../lib/publicAsset';
@@ -24,6 +25,7 @@ const CATEGORIES = [
 const TOP_INGREDIENTS = ['lime juice', 'vodka', 'lemon juice', 'orange juice', 'gin'];
 
 export function Ingredients({ onViewIngredient }) {
+  const navigate = useNavigate();
   // Carousel states
   const [carouselData, setCarouselData] = useSessionState('ingredients_carouselList', []);
   const [carouselLoading, setCarouselLoading] = useState(false);
@@ -194,8 +196,13 @@ export function Ingredients({ onViewIngredient }) {
   // Trigger search on query or category change
   const handleSearchSubmit = (e) => {
     if (e) e.preventDefault();
-    executeSearch(1);
     setShowSuggestions(false);
+    if (searchQuery.trim()) {
+      const params = new URLSearchParams({ type: 'ingredient_search', q: searchQuery.trim() });
+      navigate(`/search?${params.toString()}`);
+    } else {
+      executeSearch(1);
+    }
   };
 
   // Fetch cocktails containing ingredient for modal
@@ -275,8 +282,7 @@ export function Ingredients({ onViewIngredient }) {
                 onBlur={() => setShowSuggestions(false)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
-                    executeSearch(1);
-                    setShowSuggestions(false);
+                    handleSearchSubmit(e);
                   }
                 }}
                 className="w-full pl-12 pr-5 py-3.5 rounded-2xl bg-white/10 dark:bg-black/45 border border-white/20 dark:border-zinc-700/50 backdrop-blur-md focus:outline-none focus:ring-2 focus:ring-accent-coral/40 text-sm font-semibold text-white placeholder-zinc-400"
@@ -294,7 +300,8 @@ export function Ingredients({ onViewIngredient }) {
                         e.preventDefault();
                         setSearchQuery(item);
                         setShowSuggestions(false);
-                        executeSearch(1, selectedCategory, item);
+                        const params = new URLSearchParams({ type: 'ingredient_search', q: item });
+                        navigate(`/search?${params.toString()}`);
                       }}
                       className="w-full text-left px-5 py-3 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-ink-muted hover:text-ink dark:text-zinc-400 dark:hover:text-zinc-200 transition-all select-none"
                     >

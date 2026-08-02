@@ -5,6 +5,7 @@ import { apiClient } from '../lib/apiClient';
 import { publicAsset } from '../lib/publicAsset';
 import GlassCard from '../components/ui/GlassCard';
 import CocktailCard, { getCocktailId } from '../components/ui/CocktailCard';
+import IngredientCard from '../components/ui/IngredientCard';
 import Button from '../components/ui/Button';
 import { CardSkeleton } from '../components/ui/Skeleton';
 import EmptyState from '../components/ui/EmptyState';
@@ -37,6 +38,7 @@ const describeSearch = (params) => {
   const type = params.get('type') || 'title';
   if (type === 'title') return `Cocktails matching “${params.get('q') || ''}”`;
   if (type === 'flavor') return `Flavor compounds matching “${params.get('q') || ''}”`;
+  if (type === 'ingredient_search') return `Ingredients matching “${params.get('q') || ''}”`;
   if (type === 'ingredient') {
     const used = parseList(params.get('used'));
     const notUsed = parseList(params.get('notUsed'));
@@ -51,7 +53,7 @@ const describeSearch = (params) => {
   return 'Cocktails matching your nutritional filters';
 };
 
-export function SearchResults({ onViewCocktail, onViewFlavor, onBack }) {
+export function SearchResults({ onViewCocktail, onViewFlavor, onViewIngredient, onBack }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -62,6 +64,7 @@ export function SearchResults({ onViewCocktail, onViewFlavor, onBack }) {
   const type = searchParams.get('type') || 'title';
   const page = Math.max(1, parseInt(searchParams.get('page'), 10) || 1);
   const isFlavorSearch = type === 'flavor';
+  const isIngredientSearch = type === 'ingredient_search';
 
   const runSearch = useCallback(async () => {
     if (abortRef.current) abortRef.current.abort();
@@ -84,6 +87,11 @@ export function SearchResults({ onViewCocktail, onViewFlavor, onBack }) {
       } else if (type === 'flavor') {
         data = await apiClient.get(
           `/flavors/search?q=${encodeURIComponent(searchParams.get('q') || '')}&page=${page}`,
+          opts
+        );
+      } else if (type === 'ingredient_search') {
+        data = await apiClient.get(
+          `/ingredients/search?q=${encodeURIComponent(searchParams.get('q') || '')}&page=${page}`,
           opts
         );
       } else if (type === 'ingredient') {
@@ -241,6 +249,17 @@ export function SearchResults({ onViewCocktail, onViewFlavor, onBack }) {
                         </h3>
                       </div>
                     </GlassCard>
+                  );
+                }
+
+                if (isIngredientSearch) {
+                  const ingId = item.Ingredient_ID || item.id || item.Ingredient;
+                  return (
+                    <IngredientCard
+                      key={ingId || item.Ingredient}
+                      ingredient={item}
+                      onView={() => onViewIngredient && onViewIngredient(ingId)}
+                    />
                   );
                 }
 

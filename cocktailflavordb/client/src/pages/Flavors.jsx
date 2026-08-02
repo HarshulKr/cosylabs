@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Search, ChevronLeft, ChevronRight, Globe, FileText, ExternalLink, RefreshCw } from 'lucide-react';
 import { apiClient } from '../lib/apiClient';
 import { publicAsset } from '../lib/publicAsset';
@@ -18,6 +19,7 @@ const getWikiUrl = (link) => {
 };
 
 export function Flavors({ onViewFlavor }) {
+  const navigate = useNavigate();
   // 1. Search Catalog States
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
@@ -188,9 +190,14 @@ export function Flavors({ onViewFlavor }) {
   };
 
   const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    executeSearch(1);
+    if (e) e.preventDefault();
     setShowSuggestions(false);
+    if (searchQuery.trim()) {
+      const params = new URLSearchParams({ type: 'flavor', q: searchQuery.trim() });
+      navigate(`/search?${params.toString()}`);
+    } else {
+      executeSearch(1);
+    }
   };
 
   // Instant search while typing
@@ -231,8 +238,7 @@ export function Flavors({ onViewFlavor }) {
                 onBlur={() => setShowSuggestions(false)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
-                    executeSearch(1);
-                    setShowSuggestions(false);
+                    handleSearchSubmit(e);
                   }
                 }}
                 placeholder="Search flavor compound (e.g. Limonene)..."
@@ -251,7 +257,8 @@ export function Flavors({ onViewFlavor }) {
                         e.preventDefault();
                         setSearchQuery(item);
                         setShowSuggestions(false);
-                        executeSearch(1, item);
+                        const params = new URLSearchParams({ type: 'flavor', q: item });
+                        navigate(`/search?${params.toString()}`);
                       }}
                       className="w-full text-left px-5 py-3 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-ink-muted hover:text-ink dark:text-zinc-400 dark:hover:text-zinc-200 transition-all select-none"
                     >

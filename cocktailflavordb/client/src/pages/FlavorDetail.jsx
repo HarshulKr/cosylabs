@@ -54,7 +54,7 @@ function InfoTile({ icon: Icon, label, value }) {
         <p className="text-[9px] uppercase tracking-widest font-extrabold text-ink-muted dark:text-zinc-500">
           {label}
         </p>
-        <p className="text-sm font-extrabold text-ink dark:text-zinc-150 leading-snug break-words">
+        <p className="text-sm font-extrabold text-ink dark:text-zinc-100 leading-snug break-words">
           {valueOrSoon(value)}
         </p>
       </div>

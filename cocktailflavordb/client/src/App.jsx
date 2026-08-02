@@ -249,9 +249,10 @@ export function App() {
             path="/search"
             element={
               <SearchResults
-                onBack={() => navigate('/')}
+                onBack={() => navigate(-1)}
                 onViewCocktail={openCocktailDetail}
                 onViewFlavor={openFlavorDetail}
+                onViewIngredient={openIngredientDetail}
               />
             }
           />

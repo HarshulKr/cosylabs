@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Search, SlidersHorizontal, ChevronRight, ChevronLeft, Star } from 'lucide-react';
 import { apiClient } from '../lib/apiClient';
 import { publicAsset } from '../lib/publicAsset';
@@ -32,6 +33,8 @@ const RATINGS = [
 const TOP_COCKTAILS = ['Old Fashioned', 'Mojito', 'Margarita', 'Martini', 'Whiskey Sour'];
 
 export function Cocktails({ onViewCocktail }) {
+  const navigate = useNavigate();
+
   // Carousel states
   const [carouselCocktails, setCarouselCocktails] = useSessionState('cocktails_carouselList', []);
   const [carouselLoading, setCarouselLoading] = useState(false);
@@ -207,10 +210,7 @@ export function Cocktails({ onViewCocktail }) {
         return rB - rA;
       });
 
-      const startIndex = (targetPage - 1) * 12;
-      const paginated = combined.slice(startIndex, startIndex + 12);
-
-      setSearchResults(paginated);
+      setSearchResults(combined);
       setSearchTotalResults(combined.length);
       setSearchTotalPages(Math.max(1, Math.ceil(combined.length / 12)));
     } catch (error) {
@@ -222,9 +222,14 @@ export function Cocktails({ onViewCocktail }) {
   };
 
   const handleSearchSubmit = (event) => {
-    event.preventDefault();
-    executeSearch(1);
+    if (event) event.preventDefault();
     setShowSuggestions(false);
+    if (searchQuery.trim()) {
+      const params = new URLSearchParams({ type: 'title', q: searchQuery.trim() });
+      navigate(`/search?${params.toString()}`);
+    } else {
+      executeSearch(1);
+    }
   };
 
   const handleCategorySelect = (category) => {
@@ -275,8 +280,7 @@ export function Cocktails({ onViewCocktail }) {
                 onBlur={() => setShowSuggestions(false)}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter') {
-                    executeSearch(1);
-                    setShowSuggestions(false);
+                    handleSearchSubmit(event);
                   }
                 }}
                 className="w-full pl-12 pr-5 py-3.5 rounded-2xl bg-white/15 dark:bg-black/45 border border-white/25 dark:border-zinc-700/50 backdrop-blur-md focus:outline-none focus:ring-2 focus:ring-accent-coral/40 text-sm font-semibold text-white placeholder-zinc-300"
@@ -294,7 +298,8 @@ export function Cocktails({ onViewCocktail }) {
                         e.preventDefault();
                         setSearchQuery(item);
                         setShowSuggestions(false);
-                        executeSearch(1, selectedCategory, item, selectedRating);
+                        const params = new URLSearchParams({ type: 'title', q: item });
+                        navigate(`/search?${params.toString()}`);
                       }}
                       className="w-full text-left px-5 py-3 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-ink-muted hover:text-ink dark:text-zinc-400 dark:hover:text-zinc-200 transition-all select-none"
                     >

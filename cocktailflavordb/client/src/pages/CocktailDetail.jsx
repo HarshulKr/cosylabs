@@ -507,11 +507,13 @@ export function CocktailDetail({ cocktailRef, onBack, onViewIngredient }) {
 
               {/* Ratings and Votes */}
               {isAvailable(cocktail.Ratings || cocktail.rating) && parseFloat(cocktail.Ratings || cocktail.rating) > 0 && (
-                <div className="flex items-center gap-2 text-ink/80 dark:text-zinc-150 text-base md:text-lg font-extrabold mt-2 select-none">
-                  <Star className="text-amber-550 fill-amber-500" size={20} />
-                  <span>{parseFloat(cocktail.Ratings || cocktail.rating).toFixed(1)}</span>
+                <div className="flex items-center gap-2 text-base md:text-lg font-extrabold mt-2 select-none">
+                  <Star className="text-amber-400 fill-amber-400 shrink-0" size={20} />
+                  <span className="text-amber-600 dark:text-amber-400 font-extrabold">
+                    {parseFloat(cocktail.Ratings || cocktail.rating).toFixed(1)}
+                  </span>
                   {isAvailable(cocktail.Votes || cocktail.votes) && (
-                    <span className="text-ink-muted dark:text-zinc-450 font-medium">({cocktail.Votes || cocktail.votes} votes)</span>
+                    <span className="text-ink-muted dark:text-zinc-300 font-medium">({cocktail.Votes || cocktail.votes} votes)</span>
                   )}
                 </div>
               )}
