@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Network, RefreshCw, ZoomIn, ZoomOut, Search, Activity, Info, ArrowRight, ArrowLeft, Globe, HelpCircle } from 'lucide-react';
-import { apiClient, getImageUrl } from '../lib/apiClient';
+import { apiClient, getImageUrl, getStructureImageUrl } from '../lib/apiClient';
 import GlassCard from '../components/ui/GlassCard';
 import Button from '../components/ui/Button';
 import NetworkGraph from '../components/network/NetworkGraph';
@@ -538,7 +538,7 @@ export function FlavorNetwork({ onBack, onViewCocktail, onViewIngredient, onView
                     } else if (type === 'ingredient') {
                       img = getIngredientImage({ id, name });
                     } else if (type === 'compound') {
-                      img = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${id}/PNG`;
+                      img = getStructureImageUrl(id);
                     }
 
                     return (

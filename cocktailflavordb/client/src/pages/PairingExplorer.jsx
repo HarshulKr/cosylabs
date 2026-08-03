@@ -86,6 +86,33 @@ const parseMatchScore = (cocktail) => {
   return 65;
 };
 
+// A raw shared-ingredient count isn't a percentage — 1 shared ingredient out
+// of a 2-ingredient cocktail is a much stronger match than 1 shared out of
+// 12, but a flat count treats them the same (and can't distinguish "0
+// shared" from "some shared" without an arbitrary floor). Use the same Dice
+// coefficient the rest of the app already uses for ingredient/flavor
+// similarity (see ingredients.js pairings, network.js similar-ingredients):
+// 2 * shared / (totalA + totalB), which is proportional and naturally 0 when
+// there's no real overlap.
+const diceMatchScore = (sharedCount, totalA, totalB) => {
+  if (!totalA || !totalB) return 0;
+  return Math.min(100, Math.round(((2 * sharedCount) / (totalA + totalB)) * 100));
+};
+
+// Transitional fallback for the moment right after this scoring change ships:
+// a browser session that already has a cached shared-ingredient list (from
+// before ingredient totals were tracked) can compute this before totals are
+// available. It's a coarser, non-proportional estimate — used only until the
+// next fetchRelatedCocktails run fills in real totals.
+const scoreForSharedCount = (count) => {
+  if (count >= 5) return 96;
+  if (count === 4) return 92;
+  if (count === 3) return 88;
+  if (count === 2) return 82;
+  if (count === 1) return 72;
+  return 0;
+};
+
 // Circular Match score gauge component
 function MatchGauge({ score }) {
   const radius = 22;
@@ -149,6 +176,7 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
   const [relatedCocktails, setRelatedCocktails] = useSessionState('pairing_relatedCocktails', []);
   const [cocktailLoading, setCocktailLoading] = useState(false);
   const [sharedIngredientsList, setSharedIngredientsList] = useSessionState('pairing_sharedIngredientsList', {});
+  const [ingredientCounts, setIngredientCounts] = useSessionState('pairing_ingredientCounts', {});
 
   // INGREDIENT EXPLORER STATES
   const [ingredientQuery, setIngredientQuery] = useState('');
@@ -195,22 +223,25 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
       const baseNames = Array.from(new Set(baseIngs.map(ing => (ing.Ingredient || ing.name || '').toLowerCase().trim())));
 
       const sharedMapping = {};
+      const countMapping = { [id]: baseNames.length };
       for (const item of list) {
         const itemTitle = item.Cocktail_Title || item.title || item.name;
         try {
           const details = await apiClient.get('/cocktails/detail', { params: { id: item.Cocktail_ID, title: itemTitle } });
           const itemIngs = details?.ingredients || [];
+          const itemNames = new Set(itemIngs.map(ing => (ing.Ingredient || ing.name || '').toLowerCase().trim()));
           const matched = Array.from(new Set(
-            itemIngs.filter(ing => 
-              baseNames.includes((ing.Ingredient || ing.name || '').toLowerCase().trim())
-            ).map(ing => ing.Ingredient || ing.name)
+            itemIngs.filter(ing => baseNames.includes((ing.Ingredient || ing.name || '').toLowerCase().trim()))
+              .map(ing => ing.Ingredient || ing.name)
           ));
           sharedMapping[item.Cocktail_ID] = matched;
+          countMapping[item.Cocktail_ID] = itemNames.size;
         } catch (e) {
           sharedMapping[item.Cocktail_ID] = [];
         }
       }
       setSharedIngredientsList(sharedMapping);
+      setIngredientCounts(countMapping);
     } catch (err) {
       console.error('Failed to fetch related cocktails:', err);
     } finally {
@@ -287,8 +318,25 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
     return () => clearTimeout(delayDebounce);
   }, [ingredientQuery]);
 
+  // Score off the actual deduped shared-ingredient set whenever we have one:
+  // a proportional Dice score once we know both cocktails' ingredient totals,
+  // the coarser count-based tiers if only the shared set is known (a session
+  // cached before totals were tracked), and the upstream reason text only
+  // when we have no locally-computed data at all yet.
+  const matchScoreFor = (item) => {
+    const shared = sharedIngredientsList[item.Cocktail_ID];
+    if (shared === undefined) return parseMatchScore(item);
+
+    const baseId = selectedCocktail?.Cocktail_ID ?? selectedCocktail?.id;
+    const totalA = ingredientCounts[baseId];
+    const totalB = ingredientCounts[item.Cocktail_ID];
+    if (totalA && totalB) return diceMatchScore(shared.length, totalA, totalB);
+
+    return scoreForSharedCount(shared.length);
+  };
+
   // Best matches calculation helper
-  const bestCocktailMatch = relatedCocktails.length > 0 ? parseMatchScore(relatedCocktails[0]) : 100;
+  const bestCocktailMatch = relatedCocktails.length > 0 ? matchScoreFor(relatedCocktails[0]) : 100;
   const bestIngredientMatch = relatedIngredients.length > 0 ? relatedIngredients[0].match : 100;
 
   return (
@@ -482,7 +530,7 @@ export function PairingExplorer({ initialTab = 'cocktail', onBack, onViewCocktai
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {relatedCocktails.map((item) => {
-                  const score = parseMatchScore(item);
+                  const score = matchScoreFor(item);
                   const title = item.Cocktail_Title || item.name || item.title;
                   const sharedList = sharedIngredientsList[item.Cocktail_ID] || [];
 

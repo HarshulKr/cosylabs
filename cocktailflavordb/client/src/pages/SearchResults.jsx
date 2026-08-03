@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ChevronLeft, ChevronRight, Search } from 'lucide-react';
-import { apiClient } from '../lib/apiClient';
+import { apiClient, getStructureImageUrl } from '../lib/apiClient';
 import { publicAsset } from '../lib/publicAsset';
 import GlassCard from '../components/ui/GlassCard';
 import CocktailCard, { getCocktailId } from '../components/ui/CocktailCard';
@@ -230,7 +230,7 @@ export function SearchResults({ onViewCocktail, onViewFlavor, onViewIngredient, 
                     >
                       <div className="w-full h-40 sm:h-44 rounded-xl overflow-hidden bg-white dark:bg-zinc-950 flex items-center justify-center p-3 shadow-inner select-none">
                         <img
-                          src={`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${id}/PNG`}
+                          src={getStructureImageUrl(id)}
                           alt={name}
                           loading="lazy"
                           className="max-h-full max-w-full object-contain dark:invert"

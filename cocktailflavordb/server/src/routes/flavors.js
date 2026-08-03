@@ -68,6 +68,53 @@ const enrichIngredients = async (ingredients = []) => {
   });
 };
 
+const cocktailKey = (item) => String(item.id ?? item.Cocktail_ID ?? item.name ?? item.Cocktail_Title ?? '');
+
+// The upstream compound->cocktail mapping is curated separately from (and far
+// sparser than) ingredient->cocktail data, so it routinely under-reports: a
+// compound whose ingredients include something as common as lime juice will
+// still only list a handful of cocktails. Union it with every cocktail known
+// for the compound's ingredients so the count reflects reality instead of
+// whatever slice happens to be curated for the compound itself.
+const mergeCocktailLists = (...lists) => {
+  const seen = new Map();
+  lists.flat().forEach((item) => {
+    const key = cocktailKey(item);
+    if (key && !seen.has(key)) seen.set(key, item);
+  });
+  return Array.from(seen.values());
+};
+
+// An ingredient found in a compound is, by definition, used in whatever
+// cocktails call for that ingredient.
+const deriveCocktailsFromIngredients = async (ingredientNames = []) => {
+  const uniqueNames = [...new Set(
+    ingredientNames.map((name) => (name || '').trim()).filter(Boolean)
+  )];
+
+  if (uniqueNames.length === 0) return [];
+
+  const results = await Promise.allSettled(
+    uniqueNames.map((name) => cocktaildbClient.post('/cocktailRecipe-search/advancedSearch', {
+      includeIngredients: [name],
+      excludeIngredients: [],
+      page: 1,
+      page_size: 50
+    }, { suppress404Warning: true }))
+  );
+
+  const seen = new Map();
+  results.forEach((result) => {
+    if (result.status !== 'fulfilled') return;
+    normalizeList(result.value).forEach((item) => {
+      const key = String(item.id ?? item.Cocktail_ID ?? item.name ?? item.Cocktail_Title ?? '');
+      if (key && !seen.has(key)) seen.set(key, item);
+    });
+  });
+
+  return Array.from(seen.values());
+};
+
 const formatCocktails = (cocktails = []) => cocktails.map((item) => ({
   id: item.id || item.Cocktail_ID,
   name: item.name || item.Cocktail_Title || item.title,
@@ -244,6 +291,17 @@ router.get('/:pubchemId', cache(), async (req, res, next) => {
       if (upstreamIngredients.length > 0) ingredients = upstreamIngredients;
     }
 
+    if (ingredients.length > 0) {
+      try {
+        const derived = await deriveCocktailsFromIngredients(
+          ingredients.map((i) => i.name || i.Ingredient || i.Ingredient_Name)
+        );
+        if (derived.length > 0) cocktails = mergeCocktailLists(cocktails, derived);
+      } catch (err) {
+        console.warn(`Deriving cocktails from ingredients failed for pubchemId ${pubchemId}:`, err.message);
+      }
+    }
+
     if (similarResult.status === 'fulfilled') {
       similar = normalizeList(similarResult.value);
     } else {
@@ -298,47 +356,44 @@ router.get('/:pubchemId/cocktails', cache(), async (req, res, next) => {
     const page = parseInt(req.query.page, 10) || 1;
     const pageSize = parseInt(req.query.page_size, 10) || 10;
 
+    let list = [];
+
     try {
       const upstreamData = await cocktaildbClient.get(`/cocktailRecipe-search/flavors/${pubchemId}/cocktails`, {
         params: { page, page_size: pageSize },
         suppress404Warning: true
       });
-      
-      let list = [];
-      let totalCount = 0;
 
-      if (upstreamData && typeof upstreamData === 'object') {
-        list = upstreamData.payload || upstreamData.results || upstreamData.data || [];
-        totalCount = upstreamData.total_count || list.length;
-      } else if (Array.isArray(upstreamData)) {
-        list = upstreamData;
-        totalCount = list.length;
-      }
-
-      return res.json({
-        success: true,
-        data: {
-          results: list,
-          total_count: totalCount,
-          page,
-          page_size: pageSize,
-          total_pages: Math.ceil(totalCount / pageSize)
-        },
-        error: null
-      });
+      list = normalizeList(upstreamData);
     } catch (err) {
       console.warn(`Upstream cocktails fetch for pubchemId ${pubchemId} failed, using fallback:`, err.message);
     }
 
-    // Fallback
     const fallbacks = await readFallbackFlavors();
     const flavor = fallbacks.find(f => String(f.pubchem_id) === String(pubchemId));
-    const list = flavor ? flavor.cocktails || [] : [];
-    
+
+    if (list.length === 0) {
+      list = flavor ? flavor.cocktails || [] : [];
+    }
+
+    // The upstream compound->cocktail mapping is curated separately from (and
+    // far sparser than) ingredient->cocktail data, so it under-reports even
+    // when non-empty: a compound whose ingredients include lime juice will
+    // still only list a handful of cocktails. Union with every cocktail known
+    // for the compound's ingredients instead of trusting that count alone.
+    if (flavor?.ingredients?.length > 0) {
+      try {
+        const derived = await deriveCocktailsFromIngredients(flavor.ingredients.map((i) => i.name));
+        if (derived.length > 0) list = mergeCocktailLists(list, derived);
+      } catch (err) {
+        console.warn(`Deriving cocktails from ingredients failed for pubchemId ${pubchemId}:`, err.message);
+      }
+    }
+
     // Format list items to match API response shape
     const formattedList = list.map(c => ({
-      id: c.id,
-      name: c.name
+      id: c.id || c.Cocktail_ID,
+      name: c.name || c.Cocktail_Title || c.title
     }));
 
     return res.json(paginateList(formattedList, page, pageSize));

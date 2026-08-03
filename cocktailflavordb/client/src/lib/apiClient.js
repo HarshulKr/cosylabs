@@ -10,6 +10,14 @@ export const getImageUrl = (imageId) => {
   return `${BASE_URL}/images/${imageId}`;
 };
 
+// Chemical structure PNGs are proxied through our own backend (with caching
+// and request throttling) instead of hitting PubChem's rate-limited PUG-REST
+// API directly from every client.
+export const getStructureImageUrl = (pubchemId) => {
+  if (!pubchemId) return _logoFallback();
+  return `${BASE_URL}/structure/${pubchemId}`;
+};
+
 export const apiClient = {
   async request(endpoint, options = {}) {
     const base = BASE_URL.startsWith('http') ? BASE_URL : `${window.location.origin}${BASE_URL}`;

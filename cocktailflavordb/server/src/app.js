@@ -13,6 +13,7 @@ import searchRouter from './routes/search.js';
 import nutritionRouter from './routes/nutrition.js';
 import networkRouter from './routes/network.js';
 import imagesRouter from './routes/images.js';
+import structureRouter from './routes/structure.js';
 import metaRouter from './routes/meta.js';
 import ingredientsRouter from './routes/ingredients.js';
 import flavorsRouter from './routes/flavors.js';
@@ -102,6 +103,9 @@ app.use('/api/network', networkRouter);
 
 // 7. Images proxy routing (/api/images/:imageId)
 app.use('/api/images', imagesRouter);
+
+// 7b. PubChem structure image proxy routing (/api/structure/:pubchemId)
+app.use('/api/structure', structureRouter);
 
 // 8. Meta routing (/api/features)
 app.use('/api', metaRouter);

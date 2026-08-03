@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { ArrowLeft, ArrowRight, ExternalLink, Globe, FileText, HelpCircle, Flame, CheckCircle } from 'lucide-react';
-import { apiClient, getImageUrl } from '../lib/apiClient';
+import { apiClient, getImageUrl, getStructureImageUrl } from '../lib/apiClient';
 import { publicAsset } from '../lib/publicAsset';
 import { useApi } from '../hooks/useApi';
 import GlassCard from '../components/ui/GlassCard';
@@ -459,7 +459,7 @@ export function IngredientDetail({ ingredientRef, onBack, onViewCocktail, onView
                     {/* Change 11 Actual chemical structure image */}
                     <div className="w-full h-24 my-2.5 rounded-xl overflow-hidden bg-zinc-55 dark:bg-zinc-950 flex items-center justify-center p-2 select-none border border-zinc-200/10 shadow-inner">
                       <img
-                        src={`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${pubchemId}/PNG`}
+                        src={getStructureImageUrl(pubchemId)}
                         alt={name}
                         loading="lazy"
                         className="max-h-full max-w-full object-contain dark:invert"

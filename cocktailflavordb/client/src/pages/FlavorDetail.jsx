@@ -1,6 +1,6 @@
 import React, { useCallback, useState, useRef } from 'react';
 import { ArrowLeft, ExternalLink, Atom, HelpCircle, Thermometer, Weight, Droplet, ArrowRight, X, RefreshCw } from 'lucide-react';
-import { apiClient, getImageUrl } from '../lib/apiClient';
+import { apiClient, getImageUrl, getStructureImageUrl } from '../lib/apiClient';
 import { publicAsset } from '../lib/publicAsset';
 import { useApi } from '../hooks/useApi';
 import GlassCard from '../components/ui/GlassCard';
@@ -140,7 +140,7 @@ export function FlavorDetail({ pubchemId, onBack, onViewCocktail, onViewIngredie
         <GlassCard className="p-6 border border-white/50 dark:border-zinc-800/80 flex flex-col md:flex-row gap-6 bg-white/60 dark:bg-zinc-900/60 rounded-[2rem] shadow-xl text-left">
           <div className="w-full md:w-64 h-48 rounded-2xl overflow-hidden bg-white dark:bg-zinc-950 flex items-center justify-center p-3 select-none border border-zinc-200/50 dark:border-zinc-800/40 relative shadow-inner shrink-0">
             <img
-              src={`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${compound.pubchem_id}/PNG`}
+              src={getStructureImageUrl(compound.pubchem_id)}
               alt={`${commonName} chemical structure`}
               className="max-h-full max-w-full object-contain dark:invert transition-all duration-300"
               onError={(e) => {

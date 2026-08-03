@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, ChevronLeft, ChevronRight, Globe, FileText, ExternalLink, RefreshCw } from 'lucide-react';
-import { apiClient } from '../lib/apiClient';
+import { apiClient, getStructureImageUrl } from '../lib/apiClient';
 import { publicAsset } from '../lib/publicAsset';
 import { useSessionState } from '../hooks/useSessionState';
 import GlassCard from '../components/ui/GlassCard';
@@ -334,7 +334,7 @@ export function Flavors({ onViewFlavor }) {
                       {/* Molecule Image - Change 11 Actual chemical structure */}
                       <div className="w-full h-36 rounded-2xl overflow-hidden bg-zinc-50 dark:bg-zinc-950 flex items-center justify-center p-3 select-none">
                         <img
-                          src={`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${pubchemId}/PNG`}
+                          src={getStructureImageUrl(pubchemId)}
                           alt={name}
                           className="max-h-full max-w-full object-contain dark:invert"
                           onError={(e) => {
@@ -416,7 +416,7 @@ export function Flavors({ onViewFlavor }) {
             <div className="flex gap-4">
               <div className="w-20 h-20 bg-zinc-55 dark:bg-zinc-950 rounded-xl overflow-hidden p-1 flex items-center justify-center shrink-0 border border-zinc-200/20 shadow-inner">
                 <img
-                  src={`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${selectedCompound.pubchem_id}/PNG`}
+                  src={getStructureImageUrl(selectedCompound.pubchem_id)}
                   alt=""
                   className="max-h-full max-w-full object-contain dark:invert"
                   onError={(e) => {
