@@ -1,6 +1,7 @@
 # CocktailFlavorDB
 
 A full-stack web application for exploring cocktails, their ingredients, and the flavor compounds behind them. Built at **CoSyLab (Complex Systems Laboratory), IIIT-Delhi**, under Prof. Ganesh Bagler.
+https://cosylab.iiitd.edu.in/cocktailflavordb/
 
 CocktailFlavorDB connects three layers of data — **cocktail recipes → ingredients → flavor molecules** — and lets users search, compare, and visualize how they relate. Users can find cocktails by name, ingredient, flavor compound or nutrition values, see which ingredients share flavor molecules, and browse an interactive network graph of the connections.
 
